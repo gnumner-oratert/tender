@@ -46,15 +46,20 @@
     <p class="lede">No "premium" limits: unlimited industries, Telegram, past prices and reminders are in every plan. The first <span data-trial>14</span> days are free.</p>
   </header>
 
+  <div class="offer" data-launch-box>
+    <b>Launch offer:</b> the first <span data-seats-total>50</span> subscribers pay less for a full 12 months.
+    <span data-seats-line hidden>Seats left: <b data-seats></b></span>
+  </div>
+
   <div class="plans">
-    <div class="plan"><h3>Monthly</h3><div class="price" data-price="month"></div><div class="per">per month</div>
+    <div class="plan"><h3>Monthly</h3><div class="price" data-price="month"></div><div class="launch" data-launch-box>Launch price: <b data-launch="month"></b></div><div class="per">per month</div>
       <ul><li>Any number of industries</li><li>E-mail and Telegram</li><li>Alerts in Armenian, Russian or English</li><li>Past prices, reminders, blacklist</li></ul>
       <p style="margin-top:18px"><a class="btn alt" href="signup.html?plan=month">Choose</a></p></div>
-    <div class="plan best"><h3>Yearly <span class="save" id="save"></span></h3><div class="price" data-price="year"></div><div class="per">per year, one payment</div>
-      <ul><li>Everything in Monthly</li><li>One invoice a year</li><li>Less than 10 months' price</li></ul>
+    <div class="plan best"><h3>Yearly <span class="save" id="save"></span></h3><div class="price" data-price="year"></div><div class="launch" data-launch-box>Launch price: <b data-launch="year"></b></div><div class="per">per year, one payment</div>
+      <ul><li>Everything in Monthly</li><li>One invoice a year</li><li>Less than 9 months' price</li></ul>
       <p style="margin-top:18px"><a class="btn accent" href="signup.html?plan=year">Choose</a></p></div>
-    <div class="plan"><h3>Consultant</h3><div class="price" data-price="consult"></div><div class="per">per month</div>
-      <ul><li>Up to <span data-clients>15</span> client companies</li><li>Each with its own industries</li><li>One alert grouped by client</li></ul>
+    <div class="plan"><h3>Consultant</h3><div class="price" data-price="consult"></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult"></b></div><div class="per">per month</div>
+      <ul><li>Up to <span data-clients>15</span> client companies</li><li>Each with its own industries</li><li>One alert grouped by client</li><li>Alerts sent to clients in your name</li><li>Monthly report per client</li></ul>
       <p style="margin-top:18px"><a class="btn alt" href="signup.html?plan=consult">Choose</a></p></div>
   </div>
 
@@ -73,6 +78,8 @@
         <tr><th>Upcoming purchases</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><th>Blacklist and partner alerts</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><th>Several client companies</th><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+        <tr><th>Alerts sent directly to clients</th><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+        <tr><th>Monthly report per client</th><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -80,7 +87,7 @@
   <section aria-labelledby="pay-h" style="padding-top:0">
     <h2 id="pay-h">How payment works</h2>
     <ol class="steps">
-      <li><h3>Trial</h3><p class="muted"><span data-trial>14</span> days, no card, no commitment.</p></li>
+      <li><h3>Trial</h3><p class="muted"><span data-trial>14</span> days, no card, no commitment. Once per company.</p></li>
       <li><h3>Invoice</h3><p class="muted">Your account shows the bank details; you pay by bank transfer.</p></li>
       <li><h3>Activation</h3><p class="muted">We activate the subscription within one working day.</p></li>
     </ol>

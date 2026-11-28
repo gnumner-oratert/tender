@@ -40,7 +40,8 @@
   </header>
 </div>
 <main id="main">
-<style>#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
+<style>.note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
+#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
 <div class="wrap">
   <section id="login" class="page hidden">
     <h1>Log in</h1>
@@ -66,6 +67,7 @@
     <section class="page">
       <h1 id="hello">My account</h1>
       <p><span class="status" id="st"></span> <span class="muted" id="stline"></span></p>
+      <div id="notes"></div>
       <p><button class="btn alt" id="pause"></button> <button class="btn alt" id="out">Log out</button></p>
     </section>
 
@@ -108,8 +110,11 @@
         <h3 id="cfTitle">New client</h3>
         <input type="hidden" name="id">
         <div class="row2"><label>Name<input type="text" name="company" required></label><label>Tax ID<input type="text" name="tin" maxlength="8" inputmode="numeric"></label></div>
+        <div class="row2"><label>Client e-mail<input type="email" name="email"></label>
+          <label class="chk" style="align-self:end"><input type="checkbox" name="send_copy"><span>Also send alerts to the client, in my name</span></label></div>
         <fieldset><legend>Industries</legend><div class="chks" id="ccats"></div></fieldset>
         <fieldset><legend>Procedure types</legend><div class="chks" id="ckinds"></div></fieldset>
+        <label>Client's partners' tax IDs (for blacklist alerts, one per line)<textarea name="partners" rows="3"></textarea></label>
         <div><button class="btn" type="submit">Save client</button> <button class="btn alt" type="button" id="cnew">Clear</button></div>
         <div class="msg" id="cmsg" role="status" aria-live="polite"></div>
       </form>
@@ -129,7 +134,7 @@
         <div class="row2">
           <label>Company<input type="text" name="company"></label>
           <label>Tax ID<input type="text" name="tin" inputmode="numeric" maxlength="8"></label>
-          <label>Phone<input type="tel" name="phone"></label>
+          <label>Phone<input type="tel" name="phone" required></label>
         </div>
         <fieldset><legend>Industries</legend><div class="chks" id="cats"></div></fieldset>
         <fieldset><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
@@ -188,6 +193,14 @@ function render() {
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "To continue, make a bank transfer using the details below." : "To extend, make a new transfer with the same details.";
   $("inv").innerHTML = invoiceHtml(me);
+  const notes = [];
+  const dupWhat = { tin: "tax ID", phone: "phone number", email: "e-mail address" }[me.dup_of];
+  if (dupWhat && !me.paid_until) notes.push(["bad", `The free trial for this ${dupWhat} has already been used. To start receiving alerts, make a payment below.`]);
+  if (me.tin_status === "pending") notes.push(["", "Your tax ID is being checked in the state register (up to 30 minutes)."]);
+  if (me.tin_status === "notfound") notes.push(["bad", "Your tax ID was not found in the state register (e-register.moj.am), so trial alerts are paused. Check it under Settings below. If you are a sole trader (ԱՁ), write to us via the Contact page and we will confirm it manually."]);
+  if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `In the state register: <b>${esc(me.registry_name)}</b>`]);
+  if (hasLaunch(me)) notes.push(["", `Your launch price applies until ${fmtDate(me.launch_until)}.`]);
+  $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
   const f = $("pf");
   f.company.value = me.company; f.tin.value = me.tin; f.phone.value = me.phone; f.only_flagged.checked = me.only_flagged;
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
@@ -222,9 +235,10 @@ $("pf").addEventListener("submit", async e => {
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!cats.length) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
+  if (!phoneOk(f.phone.value)) return say($("pmsg"), "Enter a phone number (at least 8 digits).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: f.phone.value.trim(), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
   say($("pmsg"), error ? T.fail + " " + error.message : T.saved, error ? "err" : "ok");
-  if (!error) { Object.assign(me, { company: f.company.value.trim(), tin: f.tin.value.trim(), categories: cats, kinds }); $("inv").innerHTML = invoiceHtml(me); }
+  if (!error) load();
 });
 $("pause").onclick = async () => { const { error } = await sb.rpc("set_my_paused", { p_paused: me.status !== "paused" }); if (!error) load(); };
 $("out").onclick = async () => { await sb.auth.signOut(); show("login"); };
@@ -247,7 +261,7 @@ async function loadExtras() {
     const { data: cl } = await sb.from("clients").select("*").order("created_at");
     window.CLIENTS = cl || [];
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Client</th><th>Industries</th><th></th></tr></thead><tbody>` +
-      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}</td>
+      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Edit</button> · <button class="linkbtn" data-cdel="${c.id}">Delete</button></td></tr>`).join("") + "</tbody></table></div>"
       : `<p class="muted">No clients yet.</p>`;
   }
@@ -274,6 +288,7 @@ $("parf").addEventListener("submit", async e => {
 const cf = $("cf");
 function clientForm(c) {
   cf.id.value = c ? c.id : ""; cf.company.value = c ? c.company : ""; cf.tin.value = c ? c.tin : "";
+  cf.email.value = c ? (c.email || "") : ""; cf.send_copy.checked = !!(c && c.send_copy); cf.partners.value = c ? (c.partners || []).join("\n") : "";
   checkboxes($("ccats"), A.CATEGORIES, "ccat", c ? c.categories : []); checkboxes($("ckinds"), A.KINDS, "ckind", c ? c.kinds : A.KINDS.map(k => k[0]));
   $("cfTitle").textContent = c ? "Edit: " + c.company : "New client";
 }
@@ -287,7 +302,12 @@ cf.addEventListener("submit", async e => {
   const cats = checked(cf, "ccat"), kinds = checked(cf, "ckind");
   if (!cf.company.value.trim()) return say($("cmsg"), "Enter the name.", "err");
   if (!cats.length) return say($("cmsg"), T.oneCat, "err");
-  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds });
+  if (cf.send_copy.checked && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Enter the client's e-mail.", "err");
+  const partners = cf.partners.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  const badP = partners.filter(t => !/^\d{8}$/.test(t));
+  if (badP.length) return say($("cmsg"), "Check the tax IDs (8 digits): " + badP.join(", "), "err");
+  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
+    p_email: cf.email.value.trim(), p_send_copy: cf.send_copy.checked, p_partners: partners });
   if (error) return say($("cmsg"), /limit/.test(error.message) ? "You've reached the client limit." : error.message, "err");
   say($("cmsg"), T.saved, "ok"); clientForm(null); loadExtras();
 });

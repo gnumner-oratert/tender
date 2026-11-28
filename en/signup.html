@@ -53,7 +53,7 @@
       </div>
       <div class="row2">
         <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
-        <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel"></label>
+        <label>Phone<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
       </div>
       <div class="row2">
         <label>Password (at least 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
@@ -66,11 +66,12 @@
       <fieldset><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Plan</legend>
         <div class="chks">
-          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Monthly — <b data-price="month"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="year"><span>Yearly — <b data-price="year"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult"><span>Consultant — <b data-price="consult"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Monthly — <b data-price="month"></b><span data-launch-box> · launch: <b data-launch="month"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="year"><span>Yearly — <b data-price="year"></b><span data-launch-box> · launch: <b data-launch="year"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult"><span>Consultant — <b data-price="consult"></b><span data-launch-box> · launch: <b data-launch="consult"></b></span></span></label>
         </div>
       </fieldset>
+      <p class="small muted" style="margin:0">The free trial is given once per tax ID and phone number. We check the tax ID in the state register (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="terms.html">terms of use</a> and to my data being used only to send alerts and issue invoices.</span></label>
       <div><button class="btn accent" type="submit" id="go">Sign up and start the trial</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -97,6 +98,7 @@ f.addEventListener("submit", async e => {
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!d.company.trim()) return say(msg, "Enter the company name.", "err");
   if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "The tax ID must be 8 digits.", "err");
+  if (!phoneOk(d.phone)) return say(msg, "Enter a phone number (at least 8 digits).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Invalid e-mail, e.g. name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "The password must be at least 8 characters.", "err");
   if (!cats.length) return say(msg, "Choose at least one industry.", "err");
