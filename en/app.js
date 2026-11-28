@@ -1,0 +1,93 @@
+// Shared helpers for every page (built per language from src/app.js)
+(function () {
+  const A = window.APP;
+  const LANG = "en";
+  window.LANG = LANG;
+  const LOCALE = "en-GB";
+  const configured = A.SUPABASE_URL.indexOf("YOUR-PROJECT") < 0 && A.SUPABASE_ANON_KEY.indexOf("YOUR-") < 0;
+  window.sb = configured && window.supabase ? window.supabase.createClient(A.SUPABASE_URL, A.SUPABASE_ANON_KEY) : null;
+
+  // Category ids must match scripts/categories.py
+  A.CATEGORIES = [
+    ["food", "Food and beverages"],
+    ["medical", "Medicines and medical supplies"],
+    ["it", "Computers and software"],
+    ["telecom", "Telecom and internet"],
+    ["works", "Construction and repair works"],
+    ["materials", "Building materials, electrical, tools"],
+    ["design", "Design, expert review, supervision"],
+    ["fuel_auto", "Fuel, vehicles, spare parts"],
+    ["transport", "Transport services"],
+    ["office", "Office supplies and furniture"],
+    ["household", "Household goods and cleaning"],
+    ["security", "Guarding and security systems"],
+    ["engineering", "Heating, cooling, building systems"],
+    ["equipment", "Equipment and appliances"],
+    ["events", "Events, advertising, printing"],
+    ["textile", "Clothing, uniforms, sports gear"],
+    ["services", "Professional services"],
+    ["agro", "Agriculture and landscaping"],
+    ["other", "Other (unclassified)"]
+  ];
+  A.KINDS = [
+    ["gnanshum", "Requests for quotations"],
+    ["bac", "Open tenders"],
+    ["achurd", "E-auctions"]
+  ];
+  A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
+
+  window.fmtNum = n => new Intl.NumberFormat(LOCALE).format(n);
+  window.amd = n => fmtNum(n) + " AMD";
+  window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
+  window.fmtDate = d => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" }) : "—";
+
+  window.checkboxes = (el, list, name, selected) => {
+    el.innerHTML = list.map(([id, label]) =>
+      `<label class="chk"><input type="checkbox" name="${name}" value="${id}"${selected.includes(id) ? " checked" : ""}><span>${esc(label)}</span></label>`).join("");
+  };
+  window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+  window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
+
+  window.planLabel = p => ({ month: "Monthly", year: "Yearly", consult: "Consultant" }[p] || p);
+  window.planPrice = p => p === "year" ? `${amd(A.PRICES.year)} (1 year)` :
+    p === "consult" ? `${amd(A.PRICES.consult)} (1 month)` : `${amd(A.PRICES.month)} (1 month)`;
+  window.statusLabel = s => ({ trial: "Trial", active: "Active",
+    paused: "Paused", expired: "Expired" }[s] || s);
+
+  window.invoiceHtml = (sub) => {
+    const P = A.PAYEE;
+    return `<dl class="inv">
+      <dt>Payee</dt><dd>${esc(P.name)}</dd>
+      <dt>Tax ID</dt><dd>${esc(P.tin)}</dd>
+      <dt>Bank</dt><dd>${esc(P.bank)}</dd>
+      <dt>Account</dt><dd>${esc(P.account)}</dd>
+      <dt>Amount</dt><dd>${planPrice(sub.plan)}</dd>
+      <dt>Reference</dt><dd>Tender alerts, tax ID ${esc(sub.tin || "—")}</dd>
+    </dl>
+    <p class="small muted">After the transfer, write to ${esc(P.contact)}and we will activate the subscription within one working day. We can also e-mail an official invoice.</p>`;
+  };
+
+  window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
+  window.qs = k => new URLSearchParams(location.search).get(k) || "";
+  window.notConfigured = "Sign-up is not connected yet. Please try later or write to us.";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const f = document.querySelector("footer");
+    if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
+      <span>Data source: gnumner.minfin.am, eauction.armeps.am</span>`;
+    document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
+    document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
+    document.querySelectorAll("[data-trial]").forEach(e => e.textContent = A.TRIAL_DAYS);
+    document.querySelectorAll("[data-clients]").forEach(e => e.textContent = A.CONSULT_CLIENTS);
+    document.querySelectorAll("[data-contact]").forEach(e => e.textContent = A.PAYEE.contact);
+    // mobile menu
+    const mb = document.querySelector(".menu"), nb = document.getElementById("nav");
+    if (mb) mb.onclick = () => { const o = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", o); nb.classList.toggle("open", o); };
+    if (!configured && !document.body.dataset.quiet) {
+      const b = document.createElement("div"); b.className = "cfg";
+      b.textContent = "Sign-up is not connected yet: fill in config.js (see INTEGRATION.md).";
+      document.body.prepend(b);
+    }
+  });
+})();
