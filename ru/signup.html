@@ -53,7 +53,7 @@
       </div>
       <div class="row2">
         <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
-        <label>Телефон (необязательно)<input type="tel" name="phone" autocomplete="tel"></label>
+        <label>Телефон<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
       </div>
       <div class="row2">
         <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
@@ -66,11 +66,12 @@
       <fieldset><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Тариф</legend>
         <div class="chks">
-          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Месячный — <b data-price="month"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="year"><span>Годовой — <b data-price="year"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult"><span>Консультант — <b data-price="consult"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Месячный — <b data-price="month"></b><span data-launch-box> · стартовая: <b data-launch="month"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="year"><span>Годовой — <b data-price="year"></b><span data-launch-box> · стартовая: <b data-launch="year"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult"><span>Консультант — <b data-price="consult"></b><span data-launch-box> · стартовая: <b data-launch="consult"></b></span></span></label>
         </div>
       </fieldset>
+      <p class="small muted" style="margin:0">Пробный период даётся один раз на ИНН и номер телефона. ИНН проверяем по госреестру (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Я согласен с <a href="terms.html">условиями использования</a> и с тем, что мои данные используются только для уведомлений и выставления счёта.</span></label>
       <div><button class="btn accent" type="submit" id="go">Зарегистрироваться и начать пробный период</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -97,6 +98,7 @@ f.addEventListener("submit", async e => {
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!d.company.trim()) return say(msg, "Укажите название организации.", "err");
   if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
+  if (!phoneOk(d.phone)) return say(msg, "Укажите номер телефона (не менее 8 цифр).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
   if (!cats.length) return say(msg, "Выберите хотя бы одну отрасль.", "err");
