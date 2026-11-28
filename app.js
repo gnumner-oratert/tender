@@ -1,0 +1,93 @@
+// Shared helpers for every page (built per language from src/app.js)
+(function () {
+  const A = window.APP;
+  const LANG = "hy";
+  window.LANG = LANG;
+  const LOCALE = "hy-AM";
+  const configured = A.SUPABASE_URL.indexOf("YOUR-PROJECT") < 0 && A.SUPABASE_ANON_KEY.indexOf("YOUR-") < 0;
+  window.sb = configured && window.supabase ? window.supabase.createClient(A.SUPABASE_URL, A.SUPABASE_ANON_KEY) : null;
+
+  // Category ids must match scripts/categories.py
+  A.CATEGORIES = [
+    ["food", "Սննդամթերք և խմիչքներ"],
+    ["medical", "Դեղեր և բժշկական ապրանքներ"],
+    ["it", "Համակարգչային տեխնիկա և ծրագրեր"],
+    ["telecom", "Կապ և ինտերնետ"],
+    ["works", "Շինարարական և նորոգման աշխատանքներ"],
+    ["materials", "Շինանյութեր, էլեկտրատեխնիկա, գործիքներ"],
+    ["design", "Նախագծում, փորձաքննություն, տեխհսկողություն"],
+    ["fuel_auto", "Վառելիք, ավտոմեքենաներ, պահեստամասեր"],
+    ["transport", "Փոխադրում և տրանսպորտային ծառայություններ"],
+    ["office", "Գրասենյակային ապրանքներ և կահույք"],
+    ["household", "Տնտեսական ապրանքներ և մաքրման ծառայություններ"],
+    ["security", "Պահնորդություն և անվտանգության համակարգեր"],
+    ["engineering", "Ջեռուցում, օդորակում, ինժեներական համակարգեր"],
+    ["equipment", "Սարքավորումներ և կենցաղային տեխնիկա"],
+    ["events", "Միջոցառումներ, գովազդ, տպագրություն"],
+    ["textile", "Հագուստ, համազգեստ, սպորտային գույք"],
+    ["services", "Մասնագիտական ծառայություններ"],
+    ["agro", "Գյուղատնտեսություն և կանաչապատում"],
+    ["other", "Այլ (չդասակարգված)"]
+  ];
+  A.KINDS = [
+    ["gnanshum", "Գնանշման հարցումներ"],
+    ["bac", "Բաց մրցույթներ"],
+    ["achurd", "Էլեկտրոնային աճուրդներ"]
+  ];
+  A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
+
+  window.fmtNum = n => new Intl.NumberFormat(LOCALE).format(n);
+  window.amd = n => fmtNum(n) + " դրամ";
+  window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
+  window.fmtDate = d => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" }) : "—";
+
+  window.checkboxes = (el, list, name, selected) => {
+    el.innerHTML = list.map(([id, label]) =>
+      `<label class="chk"><input type="checkbox" name="${name}" value="${id}"${selected.includes(id) ? " checked" : ""}><span>${esc(label)}</span></label>`).join("");
+  };
+  window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+  window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
+
+  window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու" }[p] || p);
+  window.planPrice = p => p === "year" ? `${amd(A.PRICES.year)} (1 տարի)` :
+    p === "consult" ? `${amd(A.PRICES.consult)} (1 ամիս)` : `${amd(A.PRICES.month)} (1 ամիս)`;
+  window.statusLabel = s => ({ trial: "Փորձաշրջան", active: "Ակտիվ",
+    paused: "Դադարեցված", expired: "Ժամկետն անցել է" }[s] || s);
+
+  window.invoiceHtml = (sub) => {
+    const P = A.PAYEE;
+    return `<dl class="inv">
+      <dt>Ստացող</dt><dd>${esc(P.name)}</dd>
+      <dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd>
+      <dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
+      <dt>Հաշվեհամար</dt><dd>${esc(P.account)}</dd>
+      <dt>Գումար</dt><dd>${planPrice(sub.plan)}</dd>
+      <dt>Նպատակ</dt><dd>Գնումների ծանուցումներ, ՀՎՀՀ ${esc(sub.tin || "—")}</dd>
+    </dl>
+    <p class="small muted">Փոխանցումից հետո գրեք ${esc(P.contact)}, և մեկ աշխատանքային օրվա ընթացքում կակտիվացնենք բաժանորդագրությունը։ Պաշտոնական հաշիվ-ապրանքագիր կարող ենք ուղարկել նաև էլ. փոստով։</p>`;
+  };
+
+  window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
+  window.qs = k => new URLSearchParams(location.search).get(k) || "";
+  window.notConfigured = "Գրանցումը դեռ միացված չէ։ Փորձեք ավելի ուշ կամ գրեք մեզ։";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const f = document.querySelector("footer");
+    if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
+      <span>Տվյալների աղբյուրը՝ gnumner.minfin.am, eauction.armeps.am</span>`;
+    document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
+    document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
+    document.querySelectorAll("[data-trial]").forEach(e => e.textContent = A.TRIAL_DAYS);
+    document.querySelectorAll("[data-clients]").forEach(e => e.textContent = A.CONSULT_CLIENTS);
+    document.querySelectorAll("[data-contact]").forEach(e => e.textContent = A.PAYEE.contact);
+    // mobile menu
+    const mb = document.querySelector(".menu"), nb = document.getElementById("nav");
+    if (mb) mb.onclick = () => { const o = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", o); nb.classList.toggle("open", o); };
+    if (!configured && !document.body.dataset.quiet) {
+      const b = document.createElement("div"); b.className = "cfg";
+      b.textContent = "Գրանցումը դեռ միացված չէ. լրացրեք config.js ֆայլը (տես INTEGRATION.md)։";
+      document.body.prepend(b);
+    }
+  });
+})();
