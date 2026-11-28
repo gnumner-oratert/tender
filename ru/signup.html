@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Регистрация | Tender Intelligence</title>
+<meta name="description" content="Зарегистрируйтесь и получайте уведомления о госзакупках по своим отраслям. 14 дней бесплатно, без карты.">
+<meta property="og:title" content="Регистрация | Tender Intelligence">
+<meta property="og:description" content="Зарегистрируйтесь и получайте уведомления о госзакупках по своим отраслям. 14 дней бесплатно, без карты.">
+
+<link rel="alternate" hreflang="hy" href="../signup.html"><link rel="alternate" hreflang="ru" href="../ru/signup.html"><link rel="alternate" hreflang="en" href="../en/signup.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    <div class="navbox" id="nav">
+      <nav aria-label="Основное меню">
+        <a data-nav="features" href="features.html">Возможности</a>
+        <a data-nav="pricing" href="pricing.html">Цены</a>
+        <a data-nav="tools" href="tools.html">Инструменты</a>
+        <a data-nav="law" href="law-2027.html">Закон 2027</a>
+      </nav>
+      <div class="acts">
+        <div class="langs" aria-label="Язык"><a href="../signup.html" hreflang="hy" lang="hy">Հայ</a><a href="../ru/signup.html" hreflang="ru" lang="ru" aria-current="true">Рус</a><a href="../en/signup.html" hreflang="en" lang="en">Eng</a></div>
+        <a data-nav="account" class="login" href="account.html">Войти</a>
+        <a class="btn accent sm" href="signup.html">Попробовать бесплатно</a>
+      </div>
+    </div>
+  </header>
+</div>
+<main id="main">
+<div class="wrap">
+  <header class="phead">
+    <h1>Регистрация</h1>
+    <p class="lede"><span data-trial>14</span> дней бесплатно. Первое уведомление придёт на следующее утро после подтверждения почты.</p>
+  </header>
+  <div class="formsheet" id="fsheet">
+    <form id="f" novalidate>
+      <div class="row2">
+        <label>Название организации<input type="text" name="company" required autocomplete="organization"></label>
+        <label>ИНН (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
+      </div>
+      <div class="row2">
+        <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
+        <label>Телефон (необязательно)<input type="tel" name="phone" autocomplete="tel"></label>
+      </div>
+      <div class="row2">
+        <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Язык уведомлений<select name="lang" id="lang"></select></label>
+      </div>
+      <fieldset><legend>Отрасли</legend>
+        <p class="small muted" style="margin:0 0 6px">Выберите одну или несколько. <button type="button" class="linkbtn" id="all">Выбрать все</button></p>
+        <div class="chks" id="cats-f"></div>
+      </fieldset>
+      <fieldset><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
+      <fieldset><legend>Тариф</legend>
+        <div class="chks">
+          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Месячный — <b data-price="month"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="year"><span>Годовой — <b data-price="year"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult"><span>Консультант — <b data-price="consult"></b></span></label>
+        </div>
+      </fieldset>
+      <label class="chk"><input type="checkbox" name="agree"><span>Я согласен с <a href="terms.html">условиями использования</a> и с тем, что мои данные используются только для уведомлений и выставления счёта.</span></label>
+      <div><button class="btn accent" type="submit" id="go">Зарегистрироваться и начать пробный период</button></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <p class="small muted">Уже зарегистрированы? <a href="account.html">Войти</a></p>
+    </form>
+  </div>
+  <div id="done" class="done hidden" tabindex="-1">
+    <h3>Проверьте почту</h3>
+    <p>Мы отправили ссылку для подтверждения. Перейдите по ней — и первое уведомление придёт на следующее утро.</p>
+    <p class="small muted">В личном кабинете можно подключить и Telegram. <a href="account.html">Личный кабинет</a></p>
+  </div>
+</div>
+<script>
+const A = APP, f = document.getElementById("f"), msg = document.getElementById("msg");
+document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === LANG ? " selected" : ""}>${n}</option>`).join("");
+checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
+checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
+document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
+const p = qs("plan"); if (["month", "year", "consult"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  const cats = checked(f, "cat"), kinds = checked(f, "kind");
+  if (!d.company.trim()) return say(msg, "Укажите название организации.", "err");
+  if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
+  if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
+  if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
+  if (!cats.length) return say(msg, "Выберите хотя бы одну отрасль.", "err");
+  if (!kinds.length) return say(msg, "Выберите хотя бы один тип процедуры.", "err");
+  if (!d.agree) return say(msg, "Отметьте согласие, чтобы продолжить.", "err");
+  if (!sb) return say(msg, notConfigured, "err");
+  const btn = document.getElementById("go"); btn.disabled = true; say(msg, "Регистрируем…");
+  const { error } = await sb.auth.signUp({
+    email: d.email.trim(), password: d.password,
+    options: {
+      emailRedirectTo: new URL("account.html", location.href).href,
+      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: cats, kinds, plan: d.plan, lang: d.lang }
+    }
+  });
+  btn.disabled = false;
+  if (error) {
+    const m = /registered|exists/i.test(error.message) ? "Этот адрес уже зарегистрирован. Войдите в личный кабинет." : "Не удалось зарегистрироваться: " + error.message;
+    return say(msg, m, "err");
+  }
+  document.getElementById("fsheet").classList.add("hidden");
+  const done = document.getElementById("done"); done.classList.remove("hidden"); done.focus();
+});
+</script>
+
+</main>
+<div class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
+      </div>
+      <div><h4>Сервис</h4>
+        <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
+        <a href="tools.html">Инструменты</a><a href="signup.html">Регистрация</a></div>
+      <div><h4>Полезное</h4>
+        <a href="law-2027.html">Новый закон 2027</a><a href="faq.html">Вопросы и ответы</a>
+        <a href="about.html">О нас</a><a href="contact.html">Контакты</a></div>
+      <div><h4>Документы</h4>
+        <a href="terms.html">Условия использования</a><a href="terms.html#privacy">Конфиденциальность</a></div>
+    </div>
+    <footer></footer>
+  </div>
+</div>
+</body>
+</html>

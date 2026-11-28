@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прошлые цены и проверка по чёрному списку | Tender Intelligence</title>
+<meta name="description" content="Цены победителей электронных аукционов по товарам и проверка по чёрному списку и списку аффилированных лиц по ИНН.">
+<meta property="og:title" content="Прошлые цены и проверка по чёрному списку | Tender Intelligence">
+<meta property="og:description" content="Цены победителей электронных аукционов по товарам и проверка по чёрному списку и списку аффилированных лиц по ИНН.">
+
+<link rel="alternate" hreflang="hy" href="../tools.html"><link rel="alternate" hreflang="ru" href="../ru/tools.html"><link rel="alternate" hreflang="en" href="../en/tools.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    <div class="navbox" id="nav">
+      <nav aria-label="Основное меню">
+        <a data-nav="features" href="features.html">Возможности</a>
+        <a data-nav="pricing" href="pricing.html">Цены</a>
+        <a data-nav="tools" aria-current="page" href="tools.html">Инструменты</a>
+        <a data-nav="law" href="law-2027.html">Закон 2027</a>
+      </nav>
+      <div class="acts">
+        <div class="langs" aria-label="Язык"><a href="../tools.html" hreflang="hy" lang="hy">Հայ</a><a href="../ru/tools.html" hreflang="ru" lang="ru" aria-current="true">Рус</a><a href="../en/tools.html" hreflang="en" lang="en">Eng</a></div>
+        <a data-nav="account" class="login" href="account.html">Войти</a>
+        <a class="btn accent sm" href="signup.html">Попробовать бесплатно</a>
+      </div>
+    </div>
+  </header>
+</div>
+<main id="main">
+<style>
+.tabs{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:10px 16px;border:1.5px solid var(--rule);border-radius:var(--r-ctl);font-weight:700;background:var(--sheet)}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:14px;align-items:end;margin-bottom:16px}
+@media(max-width:760px){.tools{grid-template-columns:1fr}}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hit{background:var(--flag-soft)}
+.bad-line{color:var(--flag);font-weight:700}
+</style>
+<div class="wrap">
+  <header class="phead">
+    <h1>Инструменты</h1>
+    <p class="lede">Узнайте, по каким ценам выигрывали прошлые аукционы, и не в чёрном ли списке компания.</p>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="p-prices" id="t-prices">Прошлые цены</button>
+    <button role="tab" aria-selected="false" aria-controls="p-bl" id="t-bl">Проверка по чёрному списку</button>
+  </div>
+
+  <div id="p-prices" role="tabpanel" aria-labelledby="t-prices">
+    <form id="pf" class="tools" onsubmit="return false">
+      <label>Отрасль<select id="pcat"></select></label>
+      <label>Товар или услуга (на армянском)<input type="text" id="pq" placeholder="например: նոութբուք (ноутбук), հաց (хлеб)"></label>
+      <button class="btn" id="pgo" type="submit">Искать</button>
+    </form>
+    <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
+    <div class="tablewrap"><table><thead><tr><th>Товар</th><th>Заказчик</th><th>Аукцион</th><th>Победитель</th><th class="num">Цена победителя, драм</th><th class="num">Участн.</th></tr></thead><tbody id="prows"></tbody></table></div>
+    <p class="small muted">Цена — общая по лоту, с НДС (если применимо). Количество смотрите на странице аукциона. Источник: eauction.armeps.am, обновляется каждое утро. Названия — на армянском, как в оригинале.</p>
+  </div>
+
+  <div id="p-bl" role="tabpanel" aria-labelledby="t-bl" hidden>
+    <form id="bf" class="tools" onsubmit="return false" style="grid-template-columns:minmax(0,2fr) auto">
+      <label>ИНН (ՀՎՀՀ) или название<input type="text" id="bq" placeholder="например: 01053569"></label>
+      <button class="btn" type="submit">Проверить</button>
+    </form>
+    <div class="msg" id="bmsg" role="status" aria-live="polite"></div>
+    <div id="bres"></div>
+    <p class="small muted" id="bsrc"></p>
+  </div>
+</div>
+<script>
+const A = APP, $ = id => document.getElementById(id);
+const fmt = n => n ? fmtNum(n) : "—";
+const norm = s => (s || "").toLowerCase().replace(/[«»"“”().,]/g, " ").replace(/\s+/g, " ").trim();
+const today = new Date().toISOString().slice(0, 10);
+
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== b.getAttribute("aria-controls"));
+});
+if (location.hash === "#bl") $("t-bl").click();
+
+$("pcat").innerHTML = A.CATEGORIES.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
+const shards = {};
+async function shard(cat) {
+  if (!shards[cat]) {
+    const r = await fetch(`${A.DATA_URL}/prices/${cat}.json`, { cache: "no-cache" });
+    shards[cat] = r.ok ? await r.json() : { rows: [] };
+  }
+  return shards[cat];
+}
+$("pf").addEventListener("submit", async () => {
+  const q = norm($("pq").value), words = q.split(" ").filter(w => w.length > 2).map(w => w.slice(0, 6));
+  say($("pmsg"), "Загружаем…");
+  let d;
+  try { d = await shard($("pcat").value); } catch (e) { return say($("pmsg"), "Данные не загрузились. Попробуйте позже.", "err"); }
+  const rows = d.rows.filter(r => !words.length || words.every(w => norm(r[0]).includes(w))).slice(0, 200);
+  say($("pmsg"), rows.length ? `${rows.length === 200 ? "Первые 200" : rows.length} результатов` : "Ничего не найдено. Попробуйте другое слово или отрасль.", rows.length ? "" : "err");
+  $("prows").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="small">${esc(r[2])}</td>
+    <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[8]}/" target="_blank" rel="noopener">${esc(r[3])}</a></td>
+    <td class="small">${esc(r[4])}</td><td class="num"><b>${fmt(r[5])}</b></td><td class="num">${r[6]}</td></tr>`).join("");
+});
+
+let BL = null;
+$("bf").addEventListener("submit", async () => {
+  const q = $("bq").value.trim();
+  if (q.length < 3) return say($("bmsg"), "Введите ИНН (8 цифр) или не менее 3 букв названия.", "err");
+  if (!BL) {
+    say($("bmsg"), "Загружаем список…");
+    try { BL = await (await fetch(`${A.DATA_URL}/blacklist.json`, { cache: "no-cache" })).json(); }
+    catch (e) { return say($("bmsg"), "Список не загрузился. Попробуйте позже.", "err"); }
+    $("bsrc").innerHTML = `Источник: gnumner.minfin.am, <a href="${esc(BL.src.list)}">чёрный список</a> (${esc(BL.src.list_date)}) и <a href="${esc(BL.src.aff)}">аффилированные лица</a> (${esc(BL.src.aff_date)}). Для официальных выводов сверяйтесь с оригиналом.`;
+  }
+  const isTin = /^\d{8}$/.test(q), nq = norm(q);
+  const hit = x => isTin ? x.tin === q : norm(x.n).includes(nq);
+  const list = BL.list.filter(hit), aff = BL.aff.filter(x => isTin ? (x.tin === q || x.of_tin === q) : (norm(x.n).includes(nq) || norm(x.of).includes(nq)));
+  const active = list.filter(x => x.until >= today);
+  say($("bmsg"), active.length ? "Компания в чёрном списке." : aff.length ? "Компания связана с участником из чёрного списка." : "Не найдена ни в чёрном списке, ни в списке аффилированных лиц.",
+      active.length || aff.length ? "err" : "ok");
+  $("bres").innerHTML = (list.length ? `<h3 style="margin-top:18px">Чёрный список</h3><div class="tablewrap"><table><thead><tr><th>Участник</th><th>ИНН</th><th>До</th><th>Заказчик и процедура</th></tr></thead><tbody>` +
+    list.map(x => `<tr class="${x.until >= today ? "hit" : ""}"><td>${esc(x.n)}</td><td>${esc(x.tin || "—")}</td><td class="${x.until >= today ? "bad-line" : ""}">${fmtDate(x.until)}${x.until >= today ? "" : " (истёк)"}</td><td class="small">${esc([x.buyer, x.code, x.item].filter(Boolean).join(", ") || "—")}</td></tr>`).join("") + "</tbody></table></div>" : "") +
+    (aff.length ? `<h3 style="margin-top:18px">Аффилированные лица</h3><div class="tablewrap"><table><thead><tr><th>Организация</th><th>ИНН</th><th>Связана с</th></tr></thead><tbody>` +
+    aff.map(x => `<tr><td>${esc(x.n)}</td><td>${esc(x.tin)}</td><td>${esc(x.of)} (${esc(x.of_tin)})</td></tr>`).join("") + "</tbody></table></div>" : "");
+});
+</script>
+
+</main>
+<div class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
+      </div>
+      <div><h4>Сервис</h4>
+        <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
+        <a href="tools.html">Инструменты</a><a href="signup.html">Регистрация</a></div>
+      <div><h4>Полезное</h4>
+        <a href="law-2027.html">Новый закон 2027</a><a href="faq.html">Вопросы и ответы</a>
+        <a href="about.html">О нас</a><a href="contact.html">Контакты</a></div>
+      <div><h4>Документы</h4>
+        <a href="terms.html">Условия использования</a><a href="terms.html#privacy">Конфиденциальность</a></div>
+    </div>
+    <footer></footer>
+  </div>
+</div>
+</body>
+</html>

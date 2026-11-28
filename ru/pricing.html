@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Цены | Tender Intelligence</title>
+<meta name="description" content="Месячный, годовой тариф и тариф для консультантов. Все отрасли и возможности во всех тарифах. 14 дней бесплатно.">
+<meta property="og:title" content="Цены | Tender Intelligence">
+<meta property="og:description" content="Месячный, годовой тариф и тариф для консультантов. Все отрасли и возможности во всех тарифах. 14 дней бесплатно.">
+
+<link rel="alternate" hreflang="hy" href="../pricing.html"><link rel="alternate" hreflang="ru" href="../ru/pricing.html"><link rel="alternate" hreflang="en" href="../en/pricing.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    <div class="navbox" id="nav">
+      <nav aria-label="Основное меню">
+        <a data-nav="features" href="features.html">Возможности</a>
+        <a data-nav="pricing" aria-current="page" href="pricing.html">Цены</a>
+        <a data-nav="tools" href="tools.html">Инструменты</a>
+        <a data-nav="law" href="law-2027.html">Закон 2027</a>
+      </nav>
+      <div class="acts">
+        <div class="langs" aria-label="Язык"><a href="../pricing.html" hreflang="hy" lang="hy">Հայ</a><a href="../ru/pricing.html" hreflang="ru" lang="ru" aria-current="true">Рус</a><a href="../en/pricing.html" hreflang="en" lang="en">Eng</a></div>
+        <a data-nav="account" class="login" href="account.html">Войти</a>
+        <a class="btn accent sm" href="signup.html">Попробовать бесплатно</a>
+      </div>
+    </div>
+  </header>
+</div>
+<main id="main">
+<div class="wrap">
+  <header class="phead">
+    <h1>Одна цена — все возможности</h1>
+    <p class="lede">Никаких «премиум»-ограничений: число отраслей, Telegram, прошлые цены и напоминания доступны во всех тарифах. Первые <span data-trial>14</span> дней бесплатно.</p>
+  </header>
+
+  <div class="plans">
+    <div class="plan"><h3>Месячный</h3><div class="price" data-price="month"></div><div class="per">в месяц</div>
+      <ul><li>Любое число отраслей</li><li>Почта и Telegram</li><li>Уведомления на армянском, русском или английском</li><li>Прошлые цены, напоминания, чёрный список</li></ul>
+      <p style="margin-top:18px"><a class="btn alt" href="signup.html?plan=month">Выбрать</a></p></div>
+    <div class="plan best"><h3>Годовой <span class="save" id="save"></span></h3><div class="price" data-price="year"></div><div class="per">в год, одним платежом</div>
+      <ul><li>Всё, что в месячном</li><li>Один счёт в год</li><li>Дешевле 10 месяцев</li></ul>
+      <p style="margin-top:18px"><a class="btn accent" href="signup.html?plan=year">Выбрать</a></p></div>
+    <div class="plan"><h3>Консультант</h3><div class="price" data-price="consult"></div><div class="per">в месяц</div>
+      <ul><li>До <span data-clients>15</span> компаний-клиентов</li><li>У каждого свои отрасли</li><li>Одно уведомление, сгруппированное по клиентам</li></ul>
+      <p style="margin-top:18px"><a class="btn alt" href="signup.html?plan=consult">Выбрать</a></p></div>
+  </div>
+
+  <section aria-labelledby="cmp-h">
+    <h2 id="cmp-h">Что входит</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th></th><th>Месячный</th><th>Годовой</th><th>Консультант</th></tr></thead>
+      <tbody>
+        <tr><th>Запросы котировок, конкурсы, аукционы</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Все 19 отраслей</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Почта и Telegram</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Выбор языка уведомлений</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Пометка дискриминационных ТЗ и письма</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Прошлые цены победителей</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Напоминания и календарь</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Ожидаемые закупки</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Чёрный список и сигналы по партнёрам</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><th>Несколько компаний-клиентов</th><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="pay-h" style="padding-top:0">
+    <h2 id="pay-h">Как проходит оплата</h2>
+    <ol class="steps">
+      <li><h3>Пробный период</h3><p class="muted"><span data-trial>14</span> дней без карты и обязательств.</p></li>
+      <li><h3>Счёт</h3><p class="muted">В личном кабинете — реквизиты для оплаты банковским переводом.</p></li>
+      <li><h3>Активация</h3><p class="muted">Активируем подписку в течение одного рабочего дня.</p></li>
+    </ol>
+    <p class="small muted" style="margin-top:20px">Для организаций выставляем официальный счёт.</p>
+  </section>
+</div>
+
+<div class="cta-band">
+  <section class="wrap">
+    <h2>Остались вопросы?</h2>
+    <p class="lede">Посмотрите частые вопросы или напишите нам.</p>
+    <p><a class="btn" href="faq.html">Вопросы и ответы</a> <a class="btn alt" href="contact.html">Контакты</a></p>
+  </section>
+</div>
+<script>
+const saved = APP.PRICES.month * 12 - APP.PRICES.year;
+if (saved > 0) document.getElementById("save").textContent = "экономия " + amd(saved);
+</script>
+
+</main>
+<div class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
+      </div>
+      <div><h4>Сервис</h4>
+        <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
+        <a href="tools.html">Инструменты</a><a href="signup.html">Регистрация</a></div>
+      <div><h4>Полезное</h4>
+        <a href="law-2027.html">Новый закон 2027</a><a href="faq.html">Вопросы и ответы</a>
+        <a href="about.html">О нас</a><a href="contact.html">Контакты</a></div>
+      <div><h4>Документы</h4>
+        <a href="terms.html">Условия использования</a><a href="terms.html#privacy">Конфиденциальность</a></div>
+    </div>
+    <footer></footer>
+  </div>
+</div>
+</body>
+</html>
