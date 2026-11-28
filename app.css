@@ -240,3 +240,10 @@ textarea{font:inherit;font-weight:400;padding:12px 13px;border:1.5px solid var(-
 .note-lang{font-size:13.5px;color:var(--ink-2);border-left:3px solid var(--stamp);padding:4px 0 4px 12px;margin:14px 0}
 .band>section.wrap,.cta-band>section.wrap{padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
 main:has(> .cta-band:last-child)+.foot{margin-top:0}
+
+.plan .launch{margin-top:8px;font-size:14px;color:var(--stamp);font-weight:600}
+.offer{background:var(--stamp-soft);border:1.5px solid var(--stamp);border-radius:var(--r-sheet);padding:14px 18px;margin-bottom:18px;font-size:15.5px}
+.offer [data-seats-line]{margin-left:8px;white-space:nowrap}
+[hidden]{display:none!important}
+.plan{display:flex;flex-direction:column}
+.plan>h3{order:0}.plan .price{order:1;font-size:clamp(34px,3.4vw,44px);white-space:nowrap}.plan .per{order:2}.plan .launch{order:3}.plan>ul{order:4}.plan>p{order:5;margin-top:auto;padding-top:18px}

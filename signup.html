@@ -53,7 +53,7 @@
       </div>
       <div class="row2">
         <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
-        <label>Հեռախոս (ոչ պարտադիր)<input type="tel" name="phone" autocomplete="tel"></label>
+        <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
       </div>
       <div class="row2">
         <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
@@ -66,11 +66,12 @@
       <fieldset><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Փաթեթ</legend>
         <div class="chks">
-          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Ամսական — <b data-price="month"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
         </div>
       </fieldset>
+      <p class="small muted" style="margin:0">Անվճար փորձաշրջանը տրվում է մեկ անգամ յուրաքանչյուր ՀՎՀՀ-ի և հեռախոսահամարի համար։ ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում (e-register.moj.am)։</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html">օգտագործման պայմաններին</a>, և որ իմ տվյալներն օգտագործվեն միայն ծանուցումներ ուղարկելու և հաշիվ-ապրանքագիր տրամադրելու համար։</span></label>
       <div><button class="btn accent" type="submit" id="go">Գրանցվել և սկսել փորձաշրջանը</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -97,6 +98,7 @@ f.addEventListener("submit", async e => {
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!d.company.trim()) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
   if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
+  if (!phoneOk(d.phone)) return say(msg, "Նշեք հեռախոսահամարը (առնվազն 8 թիվ)։", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
   if (!cats.length) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
