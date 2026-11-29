@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><i aria-hidden="true">G</i><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <div class="navbox" id="nav">
       <nav aria-label="Main">
@@ -199,7 +199,7 @@ function render() {
   if (me.tin_status === "pending") notes.push(["", "Your tax ID is being checked in the state register (up to 30 minutes)."]);
   if (me.tin_status === "notfound") notes.push(["bad", "Your tax ID was not found in the state register (e-register.moj.am), so trial alerts are paused. Check it under Settings below. If you are a sole trader (ԱՁ), write to us via the Contact page and we will confirm it manually."]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `In the state register: <b>${esc(me.registry_name)}</b>`]);
-  if (hasLaunch(me)) notes.push(["", `Your launch price applies until ${fmtDate(me.launch_until)}.`]);
+  if (hasLaunch(me)) notes.push(["", `Your launch price applies until ${fmtDate(me.launch_until)}`]);
   $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
   const f = $("pf");
   f.company.value = me.company; f.tin.value = me.tin; f.phone.value = me.phone; f.only_flagged.checked = me.only_flagged;
@@ -322,7 +322,7 @@ if (recovering) show("reset"); else load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><i aria-hidden="true">G</i><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
         <p class="small">Armenian public tender alerts for suppliers, by industry, every morning.</p>
         <p class="small indep">GnumnerAI is an independent private service. It is not a government body and is not affiliated with Armenia's Ministry of Finance or the official gnumner.minfin.am website.</p>
       </div>
