@@ -1,6 +1,6 @@
 // Կարգավորումներ. լրացրեք ձեր տվյալները (տես INTEGRATION.md)։
 window.APP = {
-  BRAND: "Tender Intelligence",
+  BRAND: "GnumnerAI",
   BRAND_SHORT: "TI",
   // Supabase -> Project Settings -> API
   SUPABASE_URL: "https://wgnaftlerwyavvlvjnfo.supabase.co",
