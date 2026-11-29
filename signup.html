@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Գրանցում — GnumnerAI</title>
-<meta name="description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
-<meta property="og:title" content="Գրանցում — GnumnerAI">
-<meta property="og:description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
+<title>Գրանցում — Tender Intelligence</title>
+<meta name="description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 14 օր անվճար, առանց քարտի։">
+<meta property="og:title" content="Գրանցում — Tender Intelligence">
+<meta property="og:description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 14 օր անվճար, առանց քարտի։">
 
 <link rel="alternate" hreflang="hy" href="signup.html"><link rel="alternate" hreflang="ru" href="ru/signup.html"><link rel="alternate" hreflang="en" href="en/signup.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -43,7 +43,7 @@
 <div class="wrap">
   <header class="phead">
     <h1>Գրանցում</h1>
-    <p class="lede"><span data-trial>7</span> օր անվճար։ Առաջին ծանուցումը կստանաք էլ. հասցեն հաստատելուց հետո՝ հաջորդ առավոտյան։</p>
+    <p class="lede"><span data-trial>14</span> օր անվճար։ Առաջին ծանուցումը կստանաք էլ. հասցեն հաստատելուց հետո՝ հաջորդ առավոտյան։</p>
   </header>
   <div class="formsheet" id="fsheet">
     <form id="f" novalidate>
@@ -53,7 +53,7 @@
       </div>
       <div class="row2">
         <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
-        <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
+        <label>Հեռախոս (ոչ պարտադիր)<input type="tel" name="phone" autocomplete="tel"></label>
       </div>
       <div class="row2">
         <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
@@ -66,12 +66,11 @@
       <fieldset><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Փաթեթ</legend>
         <div class="chks">
-          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Ամսական — <b data-price="month"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b></span></label>
         </div>
       </fieldset>
-      <p class="small muted" style="margin:0">Անվճար փորձաշրջանը տրվում է մեկ անգամ յուրաքանչյուր ՀՎՀՀ-ի և հեռախոսահամարի համար։ ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում (e-register.moj.am)։</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html">օգտագործման պայմաններին</a>, և որ իմ տվյալներն օգտագործվեն միայն ծանուցումներ ուղարկելու և հաշիվ-ապրանքագիր տրամադրելու համար։</span></label>
       <div><button class="btn accent" type="submit" id="go">Գրանցվել և սկսել փորձաշրջանը</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -98,7 +97,6 @@ f.addEventListener("submit", async e => {
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!d.company.trim()) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
   if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
-  if (!phoneOk(d.phone)) return say(msg, "Նշեք հեռախոսահամարը (առնվազն 8 թիվ)։", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
   if (!cats.length) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
@@ -128,9 +126,8 @@ f.addEventListener("submit", async e => {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
-        <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ադմին — GnumnerAI</title>
+<title>Ադմին — Tender Intelligence</title>
 <meta name="description" content="Ադմին">
-<meta property="og:title" content="Ադմին — GnumnerAI">
+<meta property="og:title" content="Ադմին — Tender Intelligence">
 <meta property="og:description" content="Ադմին">
 <meta name="robots" content="noindex">
 
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -59,7 +59,7 @@ dialog::backdrop{background:#0006}</style>
     <div class="kpis" id="kpis"></div>
     <div class="tools">
       <label>Որոնում<input type="text" id="q" placeholder="Անվանում, ՀՎՀՀ, էլ. փոստ"></label>
-      <label>Կարգավիճակ<select id="fs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="paused">Դադարեցված</option><option value="expired">Ժամկետն անցել է</option><option value="check">Ստուգման կարիք (ՀՎՀՀ, կրկնվող)</option></select></label>
+      <label>Կարգավիճակ<select id="fs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="paused">Դադարեցված</option><option value="expired">Ժամկետն անցել է</option></select></label>
       <button class="btn alt" id="csv">Ներբեռնել CSV</button>
     </div>
     <div class="tablewrap"><table>
@@ -110,30 +110,21 @@ function effective(s) {
   const t = new Date().toISOString().slice(0, 10);
   if (s.status === "paused") return "paused";
   if (s.paid_until && s.paid_until >= t) return "active";
-  if (s.trial_until >= t && !s.paid_until) return s.tin_status === "notfound" ? "expired" : "trial";
+  if (s.trial_until >= t && !s.paid_until) return "trial";
   return "expired";
-}
-
-function tinBadge(s) {
-  const m = { ok: ["✓ ռեգիստրում", "var(--ok)"], mismatch: ["≠ անունը տարբեր է", "var(--warn)"], notfound: ["✗ չգտնվեց", "var(--flag)"], pending: ["… ստուգվում է", "var(--ink-2)"], manual: ["✓ ձեռքով", "var(--ok)"] }[s.tin_status || "pending"];
-  return m ? `<span class="small" style="color:${m[1]};font-weight:700">${m[0]}</span>` : "";
 }
 
 function draw() {
   const q = $("q").value.trim().toLowerCase(), fs = $("fs").value;
-  const needsCheck = s => ["notfound", "mismatch"].includes(s.tin_status) || !!s.dup_of;
-  const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!q || [s.company, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
+  const list = all.filter(s => (!fs || effective(s) === fs) && (!q || [s.company, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
   const cnt = st => all.filter(s => effective(s) === st).length;
-  const mrr = all.filter(s => effective(s) === "active").reduce((a, s) => a + (s.plan === "year" ? priceOf("year", s) / 12 : priceOf(s.plan, s)), 0);
-  $("kpis").innerHTML = [["Բոլորը", all.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Ստուգման կարիք", all.filter(needsCheck).length], ["Մեկնարկային գնով", all.filter(s => s.launch).length + " / " + (A.LAUNCH_SEATS || 50)], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
+  const mrr = all.filter(s => effective(s) === "active").reduce((a, s) => a + (s.plan === "year" ? A.PRICES.year / 12 : s.plan === "consult" ? A.PRICES.consult : A.PRICES.month), 0);
+  $("kpis").innerHTML = [["Բոլորը", all.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
     .map(([l, v]) => `<div class="card"><span class="muted small">${l}</span><b>${v}</b></div>`).join("");
   $("rows").innerHTML = list.map(s => {
     const e = effective(s);
     return `<tr>
-      <td><b>${esc(s.company)}</b><br><span class="muted small">ՀՎՀՀ ${esc(s.tin)}</span> ${tinBadge(s)}
-        ${s.registry_name ? `<br><span class="small">Ռեգիստր՝ ${esc(s.registry_name)}</span>` : ""}
-        ${s.dup_of ? `<br><span class="small" style="color:var(--flag)">Կրկնվող (${({ tin: "ՀՎՀՀ", phone: "հեռախոս", email: "էլ. հասցե" })[s.dup_of] || s.dup_of})՝ առանց փորձաշրջանի</span>` : ""}
-        ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
+      <td><b>${esc(s.company)}</b><br><span class="muted small">ՀՎՀՀ ${esc(s.tin)}</span></td>
       <td>${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
       <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
@@ -141,21 +132,17 @@ function draw() {
       <td><span class="status ${e}">${statusLabel(e)}</span></td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
       <td class="small">${fmtDate(s.created_at.slice(0, 10))}</td>
-      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-trial="${s.id}">+7 օր</button>
-        ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
-        ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}</td>
+      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-trial="${s.id}">+7 օր</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" class="muted">Բաժանորդներ չկան</td></tr>`;
 }
 
 $("rows").addEventListener("click", async e => {
-  const pay = e.target.dataset.pay, tr = e.target.dataset.trial, tinok = e.target.dataset.tinok, grant = e.target.dataset.grant;
-  if (tinok) { const { error } = await sb.rpc("admin_set_tin_status", { p_subscriber: tinok, p_status: "manual" }); say($("mmsg"), error ? error.message : "ՀՎՀՀ-ն հաստատված է։", error ? "err" : "ok"); return load(); }
-  if (grant) { const { error } = await sb.rpc("admin_grant_trial", { p_subscriber: grant, p_days: 7 }); say($("mmsg"), error ? error.message : "Տրվեց 7 օր փորձաշրջան։", error ? "err" : "ok"); return load(); }
+  const pay = e.target.dataset.pay, tr = e.target.dataset.trial;
   if (pay) {
     cur = all.find(s => s.id === pay);
     const f = $("payf"); f.months.value = cur.plan === "year" ? "12" : "1";
-    f.amount.value = priceOf(cur.plan, cur); f.note.value = "";
+    f.amount.value = cur.plan === "year" ? A.PRICES.year : cur.plan === "consult" ? A.PRICES.consult : A.PRICES.month; f.note.value = "";
     $("dlgTitle").textContent = "Վճարում՝ " + cur.company;
     $("dlg").showModal();
   }
@@ -167,7 +154,7 @@ $("rows").addEventListener("click", async e => {
     say($("mmsg"), error ? error.message : "Փորձաշրջանը երկարացվեց 7 օրով։", error ? "err" : "ok"); load();
   }
 });
-$("payf").months.onchange = e => { const per = priceOf(cur.plan === "consult" ? "consult" : "month", cur); $("payf").amount.value = e.target.value === "12" && cur.plan !== "consult" ? priceOf("year", cur) : per * +e.target.value; };
+$("payf").months.onchange = e => { const per = cur && cur.plan === "consult" ? A.PRICES.consult : A.PRICES.month; $("payf").amount.value = e.target.value === "12" && cur.plan !== "consult" ? A.PRICES.year : per * +e.target.value; };
 $("dlg").addEventListener("close", async () => {
   if ($("dlg").returnValue !== "ok" || !cur) return;
   const f = $("payf");
@@ -186,7 +173,7 @@ $("msgs").addEventListener("click", async e => {
 });
 $("q").oninput = draw; $("fs").onchange = draw;
 $("csv").onclick = () => {
-  const head = ["company", "tin", "tin_status", "registry_name", "dup_of", "launch", "email", "phone", "plan", "lang", "status", "paid_until", "trial_until", "categories", "created_at"];
+  const head = ["company", "tin", "email", "phone", "plan", "lang", "status", "paid_until", "trial_until", "categories", "created_at"];
   const rows = all.map(s => head.map(h => `"${String(h === "status" ? effective(s) : Array.isArray(s[h]) ? s[h].join(";") : s[h] ?? "").replace(/"/g, '""')}"`).join(","));
   const blob = new Blob(["﻿" + [head.join(","), ...rows].join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subscribers.csv"; a.click();
@@ -207,9 +194,8 @@ load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
-        <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>

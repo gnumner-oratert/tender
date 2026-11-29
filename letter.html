@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Նամակ պատվիրատուին — GnumnerAI</title>
+<title>Նամակ պատվիրատուին — Tender Intelligence</title>
 <meta name="description" content="Նամակ կամ բողոքի նախագիծ խտրական բնութագրի վերաբերյալ">
-<meta property="og:title" content="Նամակ պատվիրատուին — GnumnerAI">
+<meta property="og:title" content="Նամակ պատվիրատուին — Tender Intelligence">
 <meta property="og:description" content="Նամակ կամ բողոքի նախագիծ խտրական բնութագրի վերաբերյալ">
 <meta name="robots" content="noindex">
 <link rel="alternate" hreflang="hy" href="letter.html"><link rel="alternate" hreflang="ru" href="ru/letter.html"><link rel="alternate" hreflang="en" href="en/letter.html">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -133,29 +133,21 @@ ${sign}`;
 async function prefill() {
   const s = await session(); if (!s) return;
   const { data } = await sb.from("subscribers").select("company,tin,phone,email").eq("id", s.user.id).maybeSingle();
-  if (data) { if (!qs("co")) { f.company.value = data.company || ""; f.tin.value = data.tin || ""; } f.contact.value = [data.phone, data.email].filter(Boolean).join(", "); }
+  if (data) { f.company.value = data.company || ""; f.tin.value = data.tin || ""; f.contact.value = [data.phone, data.email].filter(Boolean).join(", "); }
   $("out").value = build();
 }
 f.addEventListener("input", e => { if (e.target.id !== "out") $("out").value = build(); });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").value); say($("msg"), "Պատճենված է։", "ok"); } catch (e) { $("out").select(); say($("msg"), "Ընտրեք տեքստը և պատճենեք Ctrl+C-ով։", "err"); } };
 $("doc").onclick = () => {
-  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">${esc($("out").value)}</body></html>`;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + html], { type: "application/msword" }));
-  a.download = `namak-${(N.code || "patviratu").replace(/[^\wԱ-և-]+/g, "_")}.doc`; a.click();
-  say($("msg"), "Ֆայլը ներբեռնվեց։ Բացեք այն Word-ով։", "ok");
-};
-if (qs("co")) { f.company.value = qs("co"); f.tin.value = qs("tin"); }   // consultant: letter on behalf of a client
-$("out").value = build(); prefill();
-</script>
+  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">${esc($("out").value)}
 
 </main>
 <div class="foot">
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
-        <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>
