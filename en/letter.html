@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Letter to the buyer | Tender Intelligence</title>
+<title>Letter to the buyer | GnumnerAI</title>
 <meta name="description" content="Letter or draft complaint about a biased spec">
-<meta property="og:title" content="Letter to the buyer | Tender Intelligence">
+<meta property="og:title" content="Letter to the buyer | GnumnerAI">
 <meta property="og:description" content="Letter or draft complaint about a biased spec">
 <meta name="robots" content="noindex">
 <link rel="alternate" hreflang="hy" href="../letter.html"><link rel="alternate" hreflang="ru" href="../ru/letter.html"><link rel="alternate" hreflang="en" href="../en/letter.html">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <div class="navbox" id="nav">
       <nav aria-label="Main">
@@ -133,21 +133,29 @@ ${sign}`;
 async function prefill() {
   const s = await session(); if (!s) return;
   const { data } = await sb.from("subscribers").select("company,tin,phone,email").eq("id", s.user.id).maybeSingle();
-  if (data) { f.company.value = data.company || ""; f.tin.value = data.tin || ""; f.contact.value = [data.phone, data.email].filter(Boolean).join(", "); }
+  if (data) { if (!qs("co")) { f.company.value = data.company || ""; f.tin.value = data.tin || ""; } f.contact.value = [data.phone, data.email].filter(Boolean).join(", "); }
   $("out").value = build();
 }
 f.addEventListener("input", e => { if (e.target.id !== "out") $("out").value = build(); });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").value); say($("msg"), "Copied.", "ok"); } catch (e) { $("out").select(); say($("msg"), "Select the text and copy with Ctrl+C.", "err"); } };
 $("doc").onclick = () => {
-  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">${esc($("out").value)}
+  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">${esc($("out").value)}</body></html>`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + html], { type: "application/msword" }));
+  a.download = `namak-${(N.code || "patviratu").replace(/[^\wԱ-և-]+/g, "_")}.doc`; a.click();
+  say($("msg"), "File downloaded. Open it in Word.", "ok");
+};
+if (qs("co")) { f.company.value = qs("co"); f.tin.value = qs("tin"); }   // consultant: letter on behalf of a client
+$("out").value = build(); prefill();
+</script>
 
 </main>
 <div class="foot">
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
         <p class="small">Armenian public tender alerts for suppliers, by industry, every morning.</p>
+        <p class="small indep">GnumnerAI is an independent private service. It is not a government body and is not affiliated with Armenia's Ministry of Finance or the official gnumner.minfin.am website.</p>
       </div>
       <div><h4>Product</h4>
         <a href="features.html">Features</a><a href="pricing.html">Pricing</a>

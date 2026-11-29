@@ -36,11 +36,18 @@
   ];
   A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
 
-  window.fmtNum = n => new Intl.NumberFormat(LOCALE).format(n);
+  window.fmtNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "ru" ? "\u00a0" : ",");
   window.amd = n => fmtNum(n) + " AMD";
   window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
-  window.fmtDate = d => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" }) : "—";
+  // dates are formatted by hand: some browsers lack Armenian locale data and fall back to Russian
+  const MONTHS = "January February March April May June July August September October November December".split(" ");
+  window.fmtDate = d => {
+    if (!d) return "—";
+    const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+    if (!y || !m || !day) return String(d);
+    return `${day} ${MONTHS[m - 1]} ${y} `.trim();
+  };
 
   window.checkboxes = (el, list, name, selected) => {
     el.innerHTML = list.map(([id, label]) =>
@@ -50,8 +57,13 @@
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
   window.planLabel = p => ({ month: "Monthly", year: "Yearly", consult: "Consultant" }[p] || p);
-  window.planPrice = p => p === "year" ? `${amd(A.PRICES.year)} (1 year)` :
-    p === "consult" ? `${amd(A.PRICES.consult)} (1 month)` : `${amd(A.PRICES.month)} (1 month)`;
+  // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
+  window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
+  window.priceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
+  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 year" : "1 month"})` +
+    (hasLaunch(sub) ? " — launch price" : "");
+  // seats left at the launch price (null when unknown)
+  window.launchSeats = async () => { if (!sb) return null; const { data, error } = await sb.rpc("launch_seats_left"); return error ? null : data; };
   window.statusLabel = s => ({ trial: "Trial", active: "Active",
     paused: "Paused", expired: "Expired" }[s] || s);
 
@@ -62,13 +74,14 @@
       <dt>Tax ID</dt><dd>${esc(P.tin)}</dd>
       <dt>Bank</dt><dd>${esc(P.bank)}</dd>
       <dt>Account</dt><dd>${esc(P.account)}</dd>
-      <dt>Amount</dt><dd>${planPrice(sub.plan)}</dd>
+      <dt>Amount</dt><dd>${planPrice(sub.plan, sub)}</dd>
       <dt>Reference</dt><dd>Tender alerts, tax ID ${esc(sub.tin || "—")}</dd>
     </dl>
     <p class="small muted">After the transfer, write to ${esc(P.contact)}and we will activate the subscription within one working day. We can also e-mail an official invoice.</p>`;
   };
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
+  window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
   window.qs = k => new URLSearchParams(location.search).get(k) || "";
   window.notConfigured = "Sign-up is not connected yet. Please try later or write to us.";
 
@@ -78,6 +91,14 @@
       <span>Data source: gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
     document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
+    document.querySelectorAll("[data-launch]").forEach(e => e.textContent = amd((A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
+    document.querySelectorAll("[data-seats-total]").forEach(e => e.textContent = A.LAUNCH_SEATS || 50);
+    // launch offer: show while seats are left (or when the count is unknown)
+    if (document.querySelector("[data-launch-box]") && A.LAUNCH_PRICES) launchSeats().then(n => {
+      document.querySelectorAll("[data-launch-box]").forEach(b => b.hidden = n === 0);
+      if (n !== null) document.querySelectorAll("[data-seats]").forEach(e => e.textContent = n);
+      document.querySelectorAll("[data-seats-line]").forEach(e => e.hidden = n === null);
+    });
     document.querySelectorAll("[data-trial]").forEach(e => e.textContent = A.TRIAL_DAYS);
     document.querySelectorAll("[data-clients]").forEach(e => e.textContent = A.CONSULT_CLIENTS);
     document.querySelectorAll("[data-contact]").forEach(e => e.textContent = A.PAYEE.contact);
