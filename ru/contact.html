@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Контакты | Tender Intelligence</title>
+<title>Контакты | GnumnerAI</title>
 <meta name="description" content="Вопросы, счёт, тариф для консультантов или сотрудничество — напишите нам.">
-<meta property="og:title" content="Контакты | Tender Intelligence">
+<meta property="og:title" content="Контакты | GnumnerAI">
 <meta property="og:description" content="Вопросы, счёт, тариф для консультантов или сотрудничество — напишите нам.">
 
 <link rel="alternate" hreflang="hy" href="../contact.html"><link rel="alternate" hreflang="ru" href="../ru/contact.html"><link rel="alternate" hreflang="en" href="../en/contact.html">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
     <div class="navbox" id="nav">
       <nav aria-label="Основное меню">
@@ -80,7 +80,7 @@ const real = v => v && v.indexOf("ԼՐԱՑՆԵԼ") < 0;
 document.getElementById("cinfo").innerHTML = [
   ["Почта", real(C.email) ? `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ""],
   ["Телефон", real(C.phone) ? `<a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a>` : ""],
-  ["Telegram", real(APP.TELEGRAM_BOT) ? `<a href="https://t.me/${esc(APP.TELEGRAM_BOT)}">@${esc(APP.TELEGRAM_BOT)}</a>` : ""],
+  ["Telegram", real(APP.TELEGRAM_BOT) ? `<a href="https://t.me/${esc(APP.TELEGRAM_BOT)}">Бот GnumnerAI</a>` : ""],
   ["Адрес", esc(C.address || "")],
   ["Часы работы", esc(C.hours || "")]
 ].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
@@ -108,8 +108,9 @@ f.addEventListener("submit", async e => {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
         <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
+        <p class="small indep">GnumnerAI — независимый частный сервис. Он не является госорганом и не связан с Министерством финансов РА или официальным сайтом gnumner.minfin.am.</p>
       </div>
       <div><h4>Сервис</h4>
         <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
