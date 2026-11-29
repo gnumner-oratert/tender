@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Личный кабинет | GnumnerAI</title>
+<title>Личный кабинет | Tender Intelligence</title>
 <meta name="description" content="Кабинет подписчика">
-<meta property="og:title" content="Личный кабинет | GnumnerAI">
+<meta property="og:title" content="Личный кабинет | Tender Intelligence">
 <meta property="og:description" content="Кабинет подписчика">
 <meta name="robots" content="noindex">
 <link rel="alternate" hreflang="hy" href="../account.html"><link rel="alternate" hreflang="ru" href="../ru/account.html"><link rel="alternate" hreflang="en" href="../en/account.html">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
     <div class="navbox" id="nav">
       <nav aria-label="Основное меню">
@@ -40,8 +40,7 @@
   </header>
 </div>
 <main id="main">
-<style>.note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
-#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
+<style>#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
 <div class="wrap">
   <section id="login" class="page hidden">
     <h1>Вход</h1>
@@ -67,7 +66,6 @@
     <section class="page">
       <h1 id="hello">Личный кабинет</h1>
       <p><span class="status" id="st"></span> <span class="muted" id="stline"></span></p>
-      <div id="notes"></div>
       <p><button class="btn alt" id="pause"></button> <button class="btn alt" id="out">Выйти</button></p>
     </section>
 
@@ -110,11 +108,8 @@
         <h3 id="cfTitle">Новый клиент</h3>
         <input type="hidden" name="id">
         <div class="row2"><label>Название<input type="text" name="company" required></label><label>ИНН<input type="text" name="tin" maxlength="8" inputmode="numeric"></label></div>
-        <div class="row2"><label>Почта клиента<input type="email" name="email"></label>
-          <label class="chk" style="align-self:end"><input type="checkbox" name="send_copy"><span>Отправлять уведомления и клиенту — от моего имени</span></label></div>
         <fieldset><legend>Отрасли</legend><div class="chks" id="ccats"></div></fieldset>
         <fieldset><legend>Типы процедур</legend><div class="chks" id="ckinds"></div></fieldset>
-        <label>ИНН партнёров клиента (для сигналов чёрного списка, каждый с новой строки)<textarea name="partners" rows="3"></textarea></label>
         <div><button class="btn" type="submit">Сохранить клиента</button> <button class="btn alt" type="button" id="cnew">Очистить</button></div>
         <div class="msg" id="cmsg" role="status" aria-live="polite"></div>
       </form>
@@ -134,7 +129,7 @@
         <div class="row2">
           <label>Организация<input type="text" name="company"></label>
           <label>ИНН<input type="text" name="tin" inputmode="numeric" maxlength="8"></label>
-          <label>Телефон<input type="tel" name="phone" required></label>
+          <label>Телефон<input type="tel" name="phone"></label>
         </div>
         <fieldset><legend>Отрасли</legend><div class="chks" id="cats"></div></fieldset>
         <fieldset><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
@@ -193,14 +188,6 @@ function render() {
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Чтобы продолжить, сделайте банковский перевод по реквизитам ниже." : "Чтобы продлить, сделайте новый перевод по тем же реквизитам.";
   $("inv").innerHTML = invoiceHtml(me);
-  const notes = [];
-  const dupWhat = { tin: "ИНН", phone: "номером телефона", email: "адресом почты" }[me.dup_of];
-  if (dupWhat && !me.paid_until) notes.push(["bad", `Пробный период с этим ${dupWhat} уже использован. Чтобы начать получать уведомления, оплатите подписку ниже.`]);
-  if (me.tin_status === "pending") notes.push(["", "ИНН проверяется в госреестре (до 30 минут)."]);
-  if (me.tin_status === "notfound") notes.push(["bad", "ИНН не найден в госреестре (e-register.moj.am), поэтому уведомления пробного периода остановлены. Проверьте его ниже в «Настройках». Если вы ИП (ԱՁ), напишите нам через страницу «Контакты» — подтвердим вручную."]);
-  if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `В госреестре: <b>${esc(me.registry_name)}</b>`]);
-  if (hasLaunch(me)) notes.push(["", `Для вас действует стартовая цена до ${fmtDate(me.launch_until)}`]);
-  $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
   const f = $("pf");
   f.company.value = me.company; f.tin.value = me.tin; f.phone.value = me.phone; f.only_flagged.checked = me.only_flagged;
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
@@ -235,10 +222,9 @@ $("pf").addEventListener("submit", async e => {
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!cats.length) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
-  if (!phoneOk(f.phone.value)) return say($("pmsg"), "Укажите номер телефона (не менее 8 цифр).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: f.phone.value.trim(), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
   say($("pmsg"), error ? T.fail + " " + error.message : T.saved, error ? "err" : "ok");
-  if (!error) load();
+  if (!error) { Object.assign(me, { company: f.company.value.trim(), tin: f.tin.value.trim(), categories: cats, kinds }); $("inv").innerHTML = invoiceHtml(me); }
 });
 $("pause").onclick = async () => { const { error } = await sb.rpc("set_my_paused", { p_paused: me.status !== "paused" }); if (!error) load(); };
 $("out").onclick = async () => { await sb.auth.signOut(); show("login"); };
@@ -261,7 +247,7 @@ async function loadExtras() {
     const { data: cl } = await sb.from("clients").select("*").order("created_at");
     window.CLIENTS = cl || [];
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Клиент</th><th>Отрасли</th><th></th></tr></thead><tbody>` +
-      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}</td>
+      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Изменить</button> · <button class="linkbtn" data-cdel="${c.id}">Удалить</button></td></tr>`).join("") + "</tbody></table></div>"
       : `<p class="muted">Клиентов пока нет.</p>`;
   }
@@ -288,7 +274,6 @@ $("parf").addEventListener("submit", async e => {
 const cf = $("cf");
 function clientForm(c) {
   cf.id.value = c ? c.id : ""; cf.company.value = c ? c.company : ""; cf.tin.value = c ? c.tin : "";
-  cf.email.value = c ? (c.email || "") : ""; cf.send_copy.checked = !!(c && c.send_copy); cf.partners.value = c ? (c.partners || []).join("\n") : "";
   checkboxes($("ccats"), A.CATEGORIES, "ccat", c ? c.categories : []); checkboxes($("ckinds"), A.KINDS, "ckind", c ? c.kinds : A.KINDS.map(k => k[0]));
   $("cfTitle").textContent = c ? "Изменить: " + c.company : "Новый клиент";
 }
@@ -302,12 +287,7 @@ cf.addEventListener("submit", async e => {
   const cats = checked(cf, "ccat"), kinds = checked(cf, "ckind");
   if (!cf.company.value.trim()) return say($("cmsg"), "Укажите название.", "err");
   if (!cats.length) return say($("cmsg"), T.oneCat, "err");
-  if (cf.send_copy.checked && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Укажите почту клиента.", "err");
-  const partners = cf.partners.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
-  const badP = partners.filter(t => !/^\d{8}$/.test(t));
-  if (badP.length) return say($("cmsg"), "Проверьте ИНН (8 цифр): " + badP.join(", "), "err");
-  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
-    p_email: cf.email.value.trim(), p_send_copy: cf.send_copy.checked, p_partners: partners });
+  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds });
   if (error) return say($("cmsg"), /limit/.test(error.message) ? "Достигнут лимит клиентов." : error.message, "err");
   say($("cmsg"), T.saved, "ok"); clientForm(null); loadExtras();
 });
@@ -322,9 +302,8 @@ if (recovering) show("reset"); else load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
         <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
-        <p class="small indep">GnumnerAI — независимый частный сервис. Он не является госорганом и не связан с Министерством финансов РА или официальным сайтом gnumner.minfin.am.</p>
       </div>
       <div><h4>Сервис</h4>
         <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
