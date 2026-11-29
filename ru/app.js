@@ -36,11 +36,18 @@
   ];
   A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
 
-  window.fmtNum = n => new Intl.NumberFormat(LOCALE).format(n);
+  window.fmtNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "ru" ? "\u00a0" : ",");
   window.amd = n => fmtNum(n) + " драм";
   window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
-  window.fmtDate = d => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" }) : "—";
+  // dates are formatted by hand: some browsers lack Armenian locale data and fall back to Russian
+  const MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" ");
+  window.fmtDate = d => {
+    if (!d) return "—";
+    const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+    if (!y || !m || !day) return String(d);
+    return `${day} ${MONTHS[m - 1]} ${y} г.`.trim();
+  };
 
   window.checkboxes = (el, list, name, selected) => {
     el.innerHTML = list.map(([id, label]) =>
