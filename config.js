@@ -15,7 +15,7 @@ window.APP = {
 
   // Հրապարակային տվյալներ (գներ, սև ցուցակ)՝ հայտարարությունները հավաքող GitHub Pages կայքից
   DATA_URL: "https://gnumner-oratert.github.io/data",
-  TRIAL_DAYS: 14,
+  TRIAL_DAYS: 7,
 
   // Հաշիվ-ապրանքագրի տվյալներ (բանկային փոխանցման համար)
   PAYEE: {
