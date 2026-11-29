@@ -151,7 +151,7 @@ function draw() {
 $("rows").addEventListener("click", async e => {
   const pay = e.target.dataset.pay, tr = e.target.dataset.trial, tinok = e.target.dataset.tinok, grant = e.target.dataset.grant;
   if (tinok) { const { error } = await sb.rpc("admin_set_tin_status", { p_subscriber: tinok, p_status: "manual" }); say($("mmsg"), error ? error.message : "ՀՎՀՀ-ն հաստատված է։", error ? "err" : "ok"); return load(); }
-  if (grant) { const { error } = await sb.rpc("admin_grant_trial", { p_subscriber: grant, p_days: 14 }); say($("mmsg"), error ? error.message : "Տրվեց 14 օր փորձաշրջան։", error ? "err" : "ok"); return load(); }
+  if (grant) { const { error } = await sb.rpc("admin_grant_trial", { p_subscriber: grant, p_days: 7 }); say($("mmsg"), error ? error.message : "Տրվեց 7 օր փորձաշրջան։", error ? "err" : "ok"); return load(); }
   if (pay) {
     cur = all.find(s => s.id === pay);
     const f = $("payf"); f.months.value = cur.plan === "year" ? "12" : "1";
