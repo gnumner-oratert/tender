@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><i aria-hidden="true">G</i><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -199,7 +199,7 @@ function render() {
   if (me.tin_status === "pending") notes.push(["", "ՀՎՀՀ-ն ստուգվում է պետական ռեգիստրում (մինչև 30 րոպե)։"]);
   if (me.tin_status === "notfound") notes.push(["bad", "ՀՎՀՀ-ն չգտնվեց պետական ռեգիստրում (e-register.moj.am), ուստի փորձաշրջանի ծանուցումները դադարեցված են։ Ստուգեք այն ստորև՝ «Կարգավորումներ»-ում։ Եթե անհատ ձեռնարկատեր եք (ԱՁ), գրեք մեզ «Կապ» էջից, և ձեռքով կհաստատենք։"]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `Պետական ռեգիստրում՝ <b>${esc(me.registry_name)}</b>`]);
-  if (hasLaunch(me)) notes.push(["", `Ձեզ համար գործում է մեկնարկային գինը մինչև ${fmtDate(me.launch_until)}.`]);
+  if (hasLaunch(me)) notes.push(["", `Ձեզ համար գործում է մեկնարկային գինը մինչև ${fmtDate(me.launch_until)}`]);
   $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
   const f = $("pf");
   f.company.value = me.company; f.tin.value = me.tin; f.phone.value = me.phone; f.only_flagged.checked = me.only_flagged;
@@ -322,7 +322,7 @@ if (recovering) show("reset"); else load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><i aria-hidden="true">G</i><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
         <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
