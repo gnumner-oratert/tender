@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Կապ — Tender Intelligence</title>
+<title>Կապ — GnumnerAI</title>
 <meta name="description" content="Հարցեր, հաշիվ-ապրանքագիր, խորհրդատուի փաթեթ կամ համագործակցություն. գրեք մեզ։">
-<meta property="og:title" content="Կապ — Tender Intelligence">
+<meta property="og:title" content="Կապ — GnumnerAI">
 <meta property="og:description" content="Հարցեր, հաշիվ-ապրանքագիր, խորհրդատուի փաթեթ կամ համագործակցություն. գրեք մեզ։">
 
 <link rel="alternate" hreflang="hy" href="contact.html"><link rel="alternate" hreflang="ru" href="ru/contact.html"><link rel="alternate" hreflang="en" href="en/contact.html">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -80,7 +80,7 @@ const real = v => v && v.indexOf("ԼՐԱՑՆԵԼ") < 0;
 document.getElementById("cinfo").innerHTML = [
   ["Էլ. փոստ", real(C.email) ? `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ""],
   ["Հեռախոս", real(C.phone) ? `<a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a>` : ""],
-  ["Telegram", real(APP.TELEGRAM_BOT) ? `<a href="https://t.me/${esc(APP.TELEGRAM_BOT)}">@${esc(APP.TELEGRAM_BOT)}</a>` : ""],
+  ["Telegram", real(APP.TELEGRAM_BOT) ? `<a href="https://t.me/${esc(APP.TELEGRAM_BOT)}">GnumnerAI բոտ</a>` : ""],
   ["Հասցե", esc(C.address || "")],
   ["Աշխատանքային ժամեր", esc(C.hours || "")]
 ].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
@@ -108,8 +108,9 @@ f.addEventListener("submit", async e => {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><i aria-hidden="true">TI</i><span data-brand>Tender Intelligence</span></a>
+        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
+        <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>

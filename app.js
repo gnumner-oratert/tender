@@ -36,11 +36,18 @@
   ];
   A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
 
-  window.fmtNum = n => new Intl.NumberFormat(LOCALE).format(n);
+  window.fmtNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "ru" ? "\u00a0" : ",");
   window.amd = n => fmtNum(n) + " դրամ";
   window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
-  window.fmtDate = d => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" }) : "—";
+  // dates are formatted by hand: some browsers lack Armenian locale data and fall back to Russian
+  const MONTHS = "հունվարի փետրվարի մարտի ապրիլի մայիսի հունիսի հուլիսի օգոստոսի սեպտեմբերի հոկտեմբերի նոյեմբերի դեկտեմբերի".split(" ");
+  window.fmtDate = d => {
+    if (!d) return "—";
+    const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+    if (!y || !m || !day) return String(d);
+    return `${day} ${MONTHS[m - 1]} ${y} թ.`.trim();
+  };
 
   window.checkboxes = (el, list, name, selected) => {
     el.innerHTML = list.map(([id, label]) =>
@@ -50,8 +57,13 @@
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
   window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու" }[p] || p);
-  window.planPrice = p => p === "year" ? `${amd(A.PRICES.year)} (1 տարի)` :
-    p === "consult" ? `${amd(A.PRICES.consult)} (1 ամիս)` : `${amd(A.PRICES.month)} (1 ամիս)`;
+  // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
+  window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
+  window.priceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
+  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 տարի" : "1 ամիս"})` +
+    (hasLaunch(sub) ? " — մեկնարկային գին" : "");
+  // seats left at the launch price (null when unknown)
+  window.launchSeats = async () => { if (!sb) return null; const { data, error } = await sb.rpc("launch_seats_left"); return error ? null : data; };
   window.statusLabel = s => ({ trial: "Փորձաշրջան", active: "Ակտիվ",
     paused: "Դադարեցված", expired: "Ժամկետն անցել է" }[s] || s);
 
@@ -62,13 +74,14 @@
       <dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd>
       <dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
       <dt>Հաշվեհամար</dt><dd>${esc(P.account)}</dd>
-      <dt>Գումար</dt><dd>${planPrice(sub.plan)}</dd>
+      <dt>Գումար</dt><dd>${planPrice(sub.plan, sub)}</dd>
       <dt>Նպատակ</dt><dd>Գնումների ծանուցումներ, ՀՎՀՀ ${esc(sub.tin || "—")}</dd>
     </dl>
     <p class="small muted">Փոխանցումից հետո գրեք ${esc(P.contact)}, և մեկ աշխատանքային օրվա ընթացքում կակտիվացնենք բաժանորդագրությունը։ Պաշտոնական հաշիվ-ապրանքագիր կարող ենք ուղարկել նաև էլ. փոստով։</p>`;
   };
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
+  window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
   window.qs = k => new URLSearchParams(location.search).get(k) || "";
   window.notConfigured = "Գրանցումը դեռ միացված չէ։ Փորձեք ավելի ուշ կամ գրեք մեզ։";
 
@@ -78,6 +91,14 @@
       <span>Տվյալների աղբյուրը՝ gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
     document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
+    document.querySelectorAll("[data-launch]").forEach(e => e.textContent = amd((A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
+    document.querySelectorAll("[data-seats-total]").forEach(e => e.textContent = A.LAUNCH_SEATS || 50);
+    // launch offer: show while seats are left (or when the count is unknown)
+    if (document.querySelector("[data-launch-box]") && A.LAUNCH_PRICES) launchSeats().then(n => {
+      document.querySelectorAll("[data-launch-box]").forEach(b => b.hidden = n === 0);
+      if (n !== null) document.querySelectorAll("[data-seats]").forEach(e => e.textContent = n);
+      document.querySelectorAll("[data-seats-line]").forEach(e => e.hidden = n === null);
+    });
     document.querySelectorAll("[data-trial]").forEach(e => e.textContent = A.TRIAL_DAYS);
     document.querySelectorAll("[data-clients]").forEach(e => e.textContent = A.CONSULT_CLIENTS);
     document.querySelectorAll("[data-contact]").forEach(e => e.textContent = A.PAYEE.contact);
