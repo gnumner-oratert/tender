@@ -5,52 +5,52 @@
   A.PRICES = Object.assign({ watch: 3000, watch_org: 9900 }, A.PRICES);
   A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900 }, A.LAUNCH_PRICES);
   A.WATCH_CC = A.WATCH_CC || 5;
-  const LANG = "en";
+  const LANG = "hy";
   window.LANG = LANG;
-  const LOCALE = "en-GB";
+  const LOCALE = "hy-AM";
   const configured = A.SUPABASE_URL.indexOf("YOUR-PROJECT") < 0 && A.SUPABASE_ANON_KEY.indexOf("YOUR-") < 0;
   window.sb = configured && window.supabase ? window.supabase.createClient(A.SUPABASE_URL, A.SUPABASE_ANON_KEY) : null;
 
   // Category ids must match scripts/categories.py
   A.CATEGORIES = [
-    ["food", "Food and beverages"],
-    ["medical", "Medicines and medical supplies"],
-    ["it", "Computers and software"],
-    ["telecom", "Telecom and internet"],
-    ["works", "Construction and repair works"],
-    ["materials", "Building materials, electrical, tools"],
-    ["design", "Design, expert review, supervision"],
-    ["fuel_auto", "Fuel, vehicles, spare parts"],
-    ["transport", "Transport services"],
-    ["office", "Office supplies and furniture"],
-    ["household", "Household goods and cleaning"],
-    ["security", "Guarding and security systems"],
-    ["engineering", "Heating, cooling, building systems"],
-    ["equipment", "Equipment and appliances"],
-    ["events", "Events, advertising, printing"],
-    ["textile", "Clothing, uniforms, sports gear"],
-    ["services", "Professional services"],
-    ["agro", "Agriculture and landscaping"],
-    ["other", "Other (unclassified)"]
+    ["food", "Սննդամթերք և խմիչքներ"],
+    ["medical", "Դեղեր և բժշկական ապրանքներ"],
+    ["it", "Համակարգչային տեխնիկա և ծրագրեր"],
+    ["telecom", "Կապ և ինտերնետ"],
+    ["works", "Շինարարական և նորոգման աշխատանքներ"],
+    ["materials", "Շինանյութեր, էլեկտրատեխնիկա, գործիքներ"],
+    ["design", "Նախագծում, փորձաքննություն, տեխհսկողություն"],
+    ["fuel_auto", "Վառելիք, ավտոմեքենաներ, պահեստամասեր"],
+    ["transport", "Փոխադրում և տրանսպորտային ծառայություններ"],
+    ["office", "Գրասենյակային ապրանքներ և կահույք"],
+    ["household", "Տնտեսական ապրանքներ և մաքրման ծառայություններ"],
+    ["security", "Պահնորդություն և անվտանգության համակարգեր"],
+    ["engineering", "Ջեռուցում, օդորակում, ինժեներական համակարգեր"],
+    ["equipment", "Սարքավորումներ և կենցաղային տեխնիկա"],
+    ["events", "Միջոցառումներ, գովազդ, տպագրություն"],
+    ["textile", "Հագուստ, համազգեստ, սպորտային գույք"],
+    ["services", "Մասնագիտական ծառայություններ"],
+    ["agro", "Գյուղատնտեսություն և կանաչապատում"],
+    ["other", "Այլ (չդասակարգված)"]
   ];
   A.KINDS = [
-    ["gnanshum", "Requests for quotations"],
-    ["bac", "Open tenders"],
-    ["achurd", "E-auctions"]
+    ["gnanshum", "Գնանշման հարցումներ"],
+    ["bac", "Բաց մրցույթներ"],
+    ["achurd", "Էլեկտրոնային աճուրդներ"]
   ];
   A.NOTIFY_LANGS = [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]];
 
   window.fmtNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "ru" ? "\u00a0" : ",");
-  window.amd = n => fmtNum(n) + " AMD";
+  window.amd = n => fmtNum(n) + " դրամ";
   window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   window.catName = id => (A.CATEGORIES.find(c => c[0] === id) || [id, id])[1];
   // dates are formatted by hand: some browsers lack Armenian locale data and fall back to Russian
-  const MONTHS = "January February March April May June July August September October November December".split(" ");
+  const MONTHS = "հունվարի փետրվարի մարտի ապրիլի մայիսի հունիսի հուլիսի օգոստոսի սեպտեմբերի հոկտեմբերի նոյեմբերի դեկտեմբերի".split(" ");
   window.fmtDate = d => {
     if (!d) return "—";
     const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
     if (!y || !m || !day) return String(d);
-    return `${day} ${MONTHS[m - 1]} ${y} `.trim();
+    return `${day} ${MONTHS[m - 1]} ${y} թ.`.trim();
   };
 
   window.checkboxes = (el, list, name, selected) => {
@@ -60,41 +60,41 @@
   window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
-  window.planLabel = p => ({ month: "Monthly", year: "Yearly", consult: "Consultant",
-    watch: "Monitoring (individual)", watch_org: "Monitoring (organisation)" }[p] || p);
+  window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու",
+    watch: "Մոնիտորինգ (անհատ)", watch_org: "Մոնիտորինգ (կազմակերպություն)" }[p] || p);
   window.isWatch = p => p === "watch" || p === "watch_org";
   // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
   window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
   window.priceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
-  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 year" : "1 month"})` +
-    (hasLaunch(sub) ? " — launch price" : "");
+  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 տարի" : "1 ամիս"})` +
+    (hasLaunch(sub) ? " — մեկնարկային գին" : "");
   // seats left at the launch price (null when unknown)
   window.launchSeats = async (watch) => { if (!sb) return null; const { data, error } = await sb.rpc(watch ? "launch_seats_left_watch" : "launch_seats_left"); return error ? null : data; };
-  window.statusLabel = s => ({ trial: "Trial", active: "Active",
-    paused: "Paused", expired: "Expired" }[s] || s);
+  window.statusLabel = s => ({ trial: "Փորձաշրջան", active: "Ակտիվ",
+    paused: "Դադարեցված", expired: "Ժամկետն անցել է" }[s] || s);
 
   window.invoiceHtml = (sub) => {
     const P = A.PAYEE;
     return `<dl class="inv">
-      <dt>Payee</dt><dd>${esc(P.name)}</dd>
-      <dt>Tax ID</dt><dd>${esc(P.tin)}</dd>
-      <dt>Bank</dt><dd>${esc(P.bank)}</dd>
-      <dt>Account</dt><dd>${esc(P.account)}</dd>
-      <dt>Amount</dt><dd>${planPrice(sub.plan, sub)}</dd>
-      <dt>Reference</dt><dd>${sub.tin ? "Tender alerts, tax ID " + esc(sub.tin) : "Tender alerts, " + esc(sub.email)}</dd>
+      <dt>Ստացող</dt><dd>${esc(P.name)}</dd>
+      <dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd>
+      <dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
+      <dt>Հաշվեհամար</dt><dd>${esc(P.account)}</dd>
+      <dt>Գումար</dt><dd>${planPrice(sub.plan, sub)}</dd>
+      <dt>Նպատակ</dt><dd>${sub.tin ? "Գնումների ծանուցումներ, ՀՎՀՀ " + esc(sub.tin) : "Գնումների ծանուցումներ, " + esc(sub.email)}</dd>
     </dl>
-    <p class="small muted">After the transfer, write to ${esc(P.contact)}and we will activate the subscription within one working day. We can also e-mail an official invoice.</p>`;
+    <p class="small muted">Փոխանցումից հետո գրեք ${esc(P.contact)}, և մեկ աշխատանքային օրվա ընթացքում կակտիվացնենք բաժանորդագրությունը։ Պաշտոնական հաշիվ-ապրանքագիր կարող ենք ուղարկել նաև էլ. փոստով։</p>`;
   };
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
   window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
   window.qs = k => new URLSearchParams(location.search).get(k) || "";
-  window.notConfigured = "Sign-up is not connected yet. Please try later or write to us.";
+  window.notConfigured = "Գրանցումը դեռ միացված չէ։ Փորձեք ավելի ուշ կամ գրեք մեզ։";
 
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.querySelector("footer");
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
-      <span>Data source: gnumner.minfin.am, eauction.armeps.am</span>`;
+      <span>Տվյալների աղբյուրը՝ gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
     document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
     document.querySelectorAll("[data-launch]").forEach(e => e.textContent = amd((A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
@@ -117,7 +117,7 @@
     if (mb) mb.onclick = () => { const o = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", o); nb.classList.toggle("open", o); };
     if (!configured && !document.body.dataset.quiet) {
       const b = document.createElement("div"); b.className = "cfg";
-      b.textContent = "Sign-up is not connected yet: fill in config.js (see INTEGRATION.md).";
+      b.textContent = "Գրանցումը դեռ միացված չէ. լրացրեք config.js ֆայլը (տես INTEGRATION.md)։";
       document.body.prepend(b);
     }
   });
