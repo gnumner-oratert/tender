@@ -48,8 +48,8 @@
   <div class="formsheet" id="fsheet">
     <form id="f" novalidate>
       <div class="row2">
-        <label>Название организации<input type="text" name="company" required autocomplete="organization"></label>
-        <label>ИНН (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
+        <label><span id="coL">Название организации</span><input type="text" name="company" required autocomplete="organization"></label>
+        <label><span id="tinL">ИНН (ՀՎՀՀ)</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
       </div>
       <div class="row2">
         <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
@@ -59,7 +59,7 @@
         <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Язык уведомлений<select name="lang" id="lang"></select></label>
       </div>
-      <fieldset><legend>Отрасли</legend>
+      <fieldset id="catsBox"><legend>Отрасли</legend>
         <p class="small muted" style="margin:0 0 6px">Выберите одну или несколько. <button type="button" class="linkbtn" id="all">Выбрать все</button></p>
         <div class="chks" id="cats-f"></div>
       </fieldset>
@@ -69,7 +69,10 @@
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Месячный — <b data-price="month"></b><span data-launch-box> · стартовая: <b data-launch="month"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="year"><span>Годовой — <b data-price="year"></b><span data-launch-box> · стартовая: <b data-launch="year"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="consult"><span>Консультант — <b data-price="consult"></b><span data-launch-box> · стартовая: <b data-launch="consult"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch"><span>Мониторинг, частное лицо — <b data-price="watch"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Мониторинг, организация — <b data-price="watch_org"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch_org"></b></span></span></label>
         </div>
+        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">«Мониторинг»: только отмеченные объявления (возможно ограничивающее требование) всех отраслей. ИНН не обязателен. <a href="pricing.html#monitoring">Подробнее</a></p>
       </fieldset>
       <p class="small muted" style="margin:0">Пробный период даётся один раз на ИНН и номер телефона. ИНН проверяем по госреестру (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Я согласен с <a href="terms.html">условиями использования</a> и с тем, что мои данные используются только для уведомлений и выставления счёта.</span></label>
@@ -90,18 +93,29 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const p = qs("plan"); if (["month", "year", "consult", "watch", "watch_org"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
+function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
+  const w = isWatch(f.plan.value);
+  document.getElementById("catsBox").classList.toggle("hidden", w);
+  document.getElementById("watchNote").classList.toggle("hidden", !w);
+  document.getElementById("coL").textContent = f.plan.value === "watch" ? "Имя и фамилия или СМИ" : CO;
+  document.getElementById("tinL").textContent = w ? TINL + " (необязательно)" : TINL;
+  f.tin.required = !w;
+}
+f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", planUi)); planUi();
 
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!d.company.trim()) return say(msg, "Укажите название организации.", "err");
-  if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
+  const w = isWatch(d.plan);
+  if (!d.company.trim()) return say(msg, w ? "Укажите имя или организацию." : "Укажите название организации.", "err");
+  if (!(w && !d.tin.trim()) && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
   if (!phoneOk(d.phone)) return say(msg, "Укажите номер телефона (не менее 8 цифр).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
-  if (!cats.length) return say(msg, "Выберите хотя бы одну отрасль.", "err");
+  if (!cats.length && !w) return say(msg, "Выберите хотя бы одну отрасль.", "err");
   if (!kinds.length) return say(msg, "Выберите хотя бы один тип процедуры.", "err");
   if (!d.agree) return say(msg, "Отметьте согласие, чтобы продолжить.", "err");
   if (!sb) return say(msg, notConfigured, "err");
@@ -110,7 +124,7 @@ f.addEventListener("submit", async e => {
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: cats, kinds, plan: d.plan, lang: d.lang }
+      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
     }
   });
   btn.disabled = false;

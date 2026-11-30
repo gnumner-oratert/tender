@@ -77,6 +77,12 @@
         <label>Язык уведомлений<select id="nlang"></select></label>
       </div>
       <label class="chk"><input type="checkbox" id="emailOn"><span>Получать на почту</span></label>
+      <label class="chk"><input type="checkbox" id="weeklyOn"><span>По воскресеньям присылать итоги недели (открытые процедуры по сроку подачи)</span></label>
+      <div class="card hidden" id="ccBox" style="margin-top:12px">
+        <h3>Дополнительные адреса</h3>
+        <p class="muted small">Тариф для организаций: уведомления придут и на эти адреса (до 5, каждый с новой строки).</p>
+        <form id="ccf"><textarea id="cc" rows="4"></textarea><div style="margin-top:8px"><button class="btn" type="submit">Сохранить</button></div></form>
+      </div>
       <div class="card" style="margin-top:12px">
         <h3>Telegram</h3>
         <p class="muted" id="tgline"></p>
@@ -84,6 +90,17 @@
         <p class="small muted">Нажмите кнопку, затем «Start» в Telegram — бот подтвердит подключение в течение 30 минут.</p>
       </div>
       <div class="msg" id="chmsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="page" id="flagged">
+      <h2>Архив отмеченных объявлений</h2>
+      <p class="muted" style="max-width:760px">Объявления всех отраслей, в ТЗ которых ИИ нашёл возможно ограничивающее или требующее внимания условие. Пометка — автоматическая оценка, а не юридическое заключение; сверяйтесь с оригиналом.</p>
+      <div class="row2" style="max-width:640px">
+        <label>Поиск (заказчик, предмет, код)<input type="search" id="fq"></label>
+        <label>Пометка<select id="fv"><option value="">Все</option><option value="risk">Возможно ограничивающее требование</option><option value="warn">Требует внимания</option></select></label>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>День</th><th>Объявление</th><th>Почему отмечено</th></tr></thead><tbody id="frows"></tbody></table></div>
+      <p><button class="btn alt hidden" id="fmore">Показать ещё</button></p>
     </section>
 
     <section class="page" id="tracked">
@@ -136,9 +153,9 @@
           <label>ИНН<input type="text" name="tin" inputmode="numeric" maxlength="8"></label>
           <label>Телефон<input type="tel" name="phone" required></label>
         </div>
-        <fieldset><legend>Отрасли</legend><div class="chks" id="cats"></div></fieldset>
+        <fieldset id="catsBox"><legend>Отрасли</legend><div class="chks" id="cats"></div></fieldset>
         <fieldset><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
-        <label class="chk"><input type="checkbox" name="only_flagged"><span>Присылать только объявления с дискриминационным или сомнительным ТЗ</span></label>
+        <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Присылать только объявления с дискриминационным или сомнительным ТЗ</span></label>
         <div><button class="btn" type="submit">Сохранить</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
       </form>
@@ -188,7 +205,9 @@ function render() {
   const line = me.status === "active" ? `Оплачено до ${fmtDate(me.paid_until)}` :
     me.status === "trial" ? `Пробный период до ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Уведомления приостановлены" : "Уведомления не отправляются: срок истёк";
-  $("stline").textContent = line + " · " + me.email;
+  $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
+  const w = isWatch(me.plan);
+  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w));
   $("pause").textContent = me.status === "paused" ? "Возобновить уведомления" : "Приостановить уведомления";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Чтобы продолжить, сделайте банковский перевод по реквизитам ниже." : "Чтобы продлить, сделайте новый перевод по тем же реквизитам.";
@@ -233,7 +252,7 @@ $("rf").addEventListener("submit", async e => {
 $("pf").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!cats.length) return say($("pmsg"), T.oneCat, "err");
+  if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
   if (!phoneOk(f.phone.value)) return say($("pmsg"), "Укажите номер телефона (не менее 8 цифр).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: f.phone.value.trim(), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
@@ -246,6 +265,10 @@ $("out").onclick = async () => { await sb.auth.signOut(); show("login"); };
 async function loadExtras() {
   $("nlang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === (me.lang || "hy") ? " selected" : ""}>${n}</option>`).join("");
   $("emailOn").checked = me.email_on !== false;
+  $("weeklyOn").checked = me.weekly_on !== false;
+  $("ccBox").classList.toggle("hidden", me.plan !== "watch_org");
+  $("cc").value = (me.cc || []).join("\n");
+  loadFlagged(true);
   const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";
   if (me.telegram_chat_id) { $("tgline").textContent = "Подключён. Уведомления приходят в Telegram."; $("tgbtn").classList.add("hidden"); $("tgoff").classList.remove("hidden"); }
   else if (bot) { $("tgline").textContent = "Не подключён."; $("tgbtn").href = `https://t.me/${bot}?start=${me.tg_token}`; $("tgbtn").classList.remove("hidden"); $("tgoff").classList.add("hidden"); }
@@ -275,6 +298,41 @@ $("emailOn").onchange = async e => {
   const { error } = await sb.rpc("set_channels", { p_email: e.target.checked });
   say($("chmsg"), error ? error.message : (e.target.checked ? "Письма включены." : "Письма отключены."), error ? "err" : "ok");
 };
+$("weeklyOn").onchange = async e => {
+  const { error } = await sb.rpc("set_weekly", { p_on: e.target.checked });
+  say($("chmsg"), error ? error.message : (e.target.checked ? "Итоги недели включены." : "Итоги недели отключены."), error ? "err" : "ok");
+};
+$("ccf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const list = $("cc").value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  const bad = list.filter(x => !/^\S+@\S+\.\S+$/.test(x));
+  if (bad.length) return say($("chmsg"), "Проверьте адреса: " + bad.join(", "), "err");
+  if (list.length > A.WATCH_CC) return say($("chmsg"), "Не более 5 адресов.", "err");
+  const { data, error } = await sb.rpc("set_cc", { p_emails: list });
+  say($("chmsg"), error ? T.fail + " " + error.message : `${T.saved} (${data})`, error ? "err" : "ok");
+});
+// archive of flagged notices (readable while the subscription or trial is active)
+let FL = [], flPage = 0;
+const FV = { risk: ["Возможно ограничивающее требование", "var(--flag)"], warn: ["Требует внимания", "#9a6a00"] };
+async function loadFlagged(reset) {
+  if (reset) { FL = []; flPage = 0; }
+  const q = $("fq").value.trim().replace(/[%,()]/g, " "), v = $("fv").value;
+  let r = sb.from("flagged").select("*").order("day", { ascending: false }).order("dl", { ascending: true }).range(flPage * 100, flPage * 100 + 99);
+  if (v) r = r.eq("v", v);
+  if (q) r = r.or(`subj.ilike.%${q}%,cust.ilike.%${q}%,code.ilike.%${q}%`);
+  const { data, error } = await r;
+  FL = FL.concat(data || []);
+  $("fmore").classList.toggle("hidden", !data || data.length < 100);
+  const note = t => (LANG !== "hy" && t["note_" + LANG]) || t.note;
+  const subj = t => esc(t.subj) + (LANG !== "hy" && t["subj_" + LANG] ? `<br><i class="small">${esc(t["subj_" + LANG])}</i>` : "");
+  $("frows").innerHTML = FL.map(t => `<tr><td class="small">${fmtDate(t.day)}</td>
+    <td><a href="${esc(t.url)}" target="_blank" rel="noopener">${subj(t)}</a><br><span class="small muted">${esc(t.cust)} · ${esc(t.code)} · срок: ${esc(t.dl || "—")}</span></td>
+    <td class="small"><b style="color:${(FV[t.v] || FV.warn)[1]}">${(FV[t.v] || FV.warn)[0]}.</b> ${esc(note(t))}</td></tr>`).join("")
+    || `<tr><td colspan="3" class="muted">${error ? esc(error.message) : "Архив доступен при активной подписке или пробном периоде. Если она активна — отмеченных объявлений пока нет."}</td></tr>`;
+}
+let fqT; $("fq").oninput = () => { clearTimeout(fqT); fqT = setTimeout(() => loadFlagged(true), 350); };
+$("fv").onchange = () => loadFlagged(true);
+$("fmore").onclick = () => { flPage++; loadFlagged(false); };
 $("tgoff").onclick = async () => { await sb.rpc("unlink_telegram"); load(); };
 $("trows").addEventListener("click", async e => { const id = e.target.dataset.untrack; if (id) { await sb.rpc("untrack_notice", { p_id: +id }); loadExtras(); } });
 $("parf").addEventListener("submit", async e => {
