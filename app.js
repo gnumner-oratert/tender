@@ -1,6 +1,10 @@
 // Shared helpers for every page (built per language from src/app.js)
 (function () {
   const A = window.APP;
+  // Monitoring plans (flagged notices only); defaults so an older config.js keeps working
+  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900 }, A.PRICES);
+  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900 }, A.LAUNCH_PRICES);
+  A.WATCH_CC = A.WATCH_CC || 5;
   const LANG = "hy";
   window.LANG = LANG;
   const LOCALE = "hy-AM";
@@ -56,14 +60,16 @@
   window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
-  window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու" }[p] || p);
+  window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու",
+    watch: "Մոնիտորինգ (անհատ)", watch_org: "Մոնիտորինգ (կազմակերպություն)" }[p] || p);
+  window.isWatch = p => p === "watch" || p === "watch_org";
   // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
   window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
   window.priceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
   window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 տարի" : "1 ամիս"})` +
     (hasLaunch(sub) ? " — մեկնարկային գին" : "");
   // seats left at the launch price (null when unknown)
-  window.launchSeats = async () => { if (!sb) return null; const { data, error } = await sb.rpc("launch_seats_left"); return error ? null : data; };
+  window.launchSeats = async (watch) => { if (!sb) return null; const { data, error } = await sb.rpc(watch ? "launch_seats_left_watch" : "launch_seats_left"); return error ? null : data; };
   window.statusLabel = s => ({ trial: "Փորձաշրջան", active: "Ակտիվ",
     paused: "Դադարեցված", expired: "Ժամկետն անցել է" }[s] || s);
 
@@ -75,7 +81,7 @@
       <dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
       <dt>Հաշվեհամար</dt><dd>${esc(P.account)}</dd>
       <dt>Գումար</dt><dd>${planPrice(sub.plan, sub)}</dd>
-      <dt>Նպատակ</dt><dd>Գնումների ծանուցումներ, ՀՎՀՀ ${esc(sub.tin || "—")}</dd>
+      <dt>Նպատակ</dt><dd>${sub.tin ? "Գնումների ծանուցումներ, ՀՎՀՀ " + esc(sub.tin) : "Գնումների ծանուցումներ, " + esc(sub.email)}</dd>
     </dl>
     <p class="small muted">Փոխանցումից հետո գրեք ${esc(P.contact)}, և մեկ աշխատանքային օրվա ընթացքում կակտիվացնենք բաժանորդագրությունը։ Պաշտոնական հաշիվ-ապրանքագիր կարող ենք ուղարկել նաև էլ. փոստով։</p>`;
   };
@@ -94,11 +100,15 @@
     document.querySelectorAll("[data-launch]").forEach(e => e.textContent = amd((A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
     document.querySelectorAll("[data-seats-total]").forEach(e => e.textContent = A.LAUNCH_SEATS || 50);
     // launch offer: show while seats are left (or when the count is unknown)
-    if (document.querySelector("[data-launch-box]") && A.LAUNCH_PRICES) launchSeats().then(n => {
-      document.querySelectorAll("[data-launch-box]").forEach(b => b.hidden = n === 0);
-      if (n !== null) document.querySelectorAll("[data-seats]").forEach(e => e.textContent = n);
-      document.querySelectorAll("[data-seats-line]").forEach(e => e.hidden = n === null);
-    });
+    // the main plans and the Monitoring plans have separate seat counts (data-w marks the Monitoring ones)
+    for (const w of [false, true]) {
+      const sel = x => `[${x}]${w ? "[data-w]" : ":not([data-w])"}`;
+      if (document.querySelector(sel("data-launch-box")) && A.LAUNCH_PRICES) launchSeats(w).then(n => {
+        document.querySelectorAll(sel("data-launch-box")).forEach(b => b.hidden = n === 0);
+        if (n !== null) document.querySelectorAll(sel("data-seats")).forEach(e => e.textContent = n);
+        document.querySelectorAll(sel("data-seats-line")).forEach(e => e.hidden = n === null);
+      });
+    }
     document.querySelectorAll("[data-trial]").forEach(e => e.textContent = A.TRIAL_DAYS);
     document.querySelectorAll("[data-clients]").forEach(e => e.textContent = A.CONSULT_CLIENTS);
     document.querySelectorAll("[data-contact]").forEach(e => e.textContent = A.PAYEE.contact);

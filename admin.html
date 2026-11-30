@@ -115,7 +115,7 @@ function effective(s) {
 }
 
 function tinBadge(s) {
-  const m = { ok: ["✓ ռեգիստրում", "var(--ok)"], mismatch: ["≠ անունը տարբեր է", "var(--warn)"], notfound: ["✗ չգտնվեց", "var(--flag)"], pending: ["… ստուգվում է", "var(--ink-2)"], manual: ["✓ ձեռքով", "var(--ok)"] }[s.tin_status || "pending"];
+  const m = { ok: ["✓ ռեգիստրում", "var(--ok)"], mismatch: ["≠ անունը տարբեր է", "var(--warn)"], notfound: ["✗ չգտնվեց", "var(--flag)"], pending: ["… ստուգվում է", "var(--ink-2)"], manual: ["✓ ձեռքով", "var(--ok)"], none: ["— առանց ՀՎՀՀ", "var(--ink-2)"] }[s.tin_status || "pending"];
   return m ? `<span class="small" style="color:${m[1]};font-weight:700">${m[0]}</span>` : "";
 }
 
@@ -136,7 +136,7 @@ function draw() {
         ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
       <td>${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
-      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
+      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","watch","watch_org"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span></td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
@@ -167,7 +167,7 @@ $("rows").addEventListener("click", async e => {
     say($("mmsg"), error ? error.message : "Փորձաշրջանը երկարացվեց 7 օրով։", error ? "err" : "ok"); load();
   }
 });
-$("payf").months.onchange = e => { const per = priceOf(cur.plan === "consult" ? "consult" : "month", cur); $("payf").amount.value = e.target.value === "12" && cur.plan !== "consult" ? priceOf("year", cur) : per * +e.target.value; };
+$("payf").months.onchange = e => { const monthly = ["consult", "watch", "watch_org"].includes(cur.plan), per = priceOf(monthly ? cur.plan : "month", cur); $("payf").amount.value = e.target.value === "12" && !monthly ? priceOf("year", cur) : per * +e.target.value; };
 $("dlg").addEventListener("close", async () => {
   if ($("dlg").returnValue !== "ok" || !cur) return;
   const f = $("payf");

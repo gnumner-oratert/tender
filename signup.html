@@ -48,8 +48,8 @@
   <div class="formsheet" id="fsheet">
     <form id="f" novalidate>
       <div class="row2">
-        <label>Կազմակերպության անվանում<input type="text" name="company" required autocomplete="organization"></label>
-        <label>ՀՎՀՀ<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 թիվ"></label>
+        <label><span id="coL">Կազմակերպության անվանում</span><input type="text" name="company" required autocomplete="organization"></label>
+        <label><span id="tinL">ՀՎՀՀ</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 թիվ"></label>
       </div>
       <div class="row2">
         <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
@@ -59,7 +59,7 @@
         <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Ծանուցումների լեզու<select name="lang" id="lang"></select></label>
       </div>
-      <fieldset><legend>Ոլորտներ</legend>
+      <fieldset id="catsBox"><legend>Ոլորտներ</legend>
         <p class="small muted" style="margin:0 0 6px">Ընտրեք մեկ կամ մի քանիսը։ <button type="button" class="linkbtn" id="all">Ընտրել բոլորը</button></p>
         <div class="chks" id="cats-f"></div>
       </fieldset>
@@ -69,7 +69,10 @@
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch"><span>Մոնիտորինգ, անհատ — <b data-price="watch"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Մոնիտորինգ, կազմակերպություն — <b data-price="watch_org"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org"></b></span></span></label>
         </div>
+        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Մոնիտորինգ. բոլոր ոլորտների միայն նշված (հնարավոր սահմանափակող պահանջով) հայտարարությունները։ ՀՎՀՀ-ն պարտադիր չէ։ <a href="pricing.html#monitoring">Մանրամասն</a></p>
       </fieldset>
       <p class="small muted" style="margin:0">Անվճար փորձաշրջանը տրվում է մեկ անգամ յուրաքանչյուր ՀՎՀՀ-ի և հեռախոսահամարի համար։ ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում (e-register.moj.am)։</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html">օգտագործման պայմաններին</a>, և որ իմ տվյալներն օգտագործվեն միայն ծանուցումներ ուղարկելու և հաշիվ-ապրանքագիր տրամադրելու համար։</span></label>
@@ -90,18 +93,29 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const p = qs("plan"); if (["month", "year", "consult", "watch", "watch_org"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
+function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
+  const w = isWatch(f.plan.value);
+  document.getElementById("catsBox").classList.toggle("hidden", w);
+  document.getElementById("watchNote").classList.toggle("hidden", !w);
+  document.getElementById("coL").textContent = f.plan.value === "watch" ? "Անուն, ազգանուն կամ լրատվամիջոց" : CO;
+  document.getElementById("tinL").textContent = w ? TINL + " (ոչ պարտադիր)" : TINL;
+  f.tin.required = !w;
+}
+f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", planUi)); planUi();
 
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!d.company.trim()) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
-  if (!/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
+  const w = isWatch(d.plan);
+  if (!d.company.trim()) return say(msg, w ? "Նշեք անունը կամ կազմակերպությունը։" : "Նշեք կազմակերպության անվանումը։", "err");
+  if (!(w && !d.tin.trim()) && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
   if (!phoneOk(d.phone)) return say(msg, "Նշեք հեռախոսահամարը (առնվազն 8 թիվ)։", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
-  if (!cats.length) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
+  if (!cats.length && !w) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
   if (!kinds.length) return say(msg, "Ընտրեք առնվազն մեկ ընթացակարգի տեսակ։", "err");
   if (!d.agree) return say(msg, "Նշեք համաձայնությունը՝ գրանցումը շարունակելու համար։", "err");
   if (!sb) return say(msg, notConfigured, "err");
@@ -110,7 +124,7 @@ f.addEventListener("submit", async e => {
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: cats, kinds, plan: d.plan, lang: d.lang }
+      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
     }
   });
   btn.disabled = false;
