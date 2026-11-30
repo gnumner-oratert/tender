@@ -77,6 +77,12 @@
         <label>Alert language<select id="nlang"></select></label>
       </div>
       <label class="chk"><input type="checkbox" id="emailOn"><span>Receive by e-mail</span></label>
+      <label class="chk"><input type="checkbox" id="weeklyOn"><span>Send a weekly recap on Sundays (open notices by deadline)</span></label>
+      <div class="card hidden" id="ccBox" style="margin-top:12px">
+        <h3>Extra addresses</h3>
+        <p class="muted small">Organisation plan: alerts also go to these addresses (up to 5, one per line).</p>
+        <form id="ccf"><textarea id="cc" rows="4"></textarea><div style="margin-top:8px"><button class="btn" type="submit">Save</button></div></form>
+      </div>
       <div class="card" style="margin-top:12px">
         <h3>Telegram</h3>
         <p class="muted" id="tgline"></p>
@@ -84,6 +90,17 @@
         <p class="small muted">Click the button, press Start in Telegram, and the bot confirms within 30 minutes.</p>
       </div>
       <div class="msg" id="chmsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="page" id="flagged">
+      <h2>Archive of flagged notices</h2>
+      <p class="muted" style="max-width:760px">Notices from every industry where the AI found a possibly restrictive condition or one worth a closer look. A flag is an automatic assessment, not a legal opinion; check the original.</p>
+      <div class="row2" style="max-width:640px">
+        <label>Search (buyer, subject, code)<input type="search" id="fq"></label>
+        <label>Flag<select id="fv"><option value="">All</option><option value="risk">Possibly restrictive</option><option value="warn">Worth a closer look</option></select></label>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>Day</th><th>Notice</th><th>Why flagged</th></tr></thead><tbody id="frows"></tbody></table></div>
+      <p><button class="btn alt hidden" id="fmore">Show more</button></p>
     </section>
 
     <section class="page" id="tracked">
@@ -136,9 +153,9 @@
           <label>Tax ID<input type="text" name="tin" inputmode="numeric" maxlength="8"></label>
           <label>Phone<input type="tel" name="phone" required></label>
         </div>
-        <fieldset><legend>Industries</legend><div class="chks" id="cats"></div></fieldset>
+        <fieldset id="catsBox"><legend>Industries</legend><div class="chks" id="cats"></div></fieldset>
         <fieldset><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
-        <label class="chk"><input type="checkbox" name="only_flagged"><span>Send only notices whose spec is flagged as biased or doubtful</span></label>
+        <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Send only notices whose spec is flagged as biased or doubtful</span></label>
         <div><button class="btn" type="submit">Save</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
       </form>
@@ -188,7 +205,9 @@ function render() {
   const line = me.status === "active" ? `Paid until ${fmtDate(me.paid_until)}` :
     me.status === "trial" ? `Trial until ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Alerts are paused" : "Alerts stopped: the period has expired";
-  $("stline").textContent = line + " · " + me.email;
+  $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
+  const w = isWatch(me.plan);
+  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w));
   $("pause").textContent = me.status === "paused" ? "Resume alerts" : "Pause alerts";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "To continue, make a bank transfer using the details below." : "To extend, make a new transfer with the same details.";
@@ -233,7 +252,7 @@ $("rf").addEventListener("submit", async e => {
 $("pf").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!cats.length) return say($("pmsg"), T.oneCat, "err");
+  if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
   if (!phoneOk(f.phone.value)) return say($("pmsg"), "Enter a phone number (at least 8 digits).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: f.phone.value.trim(), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
@@ -246,6 +265,10 @@ $("out").onclick = async () => { await sb.auth.signOut(); show("login"); };
 async function loadExtras() {
   $("nlang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === (me.lang || "hy") ? " selected" : ""}>${n}</option>`).join("");
   $("emailOn").checked = me.email_on !== false;
+  $("weeklyOn").checked = me.weekly_on !== false;
+  $("ccBox").classList.toggle("hidden", me.plan !== "watch_org");
+  $("cc").value = (me.cc || []).join("\n");
+  loadFlagged(true);
   const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";
   if (me.telegram_chat_id) { $("tgline").textContent = "Connected. Alerts arrive in Telegram."; $("tgbtn").classList.add("hidden"); $("tgoff").classList.remove("hidden"); }
   else if (bot) { $("tgline").textContent = "Not connected."; $("tgbtn").href = `https://t.me/${bot}?start=${me.tg_token}`; $("tgbtn").classList.remove("hidden"); $("tgoff").classList.add("hidden"); }
@@ -275,6 +298,41 @@ $("emailOn").onchange = async e => {
   const { error } = await sb.rpc("set_channels", { p_email: e.target.checked });
   say($("chmsg"), error ? error.message : (e.target.checked ? "E-mails are on." : "E-mails are off."), error ? "err" : "ok");
 };
+$("weeklyOn").onchange = async e => {
+  const { error } = await sb.rpc("set_weekly", { p_on: e.target.checked });
+  say($("chmsg"), error ? error.message : (e.target.checked ? "Weekly recap is on." : "Weekly recap is off."), error ? "err" : "ok");
+};
+$("ccf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const list = $("cc").value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+  const bad = list.filter(x => !/^\S+@\S+\.\S+$/.test(x));
+  if (bad.length) return say($("chmsg"), "Check the addresses: " + bad.join(", "), "err");
+  if (list.length > A.WATCH_CC) return say($("chmsg"), "At most 5 addresses.", "err");
+  const { data, error } = await sb.rpc("set_cc", { p_emails: list });
+  say($("chmsg"), error ? T.fail + " " + error.message : `${T.saved} (${data})`, error ? "err" : "ok");
+});
+// archive of flagged notices (readable while the subscription or trial is active)
+let FL = [], flPage = 0;
+const FV = { risk: ["Possibly restrictive", "var(--flag)"], warn: ["Worth a closer look", "#9a6a00"] };
+async function loadFlagged(reset) {
+  if (reset) { FL = []; flPage = 0; }
+  const q = $("fq").value.trim().replace(/[%,()]/g, " "), v = $("fv").value;
+  let r = sb.from("flagged").select("*").order("day", { ascending: false }).order("dl", { ascending: true }).range(flPage * 100, flPage * 100 + 99);
+  if (v) r = r.eq("v", v);
+  if (q) r = r.or(`subj.ilike.%${q}%,cust.ilike.%${q}%,code.ilike.%${q}%`);
+  const { data, error } = await r;
+  FL = FL.concat(data || []);
+  $("fmore").classList.toggle("hidden", !data || data.length < 100);
+  const note = t => (LANG !== "hy" && t["note_" + LANG]) || t.note;
+  const subj = t => esc(t.subj) + (LANG !== "hy" && t["subj_" + LANG] ? `<br><i class="small">${esc(t["subj_" + LANG])}</i>` : "");
+  $("frows").innerHTML = FL.map(t => `<tr><td class="small">${fmtDate(t.day)}</td>
+    <td><a href="${esc(t.url)}" target="_blank" rel="noopener">${subj(t)}</a><br><span class="small muted">${esc(t.cust)} · ${esc(t.code)} · deadline: ${esc(t.dl || "—")}</span></td>
+    <td class="small"><b style="color:${(FV[t.v] || FV.warn)[1]}">${(FV[t.v] || FV.warn)[0]}.</b> ${esc(note(t))}</td></tr>`).join("")
+    || `<tr><td colspan="3" class="muted">${error ? esc(error.message) : "The archive is available during an active subscription or trial. If yours is active, there are no flagged notices yet."}</td></tr>`;
+}
+let fqT; $("fq").oninput = () => { clearTimeout(fqT); fqT = setTimeout(() => loadFlagged(true), 350); };
+$("fv").onchange = () => loadFlagged(true);
+$("fmore").onclick = () => { flPage++; loadFlagged(false); };
 $("tgoff").onclick = async () => { await sb.rpc("unlink_telegram"); load(); };
 $("trows").addEventListener("click", async e => { const id = e.target.dataset.untrack; if (id) { await sb.rpc("untrack_notice", { p_id: +id }); loadExtras(); } });
 $("parf").addEventListener("submit", async e => {
