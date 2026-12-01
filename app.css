@@ -125,7 +125,7 @@ section{padding:clamp(56px,8vw,104px) 0}
 form{display:grid;gap:18px}
 .formsheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-sheet);padding:clamp(20px,4vw,36px);max-width:860px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
-input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],select{font:inherit;font-weight:400;padding:12px 13px;border:1.5px solid var(--rule);
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],input[type=number],select{font:inherit;font-weight:400;padding:12px 13px;border:1.5px solid var(--rule);
   border-radius:var(--r-ctl);background:#fff;color:var(--ink);min-height:50px;width:100%}
 input:hover,select:hover{border-color:#b7c1cf}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
