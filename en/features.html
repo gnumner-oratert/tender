@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Features | GnumnerAI</title>
-<meta name="description" content="Alerts by industry and language, biased-spec flags, past winning prices, reminders, upcoming purchases, blacklist checks and a consultant plan.">
+<meta name="description" content="Alerts by industry and language with the estimated price, AI summary and what to prepare, Ask AI, price guidance, biased-spec flags, reminders, upcoming purchases, blacklist checks and a consultant plan.">
 <meta property="og:title" content="Features | GnumnerAI">
-<meta property="og:description" content="Alerts by industry and language, biased-spec flags, past winning prices, reminders, upcoming purchases, blacklist checks and a consultant plan.">
+<meta property="og:description" content="Alerts by industry and language with the estimated price, AI summary and what to prepare, Ask AI, price guidance, biased-spec flags, reminders, upcoming purchases, blacklist checks and a consultant plan.">
 
 <link rel="alternate" hreflang="hy" href="../features.html"><link rel="alternate" hreflang="ru" href="../ru/features.html"><link rel="alternate" hreflang="en" href="../en/features.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -43,31 +43,79 @@
 <div class="wrap">
   <header class="phead">
     <h1>Everything a supplier needs</h1>
-    <p class="lede">Not just a list of notices: each alert comes with the data to decide whether to bid, at what price and with what risks.</p>
+    <p class="lede">Not just a list of notices: the AI reads the invitation for you, and past-auction data helps you decide whether to bid, at what price and with what risks.</p>
   </header>
 
   <section class="frow" id="alerts">
     <div>
       <h2>Alerts for your industries, in your language</h2>
-      <p class="muted">Every morning: yesterday's requests for quotations, open tenders and e-auctions. You choose industries, procedure types, channel and language.</p>
+      <p class="muted">Every morning: yesterday's requests for quotations, open tenders and e-auctions. You choose industries, procedure types, channel and language. Each notice is a separate card with all the key facts.</p>
       <ul>
-        <li>E-mail, Telegram or both</li>
-        <li>Alert language: Armenian, Russian or English</li>
+        <li>Buyer, deadline and 💰 estimated price</li>
+        <li>AI summary, what to prepare and what to watch</li>
+        <li>Buttons: invitation, calendar, "I'm bidding", ask AI</li>
+        <li>E-mail, Telegram or both, fully in your chosen language</li>
         <li>No new notices in your industries means no message</li>
       </ul>
-      <p class="note-lang">Original notice titles are in Armenian, as on gnumner.minfin.am. In Russian and English alerts, the alert text, industries and flags are translated.</p>
+      <p class="note-lang">Original notice titles are in Armenian, as on gnumner.minfin.am. In Russian and English alerts, the summary, industries and flags are translated.</p>
     </div>
     <div class="fvis">
       <div class="mini">
         <div class="lbl">Telegram · GnumnerAI · 07:45</div>
-        <p style="margin:8px 0 4px"><b>3 new notices: "Medicines and medical supplies"</b></p>
-        <div class="row"><span>Medical gloves, nitrile</span><span class="tag">by 3 Dec</span></div>
-        <div class="row"><span>Laboratory reagents</span><span class="tag red">Biased</span></div>
-        <div class="row"><span>Dressing materials</span><span class="tag">by 5 Dec</span></div>
+        <p style="margin:8px 0 4px"><b>1. Medical gloves, nitrile</b></p>
+        <div class="row"><span>🏛 Buyer</span><span>Surb Grigor MC</span></div>
+        <div class="row"><span>⏰ Deadline</span><span>9 Dec, 12:00</span></div>
+        <div class="row"><span>💰 Estimated price</span><b>2,400,000 AMD</b></div>
+        <div class="row"><span>📄 Prepare</span><span>certificate, sample</span></div>
+        <div class="row"><span>🤖 Details and ask AI</span><span class="tag">open</span></div>
       </div>
     </div>
   </section>
 
+  <section class="frow" id="ai">
+    <div>
+      <h2>AI summary and what to prepare</h2>
+      <p class="muted">For every notice the AI reads the invitation and sums it up: what, how much, where and when to deliver. A separate list shows the documents, guarantees and licences you need, and the conditions to watch (short deadlines, penalties, samples). In your language.</p>
+    </div>
+    <div class="fvis">
+      <div class="mini">
+        <div class="lbl">📋 Prepare</div>
+        <div class="row"><span>Bid security</span><span>bank guarantee</span></div>
+        <div class="row"><span>Delivery</span><span>20 days, Gyumri</span></div>
+        <div class="row"><span>⚠️ Penalty</span><span>0.5% a day</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frow" id="ask">
+    <div>
+      <h2>Ask AI about a notice</h2>
+      <p class="muted">"Is there a prepayment?", "Is a sample required?", "Where to deliver?" The AI answers only from that invitation's text and quotes the relevant passage so you can check it.</p>
+    </div>
+    <div class="fvis">
+      <div class="mini">
+        <div class="lbl">🤖 Is there a prepayment?</div>
+        <div class="row"><span>No: "payment is made after delivery within 20 working days"</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frow" id="price"><span id="prices"></span>
+    <div>
+      <h2>Price guidance and past winners</h2>
+      <p class="muted">Each alert shows past auctions for the same or similar items, the same buyer's purchases first: who won, at what price, how many bid. From these we work out how far below the estimate winners usually went and, when the estimate is known, a rough range. Statistics from real data, not a guarantee.</p>
+      <p><a class="btn alt" href="tools.html">Search prices yourself</a></p>
+    </div>
+    <div class="fvis">
+      <div class="mini">
+        <div class="lbl">📊 5 similar auctions</div>
+        <div class="row"><span>Average below estimate</span><span>−12%</span></div>
+        <div class="row"><span>Typical bidders</span><span>3</span></div>
+        <div class="row"><span>Suggested range</span><b>2.0–2.2 m AMD</b></div>
+        <div class="row"><span>Last winner</span><span>«Մեդտեխ» ՍՊԸ</span></div>
+      </div>
+    </div>
+  </section>
   <section class="frow" id="spec">
     <div>
       <h2>Biased specs and a letter to the buyer</h2>
@@ -85,23 +133,6 @@
         <p><b>Building cleaning services</b></p>
         <p>The contractor must use products by <mark>SONAX</mark>, <mark>GRASS</mark>, <mark>LIMPIO</mark> and <mark>Karcher</mark>/<mark>Viper</mark> equipment.</p>
         <div class="verdict"><b>Biased spec:</b> named brands with no equivalent.</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="frow" id="prices">
-    <div>
-      <h2>Past winning prices</h2>
-      <p class="muted">Each alert shows past auctions for the same or similar items: who won, at what price, how many bid. Search yourself on the Tools page.</p>
-      <p><a class="btn alt" href="tools.html">Search prices</a></p>
-    </div>
-    <div class="fvis">
-      <div class="mini">
-        <div class="lbl">Past auction · eauction.armeps.am</div>
-        <div class="row"><span>Item</span><span>Medical gloves, nitrile</span></div>
-        <div class="row"><span>Buyer</span><span>Avdalbekyan Institute</span></div>
-        <div class="row"><span>Winning price</span><b>118,800 AMD</b></div>
-        <div class="row"><span>Bidders</span><b>2</b></div>
       </div>
     </div>
   </section>
@@ -176,32 +207,21 @@
   <section class="frow" id="monitoring">
     <div>
       <h2>Monitoring for journalists and NGOs</h2>
-      <p class="muted">A separate plan for people who follow procurement rather than bid: only notices from every industry where the automatic check found a possibly restrictive requirement, with the reason. Daily alerts, a weekly recap, a Monitoring page with filters and search, and a blacklist check.</p>
+      <p class="muted">A separate plan for people who follow procurement rather than bid: only notices from every industry where the automatic check found a possibly restrictive requirement, with the reason. Daily alerts and a weekly recap. The Monitoring page lists every flagged notice with filters (type, reason, day) and search, an AI summary and Ask AI for each, plus a blacklist tab.</p>
       <p class="small muted">A flag is an automatic assessment, not a legal opinion; check the original before publishing.</p>
-      <p><a class="btn alt" href="pricing.html#monitoring">Monitoring plans</a></p>
+      <p><a class="btn" href="monitor.html">Open Monitoring</a> <a class="btn alt" href="pricing.html#monitoring">Monitoring plans</a></p>
     </div>
     <div class="fvis">
       <div class="mini">
         <div class="lbl">Possibly restrictive</div>
         <p style="margin:8px 0"><b>Sound system installation</b></p>
-        <p class="small" style="margin:0">Specific models listed with no "or equivalent".</p>
+        <p class="small" style="margin:0 0 8px">Specific models listed with no "or equivalent".</p>
+        <div class="row"><span>Flagged today</span><b>7</b></div>
+        <div class="row"><span>Blacklisted</span><b>check</b></div>
       </div>
     </div>
   </section>
 
-  <section class="frow" id="ai">
-    <div>
-      <h2>AI summary <span class="tag">Coming soon</span></h2>
-      <p class="muted">The key requirements of an invitation, briefly and in your language: what, how much, where to deliver, which documents and guarantees.</p>
-    </div>
-    <div class="fvis">
-      <div class="mini">
-        <div class="lbl">Check</div>
-        <div class="row"><span>Bid security</span><span>required</span></div>
-        <div class="row"><span>Delivery</span><span>20 days, Gyumri</span></div>
-      </div>
-    </div>
-  </section>
 </div>
 
 <div class="cta-band">

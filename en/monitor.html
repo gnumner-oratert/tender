@@ -73,7 +73,7 @@
 .ncard .why.warn{border-color:var(--warn)}
 .ncard aside{text-align:right;font-size:14px;color:var(--ink-2)}
 .ncard aside b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
-.ncard aside .btn{min-height:42px;padding:9px 16px;font-size:14px;margin-top:10px;width:100%}
+.ncard aside .btn{min-height:42px;padding:9px 12px;font-size:14px;margin-top:10px;width:100%}
 .ncard aside .copy{font:inherit;font-size:13px;background:none;border:0;color:var(--stamp);cursor:pointer;margin-top:8px;padding:0}
 .blbox{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:clamp(18px,3vw,30px);margin:22px 0;max-width:880px}
 .blbox form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
@@ -204,6 +204,7 @@ function card(t) {
     <div class="why ${v}">${esc(clean(tr(t, "note")))}</div></div>
     <aside>Bid deadline<b>${esc(t.dl || "—")}</b>Published: ${fmtDate(t.day)}
     <a class="btn alt" href="${esc(t.url)}" target="_blank" rel="noopener">Open the invitation ↗</a>
+    <a class="btn alt" href="notice.html?k=${encodeURIComponent(t.kind + ":" + (t.code && t.code !== "—" ? t.code : t.url))}">🤖 Details and ask AI</a>
     <button class="copy" data-url="${esc(t.url)}">Copy link</button></aside></article>`;
 }
 function more() {

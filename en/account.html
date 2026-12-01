@@ -183,6 +183,7 @@ async function load() {
   if (!session) return show("login");
   const next = new URLSearchParams(location.search).get("next");   // only known pages, never an outside address
   if (next === "monitor" || next === "monitor-bl") { location.replace("monitor.html" + (next === "monitor-bl" ? "#bl" : "")); return; }
+  if (next === "notice" && qs("k")) { location.replace("notice.html?k=" + encodeURIComponent(qs("k"))); return; }
   const { data, error } = await sb.from("subscribers").select("*").eq("id", session.user.id).maybeSingle();
   if (error || !data) { show("login"); return say($("lmsg"), T.notFound + " " + (error ? error.message : ""), "err"); }
   me = data; show("acc"); render();
