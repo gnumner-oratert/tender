@@ -224,7 +224,7 @@ async function loadBL() {
   if (BL) return BL;
   try { BL = await (await fetch(`${A.DATA_URL}/blacklist.json`, { cache: "no-cache" })).json(); }
   catch (e) { say($("bmsg"), "Ցուցակը չբեռնվեց։ Փորձեք մի փոքր ուշ։", "err"); return null; }
-  const act = BL.list.filter(x => x.until >= today).length;
+  const act = new Set(BL.list.filter(x => x.until >= today).map(x => x.tin || norm(x.n))).size;
   $("bsrc").innerHTML = `<li><span>Սև ցուցակ՝ <b>${fmtDate(BL.src.list_date)}</b>, գործող արգելքով՝ <b>${fmtNum(act)}</b> մասնակից · <a href="${esc(BL.src.list)}" target="_blank" rel="noopener">ֆայլը</a></span></li>
     <li><span>Փոխկապակցվածներ՝ <b>${fmtDate(BL.src.aff_date)}</b>, <b>${fmtNum(BL.aff.length)}</b> կազմակերպություն · <a href="${esc(BL.src.aff)}" target="_blank" rel="noopener">ֆայլը</a></span></li>`;
   return BL;
