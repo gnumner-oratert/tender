@@ -224,7 +224,7 @@ async function loadBL() {
   if (BL) return BL;
   try { BL = await (await fetch(`${A.DATA_URL}/blacklist.json`, { cache: "no-cache" })).json(); }
   catch (e) { say($("bmsg"), "The list failed to load. Please try later.", "err"); return null; }
-  const act = BL.list.filter(x => x.until >= today).length;
+  const act = new Set(BL.list.filter(x => x.until >= today).map(x => x.tin || norm(x.n))).size;
   $("bsrc").innerHTML = `<li><span>Blacklist: <b>${fmtDate(BL.src.list_date)}</b>, currently barred: <b>${fmtNum(act)}</b> bidders · <a href="${esc(BL.src.list)}" target="_blank" rel="noopener">file</a></span></li>
     <li><span>Affiliated: <b>${fmtDate(BL.src.aff_date)}</b>, <b>${fmtNum(BL.aff.length)}</b> organisations · <a href="${esc(BL.src.aff)}" target="_blank" rel="noopener">file</a></span></li>`;
   return BL;
