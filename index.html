@@ -20,6 +20,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
+<div class="promo" data-promo hidden><div class="wrap"><span aria-hidden="true">❄</span> <span data-promo-text></span> <a href="pricing.html">Տեսնել գները</a><button type="button" class="promo-x" data-promo-close aria-label="Փակել">×</button></div></div>
 <div class="wrap">
   <header class="mast">
     <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
@@ -34,7 +35,7 @@
       <div class="acts">
         <div class="langs" aria-label="Լեզու"><a href="./" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/" hreflang="ru" lang="ru">Рус</a><a href="en/" hreflang="en" lang="en">Eng</a></div>
         <a data-nav="account" class="login" href="account.html">Մուտք</a>
-        <a class="btn accent sm" href="signup.html">Փորձել անվճար</a>
+        <a class="btn accent sm shine" href="signup.html">Փորձել անվճար</a>
       </div>
     </div>
   </header>
@@ -42,11 +43,12 @@
 <main id="main">
 <div class="wrap">
   <section class="hero" aria-labelledby="h1">
+    <canvas class="snow" aria-hidden="true"></canvas>
     <div>
       <h1 id="h1">Ձեր ոլորտի պետական գնումները՝ ամեն առավոտ</h1>
       <p class="lede">Ամեն օր կարդում ենք gnumner.minfin.am-ում հրապարակված բոլոր նոր գնանշման հարցումները, մրցույթներն ու աճուրդները և առավոտյան ուղարկում միայն ձեր ոլորտներինը՝ էլ. փոստով կամ Telegram-ով, ձեր ընտրած լեզվով։</p>
       <div class="ctas">
-        <a class="btn accent" href="signup.html">Գրանցվել՝ <span data-trial>7</span> օր անվճար</a>
+        <a class="btn accent shine" href="signup.html">Գրանցվել՝ <span data-trial>7</span> օր անվճար</a>
         <a class="btn alt" href="features.html">Ինչ կա ծանուցման մեջ</a>
       </div>
       <p class="note">Քարտ պետք չէ։ Վճարումը՝ հաշիվ-ապրանքագրով, փորձաշրջանից հետո։</p>
@@ -145,6 +147,34 @@
 const COUNTS = {medical:32,fuel_auto:14,food:13,works:12,design:10,events:10,equipment:7,it:7,household:7,engineering:5,office:5,other:4,materials:4,textile:4,security:3,transport:3,telecom:2,agro:2,services:2};
 document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (COUNTS[b[0]] || 0) - (COUNTS[a[0]] || 0))
   .map(([id, name]) => `<li><span>${esc(name)}</span><span>${COUNTS[id] || 0}</span></li>`).join("");
+</script>
+
+<script>
+// light winter snow in the hero, 1 December - 14 January; off when the visitor prefers less motion
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  if (!(m === 11 || (m === 0 && d <= 14))) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.querySelector(".hero .snow"); if (!c || !c.getContext) return;
+  const x = c.getContext("2d"); let W = 0, H = 0, flakes = [], raf = 0;
+  const size = () => { const r = c.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
+    const n = Math.round(Math.min(70, W / 18)); flakes = Array.from({ length: n }, () => mk(true)); };
+  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.4,
+    v: .25 + Math.random() * .55, a: .25 + Math.random() * .45, s: Math.random() * 6.28, w: .3 + Math.random() * .6 });
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * f.w * .35;
+      if (f.y > H + 6) Object.assign(f, mk(false));
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(118,104,196,${f.a})`; x.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  size(); addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  tick();
+})();
 </script>
 
 </main>

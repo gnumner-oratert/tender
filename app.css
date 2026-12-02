@@ -259,3 +259,22 @@ main:has(> .cta-band:last-child)+.foot{margin-top:0}
 @media(max-width:600px){.brand img.mark{width:38px;height:38px;border-radius:10px}.mast .brand{font-size:19px}}
 .foot .brand img.mark{box-shadow:0 0 0 1.5px #ffffff33}
 .fcols a.brand{display:flex;padding:0}
+
+/* winter 2026-27: snow in the hero, New Year ribbon, shining call-to-action */
+.hero{position:relative}
+.hero>*{position:relative;z-index:1}
+.hero>.snow{position:absolute;inset:-20px -40px 0;width:calc(100% + 80px);height:calc(100% + 20px);z-index:0;pointer-events:none}
+.promo{background:var(--stamp);color:#fff;font-size:14.5px}
+.promo .wrap{padding-top:9px;padding-bottom:9px;padding-right:48px;position:relative;line-height:1.45}
+.promo .wrap>a{margin-left:6px;white-space:nowrap}
+.promo a{color:#fff;font-weight:700;text-underline-offset:3px}
+.promo-x{all:unset;cursor:pointer;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;padding:2px 8px;border-radius:6px}
+.promo-x:hover,.promo-x:focus-visible{background:rgba(255,255,255,.18)}
+.promo-badge{display:inline-block;align-self:flex-start;background:var(--flag);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.price s.was{display:block;color:var(--ink-2);font-weight:500;font-size:.45em;line-height:1.2}
+.launch s.was{color:var(--ink-2);font-weight:500;font-size:.9em;margin-right:6px}
+.btn.shine{position:relative;overflow:hidden;isolation:isolate}
+.btn.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);transform:skewX(-18deg)}
+@media(prefers-reduced-motion:no-preference){.btn.shine::after{animation:shine 3.6s ease-in-out infinite}}
+@keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
