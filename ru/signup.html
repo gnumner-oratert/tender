@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
     <div class="navbox" id="nav">
       <nav aria-label="Основное меню">
@@ -57,6 +57,9 @@
       </div>
       <div class="row2">
         <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <div class="row2">
         <label>Язык уведомлений<select name="lang" id="lang"></select></label>
       </div>
       <fieldset id="catsBox"><legend>Отрасли</legend>
@@ -115,6 +118,7 @@ f.addEventListener("submit", async e => {
   if (!phoneOk(d.phone)) return say(msg, "Укажите номер телефона (не менее 8 цифр).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
+  if (d.password !== d.password2) return say(msg, "Пароли не совпадают. Введите один и тот же пароль в оба поля.", "err");
   if (!cats.length && !w) return say(msg, "Выберите хотя бы одну отрасль.", "err");
   if (!kinds.length) return say(msg, "Выберите хотя бы один тип процедуры.", "err");
   if (!d.agree) return say(msg, "Отметьте согласие, чтобы продолжить.", "err");
@@ -142,7 +146,7 @@ f.addEventListener("submit", async e => {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
         <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
         <p class="small indep">GnumnerAI — независимый частный сервис. Он не является госорганом и не связан с Министерством финансов РА или официальным сайтом gnumner.minfin.am.</p>
       </div>

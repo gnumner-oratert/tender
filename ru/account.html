@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
     <div class="navbox" id="nav">
       <nav aria-label="Основное меню">
@@ -58,6 +58,7 @@
     <h1>Новый пароль</h1>
     <form id="rf" style="max-width:420px">
       <label>Новый пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
       <div><button class="btn" type="submit">Сохранить</button></div>
       <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
     </form>
@@ -243,6 +244,7 @@ $("rf").addEventListener("submit", async e => {
   e.preventDefault();
   const pw = e.target.password.value;
   if (pw.length < 8) return say($("rmsg"), "Не менее 8 символов.", "err");
+  if (pw !== e.target.password2.value) return say($("rmsg"), "Пароли не совпадают.", "err");
   const { error } = await sb.auth.updateUser({ password: pw });
   if (error) return say($("rmsg"), T.fail + " " + error.message, "err");
   say($("rmsg"), "Пароль изменён.", "ok"); setTimeout(load, 800);
@@ -356,7 +358,7 @@ if (recovering) show("reset"); else load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
         <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
         <p class="small indep">GnumnerAI — независимый частный сервис. Он не является госорганом и не связан с Министерством финансов РА или официальным сайтом gnumner.minfin.am.</p>
       </div>
