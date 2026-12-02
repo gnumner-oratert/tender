@@ -20,6 +20,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
+<div class="promo" data-promo hidden><div class="wrap"><span aria-hidden="true">❄</span> <span data-promo-text></span> <a href="pricing.html">Смотреть цены</a><button type="button" class="promo-x" data-promo-close aria-label="Закрыть">×</button></div></div>
 <div class="wrap">
   <header class="mast">
     <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
@@ -34,7 +35,7 @@
       <div class="acts">
         <div class="langs" aria-label="Язык"><a href="../pricing.html" hreflang="hy" lang="hy">Հայ</a><a href="../ru/pricing.html" hreflang="ru" lang="ru" aria-current="true">Рус</a><a href="../en/pricing.html" hreflang="en" lang="en">Eng</a></div>
         <a data-nav="account" class="login" href="account.html">Войти</a>
-        <a class="btn accent sm" href="signup.html">Попробовать бесплатно</a>
+        <a class="btn accent sm shine" href="signup.html">Попробовать бесплатно</a>
       </div>
     </div>
   </header>
@@ -55,7 +56,7 @@
     <div class="plan"><h3>Месячный</h3><div class="price" data-price="month"></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="month"></b></div><div class="per">в месяц</div>
       <ul><li>Любое число отраслей</li><li>Почта и Telegram</li><li>Уведомления на армянском, русском или английском</li><li>Прошлые цены, напоминания, чёрный список</li></ul>
       <p style="margin-top:18px"><a class="btn alt" href="signup.html?plan=month">Выбрать</a></p></div>
-    <div class="plan best"><h3>Годовой <span class="save" id="save"></span></h3><div class="price" data-price="year"></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="year"></b></div><div class="per">в год, одним платежом</div>
+    <div class="plan best"><span class="promo-badge" data-promo-badge="year" hidden></span><h3>Годовой <span class="save" id="save"></span></h3><div class="price" data-price="year"></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="year"></b></div><div class="per">в год, одним платежом</div>
       <ul><li>Всё, что в месячном</li><li>Один счёт в год</li><li>Дешевле 9 месяцев</li></ul>
       <p style="margin-top:18px"><a class="btn accent" href="signup.html?plan=year">Выбрать</a></p></div>
     <div class="plan"><h3>Консультант</h3><div class="price" data-price="consult"></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult"></b></div><div class="per">в месяц</div>
@@ -122,7 +123,7 @@
   </section>
 </div>
 <script>
-const saved = APP.PRICES.month * 12 - APP.PRICES.year;
+const saved = APP.PRICES.month * 12 - priceOf("year");
 if (saved > 0) document.getElementById("save").textContent = "экономия " + amd(saved);
 </script>
 

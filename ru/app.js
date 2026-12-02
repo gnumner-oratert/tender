@@ -5,6 +5,11 @@
   A.PRICES = Object.assign({ watch: 3000, watch_org: 9900 }, A.PRICES);
   A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900 }, A.LAUNCH_PRICES);
   A.WATCH_CC = A.WATCH_CC || 5;
+  // New Year offer: % off one plan until a date (inclusive); config.js may override or set PROMO: null
+  A.PROMO = A.PROMO === null ? null : Object.assign({ plan: "year", pct: 20, until: "2027-01-10" }, A.PROMO);
+  const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
+  window.promoOn = p => !!(A.PROMO && (!p || p === A.PROMO.plan) && today() <= A.PROMO.until);
+  const promo = (p, v) => promoOn(p) ? Math.round(v * (100 - A.PROMO.pct) / 10000) * 100 : v;
   const LANG = "ru";
   window.LANG = LANG;
   const LOCALE = "ru-RU";
@@ -65,9 +70,11 @@
   window.isWatch = p => p === "watch" || p === "watch_org";
   // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
   window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
-  window.priceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
+  window.basePriceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
+  window.priceOf = (p, sub) => promo(p, basePriceOf(p, sub));
   window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 год" : "1 месяц"})` +
-    (hasLaunch(sub) ? " — стартовая цена" : "");
+    (hasLaunch(sub) ? " — стартовая цена" : "") +
+    (promoOn(p) ? ` — новогодняя скидка ${A.PROMO.pct}%` : "");
   // seats left at the launch price (null when unknown)
   window.launchSeats = async (watch) => { if (!sb) return null; const { data, error } = await sb.rpc(watch ? "launch_seats_left_watch" : "launch_seats_left"); return error ? null : data; };
   window.statusLabel = s => ({ trial: "Пробный период", active: "Активна",
@@ -96,8 +103,24 @@
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Источник данных: gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
-    document.querySelectorAll("[data-price]").forEach(e => e.textContent = amd(A.PRICES[e.dataset.price]));
-    document.querySelectorAll("[data-launch]").forEach(e => e.textContent = amd((A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
+    const show = (e, p, v) => { if (promoOn(p)) e.innerHTML = `<s class="was">${amd(v)}</s>${amd(promo(p, v))}`; else e.textContent = amd(v); };
+    document.querySelectorAll("[data-price]").forEach(e => show(e, e.dataset.price, A.PRICES[e.dataset.price]));
+    document.querySelectorAll("[data-launch]").forEach(e => show(e, e.dataset.launch, (A.LAUNCH_PRICES || A.PRICES)[e.dataset.launch]));
+    // New Year offer ribbon and plan badge
+    if (promoOn()) {
+      const [, pm, pd] = A.PROMO.until.split("-").map(Number);
+      const MON = ["января", "февраля", "марта", "апреля", "мая", "июня",
+                   "июля", "августа", "сентября", "октября", "ноября", "декабря"][pm - 1];
+      const d = "ru" === "hy" ? `${MON} ${pd}` : `${pd} ${MON}`;
+      let closed = false; try { closed = localStorage.getItem("promo-closed") === A.PROMO.until; } catch (e) {}
+      document.querySelectorAll("[data-promo]").forEach(b => {
+        if (closed) return;
+        b.querySelector("[data-promo-text]").innerHTML = `Новогоднее предложение: <b>годовой тариф со скидкой ${A.PROMO.pct}%</b> до ${d}.`;
+        b.hidden = false;
+        b.querySelector("[data-promo-close]").onclick = () => { b.hidden = true; try { localStorage.setItem("promo-closed", A.PROMO.until); } catch (e) {} };
+      });
+      document.querySelectorAll(`[data-promo-badge="${A.PROMO.plan}"]`).forEach(e => { e.textContent = `−${A.PROMO.pct}% до ${d}`; e.hidden = false; });
+    }
     document.querySelectorAll("[data-seats-total]").forEach(e => e.textContent = A.LAUNCH_SEATS || 50);
     // launch offer: show while seats are left (or when the count is unknown)
     // the main plans and the Monitoring plans have separate seat counts (data-w marks the Monitoring ones)
