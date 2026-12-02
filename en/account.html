@@ -279,7 +279,7 @@ async function loadExtras() {
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Remove</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">None yet. Tap "I'm bidding" in an alert.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
-  if (me.plan === "consult") {
+  if (isConsult(me.plan)) {
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = A.CONSULT_CLIENTS;
     checkboxes($("ccats"), A.CATEGORIES, "ccat", []); checkboxes($("ckinds"), A.KINDS, "ckind", A.KINDS.map(k => k[0]));
     const { data: cl } = await sb.from("clients").select("*").order("created_at");
