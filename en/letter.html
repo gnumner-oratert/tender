@@ -44,12 +44,15 @@
 #out{font:inherit;font-size:15.5px;line-height:1.6;min-height:520px;padding:16px}
 .kind{display:flex;gap:18px;flex-wrap:wrap}
 .notice{border-left:4px solid var(--flag)}
+.how{margin-top:18px}.how ol{margin:8px 0 0;padding-left:22px}.how li{margin:6px 0}
+.miss{color:var(--flag);font-size:14px;margin:4px 0 10px}
 </style>
 <div class="wrap">
   <section class="page" style="max-width:880px">
     <h1>Letter to the buyer</h1>
     <div class="card notice" id="nb"></div>
     <p class="note-lang">The letter is in Armenian, as buyers and the review body are addressed in the state language.</p>
+    <p class="small muted" id="chk" hidden>The flag is automatic. Before sending, open the invitation and make sure it really names a brand or model, not a generic technical term.</p>
     <form id="f" style="margin-top:18px">
       <div class="kind" role="radiogroup" aria-label="Document type">
         <label class="chk"><input type="radio" name="kind" value="ask" checked><span>Request to the buyer to clarify and amend</span></label>
@@ -64,27 +67,37 @@
         <label>Contact (phone, e-mail)<input type="text" name="contact"></label>
       </div>
       <label>Text (editable)<textarea id="out" spellcheck="false"></textarea></label>
+      <p class="miss" id="miss" hidden></p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn accent" type="button" id="copy">Copy</button><button class="btn alt" type="button" id="doc">Download Word</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
       <p class="small muted">This is a draft, not legal advice. Before filing a complaint, check the procedure, deadline and fee, ideally with a lawyer.</p>
     </form>
+    <div class="card how" id="how"></div>
   </section>
 </div>
 <script>
 const $ = id => document.getElementById(id);
 const N = { url: qs("u"), code: qs("c"), subj: qs("s"), cust: qs("k"), dl: qs("d"), note: qs("n") };
-$("nb").innerHTML = N.subj ? `<div class="small muted">${esc(N.code)}</div><h3>${esc(N.subj)}</h3><div>${esc(N.cust)}</div>
+// titles on gnumner often start with "<code> ծածկագրով ..." - drop the repeated code
+if (N.subj && N.code) N.subj = N.subj.replace(N.code, "").replace(/^[\s«»"]*ծածկագրով\s*/, "").replace(/^\s+|\s+$/g, "") || N.subj;
+const AUCTION = /ԷԱՃ/.test(N.code || "");
+const ARMEPS = AUCTION ? "https://eauction.armeps.am" : "https://www.armeps.am";
+$("nb").innerHTML = N.subj ? `<div class="small muted">${esc(N.code)}</div><h3 style="margin:4px 0">${esc(N.subj)}</h3><div>${esc(N.cust)}</div>
   <div class="small">Deadline: <b>${esc(N.dl || "—")}</b> · <a href="${esc(N.url)}" target="_blank" rel="noopener">Invitation</a></div>
   ${N.note ? `<p style="margin:10px 0 0;color:var(--flag)">${esc(N.note)}</p>` : ""}` : `<p>Open this page from the "Letter to the buyer" link in an alert, or fill in the text yourself.</p>`;
+if (N.note) $("chk").hidden = false;
 const f = $("f"), today = new Date().toLocaleDateString("hy-AM", { year: "numeric", month: "long", day: "numeric" });
 
 function build() {
   const d = Object.fromEntries(new FormData(f));
-  const co = d.company || "[Կազմակերպության անվանում]", tin = d.tin || "[ՀՎՀՀ]";
-  const sign = `Հարգանքով՝\n${d.signer || "[Անուն, ազգանուն, պաշտոն]"}\n${co}, ՀՎՀՀ ${tin}\n${d.contact || "[Հեռախոս, էլ. փոստ]"}\n${today}`;
+  const co = (d.company || "").trim() || "[Կազմակերպության անվանում]";
+  const tinTxt = (d.tin || "").trim() ? `, ՀՎՀՀ ${d.tin.trim()}` : "";
+  const sign = ["Հարգանքով՝", (d.signer || "").trim() || "[Անուն, ազգանուն, պաշտոն]", co + tinTxt, (d.contact || "").trim() || "[Հեռախոս, էլ. փոստ]", today].join("\n");
+  const miss = [!(d.company || "").trim() && "company", !(d.signer || "").trim() && "signatory", !(d.contact || "").trim() && "contact"].filter(Boolean);
+  $("miss").hidden = !miss.length; $("miss").textContent = miss.length ? "Please fill in: " + miss.join(", ") : "";
   const issue = N.note || "[Նկարագրեք պահանջը, օրինակ՝ նշված է կոնկրետ ապրանքանիշ առանց «կամ համարժեք» ձևակերպման]";
   if (d.kind === "ask") return `Ում՝ ${N.cust || "[Պատվիրատու]"}
-Ումից՝ ${co}, ՀՎՀՀ ${tin}
+Ումից՝ ${co}${tinTxt}
 
 Թեմա՝ ${N.code || "[ծածկագիր]"} ծածկագրով ընթացակարգի տեխնիկական բնութագրի վերաբերյալ
 
@@ -105,7 +118,7 @@ ${co}-ն ծանոթացել է «${N.subj || "[առարկա]"}» (${N.code || "[
 
 ${sign}`;
   return `Ում՝ Գնումների հետ կապված բողոքներ քննող լիազոր մարմնին
-Ումից՝ ${co}, ՀՎՀՀ ${tin}, ${d.contact || "[հասցե, հեռախոս, էլ. փոստ]"}
+Ումից՝ ${co}${tinTxt}, ${d.contact || "[հասցե, հեռախոս, էլ. փոստ]"}
 
 Բողոքարկվող կողմ՝ ${N.cust || "[Պատվիրատու]"}
 Ընթացակարգ՝ ${N.code || "[ծածկագիր]"}, «${N.subj || "[առարկա]"}»
@@ -136,6 +149,21 @@ async function prefill() {
   if (data) { if (!qs("co")) { f.company.value = data.company || ""; f.tin.value = data.tin || ""; } f.contact.value = [data.phone, data.email].filter(Boolean).join(", "); }
   $("out").value = build();
 }
+function how() {
+  const appeal = f.kind.value === "appeal";
+  const code = N.code ? ` <b>${esc(N.code)}</b>` : "";
+  $("how").innerHTML = appeal
+    ? `<h3 style="margin:0">How to file the complaint</h3><ol>
+<li>Fill in the fields, add the legal provisions and evidence, and download the Word file.</li>
+<li>The complaint goes to the Procurement Appeals Board, following the procedure, deadline and fee set in the invitation and the law.</li>
+<li>It is best to consult a lawyer before filing.</li></ol>`
+    : `<h3 style="margin:0">How to send it to the buyer</h3><ol>
+<li>Fill in the fields, check the text and press "Copy".</li>
+<li>Open <a href="${ARMEPS}" target="_blank" rel="noopener">${ARMEPS.replace("https://", "")}</a>, sign in to your account and find the procedure by its code${code}.</li>
+<li>On the procedure page, send the text as a request for clarification of the invitation. The buyer publishes the answer in the system.</li>
+<li>Send it within the period set in the invitation, which ends several days before the bid deadline, not on the last day.</li></ol>`;
+}
+f.addEventListener("change", e => { if (e.target.name === "kind") how(); });
 f.addEventListener("input", e => { if (e.target.id !== "out") $("out").value = build(); });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").value); say($("msg"), "Copied.", "ok"); } catch (e) { $("out").select(); say($("msg"), "Select the text and copy with Ctrl+C.", "err"); } };
 $("doc").onclick = () => {
@@ -145,7 +173,7 @@ $("doc").onclick = () => {
   say($("msg"), "File downloaded. Open it in Word.", "ok");
 };
 if (qs("co")) { f.company.value = qs("co"); f.tin.value = qs("tin"); }   // consultant: letter on behalf of a client
-$("out").value = build(); prefill();
+how(); $("out").value = build(); prefill();
 </script>
 
 </main>
