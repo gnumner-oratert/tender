@@ -278,3 +278,8 @@ main:has(> .cta-band:last-child)+.foot{margin-top:0}
   background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);transform:skewX(-18deg)}
 @media(prefers-reduced-motion:no-preference){.btn.shine::after{animation:shine 3.6s ease-in-out infinite}}
 @keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
+.plan .yr{order:3;margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}
+.plan .yr .yr-h{font-size:15px}.plan .yr .yr-p{font-size:22px;font-weight:800}
+.plan .yr .yr-p s.was{display:inline;font-size:.65em;margin-right:6px}
+.plan .yr .per{margin:2px 0 0}
+s.was{color:var(--ink-2);font-weight:500;margin-right:6px;white-space:nowrap}
