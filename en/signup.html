@@ -75,6 +75,8 @@
           <label class="chk"><input type="radio" name="plan" value="consult"><span>Consultant — <b data-price="consult"></b><span data-launch-box> · launch: <b data-launch="consult"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch"><span>Monitoring, individual — <b data-price="watch"></b><span data-launch-box data-w> · launch: <b data-launch="watch"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Monitoring, organisation — <b data-price="watch_org"></b><span data-launch-box data-w> · launch: <b data-launch="watch_org"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Monitoring, individual, yearly — <b data-price="watch_y"></b><span data-launch-box data-w> · launch: <b data-launch="watch_y"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="watch_org_y"><span>Monitoring, organisation, yearly — <b data-price="watch_org_y"></b><span data-launch-box data-w> · launch: <b data-launch="watch_org_y"></b></span></span></label>
         </div>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Monitoring: only flagged notices (possibly restrictive requirements) from every industry. The tax ID is optional. <a href="pricing.html#monitoring">Details</a></p>
       </fieldset>
@@ -97,7 +99,7 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult", "watch", "watch_org"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const p = qs("plan"); if (["month", "year", "consult", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
 function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
   const w = isWatch(f.plan.value);
