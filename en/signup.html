@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <div class="navbox" id="nav">
       <nav aria-label="Main">
@@ -57,6 +57,9 @@
       </div>
       <div class="row2">
         <label>Password (at least 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Repeat the password<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <div class="row2">
         <label>Alert language<select name="lang" id="lang"></select></label>
       </div>
       <fieldset id="catsBox"><legend>Industries</legend>
@@ -115,6 +118,7 @@ f.addEventListener("submit", async e => {
   if (!phoneOk(d.phone)) return say(msg, "Enter a phone number (at least 8 digits).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Invalid e-mail, e.g. name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "The password must be at least 8 characters.", "err");
+  if (d.password !== d.password2) return say(msg, "The passwords don't match. Type the same password in both fields.", "err");
   if (!cats.length && !w) return say(msg, "Choose at least one industry.", "err");
   if (!kinds.length) return say(msg, "Choose at least one procedure type.", "err");
   if (!d.agree) return say(msg, "Tick the agreement to continue.", "err");
@@ -142,7 +146,7 @@ f.addEventListener("submit", async e => {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
         <p class="small">Armenian public tender alerts for suppliers, by industry, every morning.</p>
         <p class="small indep">GnumnerAI is an independent private service. It is not a government body and is not affiliated with Armenia's Ministry of Finance or the official gnumner.minfin.am website.</p>
       </div>
