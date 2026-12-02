@@ -8,7 +8,8 @@
   A.CONSULT_CLIENTS = A.CONSULT_CLIENTS || 15;
   A.WATCH_CC = A.WATCH_CC || 5;
   // New Year offer: % off one plan until a date (inclusive); config.js may override or set PROMO: null
-  A.PROMO = A.PROMO === null ? null : Object.assign({ plans: ["year", "watch_y", "watch_org_y", "consult_y"], pct: 20, until: "2027-01-10" }, A.PROMO);
+  // optional offer: % off some plans until a date, e.g. PROMO: { plans: ["year"], pct: 20, until: "2027-01-10" } in config.js (off by default)
+  A.PROMO = A.PROMO ? Object.assign({ plans: ["year"], pct: 20, until: "2000-01-01" }, A.PROMO) : null;
   if (A.PROMO && !A.PROMO.plans) A.PROMO.plans = [A.PROMO.plan];
   const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
   window.promoOn = p => !!(A.PROMO && (!p || A.PROMO.plans.includes(p)) && today() <= A.PROMO.until);
