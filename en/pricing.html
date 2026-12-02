@@ -54,7 +54,7 @@
 
   <div class="billing" role="radiogroup" aria-label="Billing period">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Monthly</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save">3+ months free</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine">3+ months free</span></button>
   </div>
   <div class="plans plans2">
     <div class="plan best" data-m="month" data-y="year"><h3>Supplier</h3>
@@ -78,7 +78,7 @@
     </div>
     <div class="billing" role="radiogroup" aria-label="Billing period">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Monthly</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save">3+ months free</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine">3+ months free</span></button>
   </div>
     <div class="plans plans2">
     <div class="plan" data-m="watch" data-y="watch_y"><h3>Individual</h3>
@@ -139,13 +139,17 @@
 // monthly / yearly switch for every plan card on the page
 document.querySelectorAll("[data-save]").forEach(e => { const [m, y] = e.dataset.save.split(":"), d = APP.PRICES[m] * 12 - APP.PRICES[y];
   e.textContent = d > 0 ? "save " + amd(d) : ""; });
-function bill(y) {
-  document.body.classList.toggle("yearly", y);
-  document.querySelectorAll("[data-bill]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.bill === "y") === y)));
-  document.querySelectorAll(".plan[data-m]").forEach(c => c.querySelector("[data-pick]").href = "signup.html?plan=" + (y ? c.dataset.y : c.dataset.m));
+// each switch controls only the plan cards right after it
+function bill(sw, y) {
+  const plans = sw.nextElementSibling;
+  plans.classList.toggle("yearly", y);
+  sw.querySelectorAll("[data-bill]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.bill === "y") === y)));
+  plans.querySelectorAll(".plan[data-m]").forEach(c => c.querySelector("[data-pick]").href = "signup.html?plan=" + (y ? c.dataset.y : c.dataset.m));
 }
-document.querySelectorAll("[data-bill]").forEach(b => b.onclick = () => bill(b.dataset.bill === "y"));
-bill(location.hash === "#yearly");
+document.querySelectorAll(".billing").forEach(sw => {
+  sw.querySelectorAll("[data-bill]").forEach(b => b.onclick = () => bill(sw, b.dataset.bill === "y"));
+  bill(sw, location.hash === "#yearly");
+});
 </script>
 
 </main>
