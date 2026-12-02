@@ -73,6 +73,7 @@
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Месячный — <b data-price="month"></b><span data-launch-box> · стартовая: <b data-launch="month"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="year"><span>Годовой — <b data-price="year"></b><span data-launch-box> · стартовая: <b data-launch="year"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="consult"><span>Консультант — <b data-price="consult"></b><span data-launch-box> · стартовая: <b data-launch="consult"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult_y"><span>Консультант, годовой — <b data-price="consult_y"></b><span data-launch-box> · стартовая: <b data-launch="consult_y"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch"><span>Мониторинг, частное лицо — <b data-price="watch"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Мониторинг, организация — <b data-price="watch_org"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch_org"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Мониторинг, частное лицо, годовой — <b data-price="watch_y"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch_y"></b></span></span></label>
@@ -99,7 +100,7 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const p = qs("plan"); if (["month", "year", "consult", "consult_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
 function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
   const w = isWatch(f.plan.value);
