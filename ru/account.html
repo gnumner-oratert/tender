@@ -267,7 +267,7 @@ async function loadExtras() {
   $("nlang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === (me.lang || "hy") ? " selected" : ""}>${n}</option>`).join("");
   $("emailOn").checked = me.email_on !== false;
   $("weeklyOn").checked = me.weekly_on !== false;
-  $("ccBox").classList.toggle("hidden", me.plan !== "watch_org");
+  $("ccBox").classList.toggle("hidden", !isOrgWatch(me.plan));
   $("cc").value = (me.cc || []).join("\n");
   if (w) $("channels").before($("flagged"));
   const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";

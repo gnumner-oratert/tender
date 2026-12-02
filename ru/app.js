@@ -2,13 +2,16 @@
 (function () {
   const A = window.APP;
   // Monitoring plans (flagged notices only); defaults so an older config.js keeps working
-  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900 }, A.PRICES);
-  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900 }, A.LAUNCH_PRICES);
+  // yearly Monitoring plans (watch_y, watch_org_y): about 8.5 months' price, like the supplier yearly plan
+  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900, watch_y: 25500, watch_org_y: 84900 }, A.PRICES);
+  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900, watch_y: 15900, watch_org_y: 54900 }, A.LAUNCH_PRICES);
+  A.CONSULT_CLIENTS = A.CONSULT_CLIENTS || 15;
   A.WATCH_CC = A.WATCH_CC || 5;
   // New Year offer: % off one plan until a date (inclusive); config.js may override or set PROMO: null
-  A.PROMO = A.PROMO === null ? null : Object.assign({ plan: "year", pct: 20, until: "2027-01-10" }, A.PROMO);
+  A.PROMO = A.PROMO === null ? null : Object.assign({ plans: ["year", "watch_y", "watch_org_y"], pct: 20, until: "2027-01-10" }, A.PROMO);
+  if (A.PROMO && !A.PROMO.plans) A.PROMO.plans = [A.PROMO.plan];
   const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
-  window.promoOn = p => !!(A.PROMO && (!p || p === A.PROMO.plan) && today() <= A.PROMO.until);
+  window.promoOn = p => !!(A.PROMO && (!p || A.PROMO.plans.includes(p)) && today() <= A.PROMO.until);
   const promo = (p, v) => promoOn(p) ? Math.round(v * (100 - A.PROMO.pct) / 10000) * 100 : v;
   const LANG = "ru";
   window.LANG = LANG;
@@ -66,13 +69,17 @@
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
   window.planLabel = p => ({ month: "Месячный", year: "Годовой", consult: "Консультант",
-    watch: "Мониторинг (частное лицо)", watch_org: "Мониторинг (организация)" }[p] || p);
-  window.isWatch = p => p === "watch" || p === "watch_org";
+    watch: "Мониторинг (частное лицо)", watch_org: "Мониторинг (организация)",
+    watch_y: "Мониторинг (частное лицо, годовой)",
+    watch_org_y: "Мониторинг (организация, годовой)" }[p] || p);
+  window.isWatch = p => ["watch", "watch_org", "watch_y", "watch_org_y"].includes(p);
+  window.isYearly = p => p === "year" || /_y$/.test(p || "");
+  window.isOrgWatch = p => p === "watch_org" || p === "watch_org_y";
   // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
   window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
   window.basePriceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;
   window.priceOf = (p, sub) => promo(p, basePriceOf(p, sub));
-  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${p === "year" ? "1 год" : "1 месяц"})` +
+  window.planPrice = (p, sub) => `${amd(priceOf(p, sub))} (${isYearly(p) ? "1 год" : "1 месяц"})` +
     (hasLaunch(sub) ? " — стартовая цена" : "") +
     (promoOn(p) ? ` — новогодняя скидка ${A.PROMO.pct}%` : "");
   // seats left at the launch price (null when unknown)
@@ -119,7 +126,7 @@
         b.hidden = false;
         b.querySelector("[data-promo-close]").onclick = () => { b.hidden = true; try { localStorage.setItem("promo-closed", A.PROMO.until); } catch (e) {} };
       });
-      document.querySelectorAll(`[data-promo-badge="${A.PROMO.plan}"]`).forEach(e => { e.textContent = `−${A.PROMO.pct}% до ${d}`; e.hidden = false; });
+      document.querySelectorAll("[data-promo-badge]").forEach(e => { if (!promoOn(e.dataset.promoBadge)) return; e.textContent = `−${A.PROMO.pct}% до ${d}`; e.hidden = false; });
     }
     document.querySelectorAll("[data-seats-total]").forEach(e => e.textContent = A.LAUNCH_SEATS || 50);
     // launch offer: show while seats are left (or when the count is unknown)
