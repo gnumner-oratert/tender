@@ -246,8 +246,8 @@ textarea{font:inherit;font-weight:400;padding:12px 13px;border:1.5px solid var(-
 .band>section.wrap,.cta-band>section.wrap{padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
 main:has(> .cta-band:last-child)+.foot{margin-top:0}
 
-.plan .launch{margin-top:10px;font-size:14.5px;color:var(--flag);font-weight:700;background:var(--flag-soft);border-radius:8px;padding:6px 10px;align-self:flex-start}
-.plan .launch b{color:var(--flag);font-size:1.12em}
+.plan .launch{margin-top:10px;font-size:14.5px;color:var(--ok);font-weight:700;background:#e3f4ec;border-radius:8px;padding:6px 10px;align-self:flex-start}
+.plan .launch b{color:var(--ok);font-size:1.12em}
 .offer{background:var(--stamp-soft);border:1.5px solid var(--stamp);border-radius:var(--r-sheet);padding:14px 18px;margin-bottom:18px;font-size:15.5px}
 .offer [data-seats-line]{margin-left:8px;white-space:nowrap}
 [hidden]{display:none!important}
@@ -287,4 +287,20 @@ s.was{color:var(--ink-2);font-weight:500;margin-right:6px;white-space:nowrap}
 
 .plans .plan .price{font-size:clamp(22px,1.85vw,26px);white-space:nowrap}
 .plans .plan{padding:22px}
-.chk [data-launch-box]{color:var(--flag);font-weight:700}
+.chk [data-launch-box]{color:var(--ok);font-weight:700}
+
+/* pricing: monthly / yearly switch */
+.billing{display:inline-flex;gap:4px;margin-top:26px;padding:4px;border:1.5px solid var(--rule);border-radius:99px;background:var(--sheet)}
+.billing button{all:unset;cursor:pointer;padding:9px 18px;border-radius:99px;font-weight:700;font-size:15px;color:var(--ink-2)}
+.billing button[aria-checked="true"]{background:var(--ink);color:#fff}
+.billing button:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.billing .bill-save{display:inline-block;margin-left:6px;font-size:12.5px;padding:2px 8px;border-radius:99px;background:#e3f4ec;color:var(--ok)}
+.billing button[aria-checked="true"] .bill-save{background:#ffffff26;color:#fff}
+.plans.plans2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}
+.plans.plans2 .plan .price{font-size:clamp(34px,3.4vw,44px)}
+.plan .pm,.plan .py{order:1;display:flex;flex-direction:column}
+.plan .py,body.yearly .plan .pm{display:none}
+body.yearly .plan .py{display:flex}
+.plan .py .save{color:var(--ok);font-weight:700}
+@media(max-width:640px){.plans.plans2{grid-template-columns:1fr}}
+.plan .py .save{display:block;margin:2px 0 0}
