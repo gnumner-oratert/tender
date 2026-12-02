@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
 <div class="wrap">
   <header class="mast">
-    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -58,6 +58,7 @@
     <h1>Նոր գաղտնաբառ</h1>
     <form id="rf" style="max-width:420px">
       <label>Նոր գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <label>Կրկնեք գաղտնաբառը<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
       <div><button class="btn" type="submit">Պահպանել</button></div>
       <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
     </form>
@@ -243,6 +244,7 @@ $("rf").addEventListener("submit", async e => {
   e.preventDefault();
   const pw = e.target.password.value;
   if (pw.length < 8) return say($("rmsg"), "Առնվազն 8 նիշ։", "err");
+  if (pw !== e.target.password2.value) return say($("rmsg"), "Գաղտնաբառերը չեն համընկնում։", "err");
   const { error } = await sb.auth.updateUser({ password: pw });
   if (error) return say($("rmsg"), T.fail + " " + error.message, "err");
   say($("rmsg"), "Գաղտնաբառը փոխված է։", "ok"); setTimeout(load, 800);
@@ -356,7 +358,7 @@ if (recovering) show("reset"); else load();
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="34" height="34"><span data-brand>GnumnerAI</span></a>
+        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
         <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
         <p class="small indep">GnumnerAI-ը անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
       </div>
