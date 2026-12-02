@@ -53,7 +53,7 @@
       </div>
       <p class="note">Քարտ պետք չէ։ Վճարումը՝ հաշիվ-ապրանքագրով, փորձաշրջանից հետո։</p>
     </div>
-    <figure class="slips" aria-label="Ծանուցման օրինակ">
+    <figure class="slips" id="slips" aria-label="Ծանուցման օրինակ">
       <article class="slip">
         <div class="code">Գնանշման հարցում · ՀՀ ՊՆ-ԳՀԾՁԲ-27-10/3</div>
         <div class="subj">Օդորակիչների նորոգում և սպասարկում</div>
@@ -74,19 +74,19 @@
         <div class="cust">Արարատի ավագ դպրոց ՊՈԱԿ</div>
         <div class="dl">Վերջնաժամկետ՝ <b>4 դեկտեմբերի, 12:30</b></div>
       </article>
-      <figcaption>Նոյեմբերի 27-ին հրապարակված իրական հայտարարություններ</figcaption>
+      <figcaption id="slipcap">Նոյեմբերի 27-ին հրապարակված իրական հայտարարություններ</figcaption>
     </figure>
   </section>
 </div>
 
 <div class="band">
   <section class="wrap" aria-labelledby="day">
-    <h2 id="day">Մեկ օրում՝ ավելի շատ, քան հնարավոր է ձեռքով հետևել</h2>
-    <p class="lede">Նոյեմբերի 27-ի օրինակով։</p>
+    <h2 id="day">Մեկ շաբաթում՝ ավելի շատ, քան հնարավոր է ձեռքով հետևել</h2>
+    <p class="lede" id="wk">Անցած շաբաթվա տվյալներով։</p>
     <div class="facts">
-      <div><b>123</b><span>նոր հայտարարություն gnumner.minfin.am-ում</span></div>
-      <div><b>19</b><span>ոլորտ, որոնցով դրանք բաժանում ենք</span></div>
-      <div><b class="flag">10</b><span>բնութագիր՝ կոնկրետ ապրանքանիշով, առանց «կամ համարժեք»-ի</span></div>
+      <div><b id="f-total">460+</b><span id="f-total-l">նոր հայտարարություն gnumner.minfin.am-ում և eauction.armeps.am-ում</span></div>
+      <div><b id="f-cats">19</b><span>ոլորտ, որոնցով դրանք բաժանում ենք</span></div>
+      <div><b class="flag" id="f-flag">8</b><span>բնութագիր, որտեղ AI-ը գտել է կոնկրետ ապրանքանիշ առանց «կամ համարժեք»-ի</span></div>
     </div>
   </section>
 </div>
@@ -174,6 +174,39 @@ document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b
   size(); addEventListener("resize", size);
   document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
   tick();
+})();
+</script>
+
+<script>
+// weekly figures and real sample notices from the data site (refreshed every Monday by the daily job)
+(async function () {
+  let H; try { H = await (await fetch(`${APP.DATA_URL}/home.json`, { cache: "no-cache" })).json(); } catch (e) { return; }
+  if (!H || !H.total) return;
+  const MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի",
+               "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
+  const day = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return "hy" === "hy" ? `${MON[m - 1]} ${d}` : `${d} ${MON[m - 1]}`; };
+  const range = `${day(H.from)} – ${day(H.to)}`;
+  const n = v => Number(v).toLocaleString("hy-AM");
+  document.getElementById("wk").textContent = `Անցած շաբաթվա տվյալներով՝ ${range}, օրական մոտ ${n(H.per_day)} հայտարարություն։`;
+  document.getElementById("f-total").textContent = n(H.total);
+  document.getElementById("f-cats").textContent = H.cats;
+  document.getElementById("f-flag").textContent = H.flagged;
+  if (!H.slips || H.slips.length < 2) return;
+  const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
+  const one = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
+  const pick = (o, k) => ("hy" !== "hy" && o[`${k}_hy`]) || o[k] || "";
+  const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
+  const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
+  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+    (t.flagged ? `<span class="stamp">Խտրական<small>բնութագիր</small></span>` : "") +
+    `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
+     <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
+     <div class="dl">Վերջնաժամկետ՝ <b>${dl(t.dl)}</b></div>` +
+    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 190))}</div>` : "") + `</article>`).join("");
+  const fig = document.getElementById("slips");
+  fig.querySelectorAll("article").forEach(a => a.remove());
+  fig.insertAdjacentHTML("afterbegin", html);
+  document.getElementById("slipcap").textContent = `Անցած շաբաթ հրապարակված իրական հայտարարություններ՝ ${range}`;
 })();
 </script>
 

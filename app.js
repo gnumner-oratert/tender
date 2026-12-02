@@ -3,12 +3,12 @@
   const A = window.APP;
   // Monitoring plans (flagged notices only); defaults so an older config.js keeps working
   // yearly Monitoring plans (watch_y, watch_org_y): about 8.5 months' price, like the supplier yearly plan
-  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900, watch_y: 25500, watch_org_y: 84900 }, A.PRICES);
-  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900, watch_y: 15900, watch_org_y: 54900 }, A.LAUNCH_PRICES);
+  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900, watch_y: 25500, watch_org_y: 84900, consult_y: 212900 }, A.PRICES);
+  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900, watch_y: 15900, watch_org_y: 54900, consult_y: 158900 }, A.LAUNCH_PRICES);
   A.CONSULT_CLIENTS = A.CONSULT_CLIENTS || 15;
   A.WATCH_CC = A.WATCH_CC || 5;
   // New Year offer: % off one plan until a date (inclusive); config.js may override or set PROMO: null
-  A.PROMO = A.PROMO === null ? null : Object.assign({ plans: ["year", "watch_y", "watch_org_y"], pct: 20, until: "2027-01-10" }, A.PROMO);
+  A.PROMO = A.PROMO === null ? null : Object.assign({ plans: ["year", "watch_y", "watch_org_y", "consult_y"], pct: 20, until: "2027-01-10" }, A.PROMO);
   if (A.PROMO && !A.PROMO.plans) A.PROMO.plans = [A.PROMO.plan];
   const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
   window.promoOn = p => !!(A.PROMO && (!p || A.PROMO.plans.includes(p)) && today() <= A.PROMO.until);
@@ -71,10 +71,12 @@
   window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու",
     watch: "Մոնիտորինգ (անհատ)", watch_org: "Մոնիտորինգ (կազմակերպություն)",
     watch_y: "Մոնիտորինգ (անհատ, տարեկան)",
-    watch_org_y: "Մոնիտորինգ (կազմակերպություն, տարեկան)" }[p] || p);
+    watch_org_y: "Մոնիտորինգ (կազմակերպություն, տարեկան)",
+    consult_y: "Խորհրդատու (տարեկան)" }[p] || p);
   window.isWatch = p => ["watch", "watch_org", "watch_y", "watch_org_y"].includes(p);
   window.isYearly = p => p === "year" || /_y$/.test(p || "");
   window.isOrgWatch = p => p === "watch_org" || p === "watch_org_y";
+  window.isConsult = p => p === "consult" || p === "consult_y";
   // launch price applies to subscribers who signed up among the first LAUNCH_SEATS, for 12 months
   window.hasLaunch = sub => !!(sub && sub.launch && (!sub.launch_until || sub.launch_until >= new Date().toISOString().slice(0, 10)));
   window.basePriceOf = (p, sub) => (hasLaunch(sub) && A.LAUNCH_PRICES ? A.LAUNCH_PRICES : A.PRICES)[p] || A.PRICES.month;

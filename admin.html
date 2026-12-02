@@ -137,7 +137,7 @@ function draw() {
         ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
       <td>${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
-      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
+      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","consult_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span></td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
