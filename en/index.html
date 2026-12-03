@@ -46,7 +46,8 @@
     <canvas class="snow" aria-hidden="true"></canvas>
     <div>
       <h1 id="h1">Public tenders for your industry, every morning</h1>
-      <p class="lede">Every day we read every new request for quotations, tender and auction on gnumner.minfin.am and send you only those in your industries each morning, by e-mail or Telegram, in the language you choose.</p>
+      <p class="hero-tag">Don't miss new opportunities for your business</p>
+      <p class="lede">GnumnerAI helps you follow the public procurement market by picking out the tenders and notices that match your line of business. Every morning, by e-mail or Telegram, in the language you choose.</p>
       <div class="ctas">
         <a class="btn accent shine" href="signup.html">Start: <span data-trial>7</span> days free</a>
         <a class="btn alt" href="features.html">What's in an alert</a>
@@ -81,7 +82,8 @@
 
 <div class="band">
   <section class="wrap" aria-labelledby="day">
-    <h2 id="day">More in one week than anyone can track by hand</h2>
+    <h2 id="day">The whole public procurement picture, in one place</h2>
+    <p class="subhead">Automated search for your business</p>
     <p class="lede" id="wk">Based on last week's data.</p>
     <div class="facts">
       <div><b id="f-total">460+</b><span id="f-total-l">new notices on gnumner.minfin.am and eauction.armeps.am</span></div>
@@ -120,7 +122,7 @@
 <div class="wrap">
   <section id="cats" aria-labelledby="cats-h">
     <h2 id="cats-h">19 industries</h2>
-    <p class="lede">Numbers show how many notices each industry had on 27 November.</p>
+    <p class="lede" id="cats-l">Numbers show how many notices each industry had last week.</p>
     <ul class="cats" id="catlist"></ul>
   </section>
 
@@ -145,8 +147,11 @@
 
 <script>
 const COUNTS = {medical:32,fuel_auto:14,food:13,works:12,design:10,events:10,equipment:7,it:7,household:7,engineering:5,office:5,other:4,materials:4,textile:4,security:3,transport:3,telecom:2,agro:2,services:2};
-document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (COUNTS[b[0]] || 0) - (COUNTS[a[0]] || 0))
-  .map(([id, name]) => `<li><span>${esc(name)}</span><span>${COUNTS[id] || 0}</span></li>`).join("");
+function drawCats(C) {
+  document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (C[b[0]] || 0) - (C[a[0]] || 0))
+    .map(([id, name]) => `<li><span>${esc(name)}</span><span>${C[id] || 0}</span></li>`).join("");
+}
+drawCats(COUNTS);
 </script>
 
 <script>
@@ -191,6 +196,10 @@ document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b
   document.getElementById("f-total").textContent = n(H.total);
   document.getElementById("f-cats").textContent = H.cats;
   document.getElementById("f-flag").textContent = H.flagged;
+  if (H.per_cat && Object.keys(H.per_cat).length > 5) {   // industry counts of the same week
+    drawCats(H.per_cat);
+    document.getElementById("cats-l").textContent = `Numbers show how many notices each industry had, ${range}.`;
+  }
   if (!H.slips || H.slips.length < 2) return;
   const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
   const one = { gnanshum: "Request for quotations", bac: "Open tender", achurd: "E-auction" };
