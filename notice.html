@@ -58,6 +58,11 @@
 .blk.flag{border-left:4px solid var(--flag)} .blk.warn{border-left:4px solid var(--warn)}
 .check{list-style:none;padding:0!important} .check li{display:flex;gap:10px;align-items:flex-start}
 .check input{width:18px;height:18px;margin-top:4px;accent-color:var(--stamp);flex:none}
+.check li{padding:4px 6px;border-radius:7px;cursor:pointer} .check li:hover{background:var(--paper)} .check label{cursor:pointer;flex:1}
+.check input{width:20px;height:20px;cursor:pointer}
+.check input:checked+label{text-decoration:line-through;color:var(--ink-2)}
+.dprog{font-size:13px;font-weight:600;color:var(--ink-2);background:var(--paper);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.dprog.done{color:#fff;background:var(--ok)}
 .traps li{color:#7a5200}
 .lots{font-size:14px;color:var(--ink-2)}
 .ask{border:2px solid var(--stamp)}
@@ -114,9 +119,22 @@ async function start() {
   const { data: n, error } = await sb.from("notices").select("key,day,kind,code,subj,cust,dl,url,price,v,note,sum,req,docs,traps,tr,hint").eq("key", KEY).maybeSingle();
   if (error) return say($("gate"), error.message, "err");
   if (!n) return say($("gate"), "Հայտարարությունը չգտնվեց։ Մանրամասները հասանելի են ակտիվ բաժանորդագրության կամ փորձաշրջանի ընթացքում, վերջին 45 օրվա հայտարարությունների համար։", "err");
-  render(n); $("view").classList.remove("hidden");
+  render(n); $("view").classList.remove("hidden"); checklist();
   const { data: hist } = await sb.from("ask_log").select("q,a,created_at").eq("key", KEY).order("created_at", { ascending: true });
   (hist || []).forEach(h => addQA(h.q, h.a));
+}
+
+// checklist ticks are kept in this browser, per notice
+function checklist() {
+  const boxes = [...document.querySelectorAll(".check input")]; if (!boxes.length) return;
+  const sk = "gai-docs:" + KEY; let st = {};
+  try { st = JSON.parse(localStorage.getItem(sk) || "{}"); } catch (e) {}
+  const upd = () => { const d = boxes.filter(b => b.checked).length; $("dprog").textContent = `${d}/${boxes.length}` + (d === boxes.length ? " ✓" : ""); $("dprog").classList.toggle("done", d === boxes.length); };
+  boxes.forEach((b, i) => {
+    b.checked = !!st[i];
+    b.addEventListener("change", () => { st[i] = b.checked; try { localStorage.setItem(sk, JSON.stringify(st)); } catch (e) {} upd(); });
+  });
+  upd();
 }
 
 function render(n) {
@@ -134,7 +152,7 @@ function render(n) {
   if (n.v === "risk" || n.v === "warn")
     B.push(`<section class="blk ${n.v === "risk" ? "flag" : "warn"}"><h2>${n.v === "risk" ? "Հնարավոր սահմանափակող պահանջ" : "Ուշադրություն"}</h2><p style="margin:0">${esc(L(n, "note"))}</p></section>`);
   if (L(n, "sum")) B.push(`<section class="blk"><h2>Ամփոփում</h2><p style="margin:0">${esc(L(n, "sum"))}</p></section>`);
-  if (list(n, "docs").length) B.push(`<section class="blk"><h2>📋 Ինչ պետք է պատրաստել</h2><ul class="check">${list(n, "docs").map((d, i) => `<li><input type="checkbox" id="d${i}"><label for="d${i}">${esc(d)}</label></li>`).join("")}</ul></section>`);
+  if (list(n, "docs").length) B.push(`<section class="blk"><h2>📋 Ինչ պետք է պատրաստել <span id="dprog" class="dprog"></span></h2><ul class="check">${list(n, "docs").map((d, i) => `<li><input type="checkbox" id="d${i}"><label for="d${i}">${esc(d)}</label></li>`).join("")}</ul></section>`);
   if (list(n, "req").length) B.push(`<section class="blk"><h2>Պայմաններ, որ պետք է ստուգել</h2><ul>${list(n, "req").map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`);
   if (list(n, "traps").length) B.push(`<section class="blk warn"><h2>⚠️ Ինչին ուշադրություն դարձնել</h2><ul class="traps">${list(n, "traps").map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`);
   const h = n.hint;
