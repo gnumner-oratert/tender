@@ -340,3 +340,14 @@ s.was{color:var(--ink-2);font-weight:500;margin-right:6px;white-space:nowrap}
  .gchat-fab{animation:gglow 3.6s ease-in-out infinite}}
 @keyframes gtw{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 @keyframes gglow{0%,100%{box-shadow:0 6px 18px -6px rgba(75,58,168,.6)}50%{box-shadow:0 6px 26px -2px rgba(109,92,224,.85)}}
+/* header stays on screen while scrolling */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(242,245,248,.92);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .2s,border-color .2s;border-bottom:1px solid transparent}
+.topbar.scrolled{border-bottom-color:var(--rule);box-shadow:0 6px 18px -14px rgba(20,33,61,.35)}
+.topbar .mast{transition:padding .2s}.topbar.scrolled .mast{padding:10px 0}
+html{scroll-padding-top:90px}
+@media(max-width:1180px){.topbar .navbox.open{max-height:calc(100vh - 80px);overflow-y:auto}}
+@media print{.topbar{position:static}}
+.topbar:has(.navbox.open){background:var(--paper)}
+.navbox{min-width:0}
+.mast nav{gap:6px 13px;font-size:14px}.navbox{gap:12px 18px}.mast{gap:12px 20px}
+.topbar .wrap{max-width:1240px;padding:0 max(2.5vw,18px)}

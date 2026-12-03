@@ -221,3 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     busy = false; inp.focus();
   };
 });
+
+// sticky header: a thin line and shadow once the page is scrolled
+document.addEventListener("DOMContentLoaded", () => { const t = document.querySelector(".topbar"); if (!t) return;
+  const f = () => t.classList.toggle("scrolled", window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); });
