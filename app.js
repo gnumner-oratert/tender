@@ -155,3 +155,69 @@
     }
   });
 })();
+
+// ---------- site assistant (bottom-right chat; Edge Function "chat") ----------
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.sb || document.body.dataset.nochat !== undefined) return;
+  const T = {
+    title: "GnumnerAI օգնական",
+    sub: "Պատասխանում է հայերեն, ռուսերեն, անգլերեն",
+    hello: "Բարև ձեզ։ Հարցրեք GnumnerAI-ի մասին՝ գներ, ոլորտներ, ինչպես սկսել։",
+    chips: ["Ինչ արժե", "Իմ ոլորտը կա՞", "Ինչ է Մոնիտորինգը", "Ինչպես վճարել"],
+    ph: "Գրեք ձեր հարցը",
+    send: "Ուղարկել", open: "Հարց տվեք", close: "Փակել",
+    wait: "Մտածում եմ…",
+    mail: "Այս հարցին ավելի լավ կպատասխանենք նամակով՝",
+    err: "Չհաջողվեց պատասխանել։ Փորձեք մի քիչ հետո կամ գրեք մեզ։",
+    limit: "Այսօրվա հարցերի սահմանաչափը լրացել է։ Գրեք մեզ, կպատասխանենք։",
+    foot: "Պատասխանները AI-ից են և կարող են անճշտություններ պարունակել։"
+  };
+  const em = (APP.CONTACT && /@/.test(APP.CONTACT.email || "") && !/ԼՐԱՑՆԵԼ/.test(APP.CONTACT.email)) ? APP.CONTACT.email : "";
+  const mailLink = () => em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : `<a href="contact.html">Կապ</a>`;
+  let hist = []; try { hist = JSON.parse(sessionStorage.getItem("gai-chat") || "[]"); } catch (e) {}
+  const save = () => { try { sessionStorage.setItem("gai-chat", JSON.stringify(hist.slice(-12))); } catch (e) {} };
+  const PAGES = { signup: "Գրանցվել", pricing: "Գներ", features: "Հնարավորություններ", tools: "Գործիքներ", contact: "Կապ", faq: "Հարցեր", monitor: "Մոնիտորինգ", "law-2027": "Օրենք 2027", account: "Իմ էջը", about: "Մեր մասին" };
+  const fmt = t => esc(t).replace(/\(?\b([a-z0-9-]+)\.html(#[\w-]+)?\)?/g, (m, u, h) => ` <a href="${u}.html${h || ""}">${PAGES[u] || u}</a>`).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
+
+  const w = document.createElement("div"); w.className = "gchat";
+  w.innerHTML = `<button type="button" class="gchat-fab" aria-expanded="false" aria-controls="gchat-box" aria-label="${T.open}"><span aria-hidden="true">💬</span></button>
+  <div class="gchat-box" id="gchat-box" role="dialog" aria-label="${T.title}" hidden>
+    <div class="gchat-hd"><div><b>${T.title}</b><small>${T.sub}</small></div><button type="button" class="gchat-x" aria-label="${T.close}">×</button></div>
+    <div class="gchat-log" aria-live="polite"></div>
+    <div class="gchat-chips"></div>
+    <form class="gchat-f"><input type="text" maxlength="500" placeholder="${T.ph}" aria-label="${T.ph}"><button type="submit" aria-label="${T.send}">➤</button></form>
+    <p class="gchat-foot">${T.foot}</p>
+  </div>`;
+  document.body.appendChild(w);
+  const box = w.querySelector(".gchat-box"), log = w.querySelector(".gchat-log"), f = w.querySelector("form"), inp = f.querySelector("input"), fab = w.querySelector(".gchat-fab");
+  const add = (cls, html) => { const d = document.createElement("div"); d.className = "gmsg " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  const render = () => {
+    log.innerHTML = ""; add("bot", esc(T.hello));
+    hist.forEach(m => add(m.role === "user" ? "me" : "bot", m.role === "user" ? esc(m.text) : fmt(m.text) + (m.contact ? `<div class="gmail">${T.mail} ${mailLink()}</div>` : "")));
+    w.querySelector(".gchat-chips").innerHTML = hist.length ? "" : T.chips.map(c => `<button type="button">${esc(c)}</button>`).join("");
+  };
+  const toggle = open => { box.hidden = !open; fab.setAttribute("aria-expanded", String(open)); if (open) { render(); inp.focus(); } };
+  fab.onclick = () => toggle(box.hidden);
+  w.querySelector(".gchat-x").onclick = () => { toggle(false); fab.focus(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) { toggle(false); fab.focus(); } });
+  w.querySelector(".gchat-chips").onclick = e => { if (e.target.tagName === "BUTTON") { inp.value = e.target.textContent; f.requestSubmit(); } };
+  let busy = false;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const q = inp.value.trim(); if (!q || busy) return;
+    busy = true; inp.value = ""; w.querySelector(".gchat-chips").innerHTML = "";
+    add("me", esc(q)); const wait = add("bot wait", esc(T.wait));
+    try {
+      const { data, error } = await sb.functions.invoke("chat", { body: { q, lang: "hy", page: location.pathname.split("/").pop(), history: hist.slice(-6) } });
+      wait.remove();
+      if (error) {
+        const st = error.context && error.context.status;
+        add("bot", (st === 429 ? esc(T.limit) : esc(T.err)) + `<div class="gmail">${mailLink()}</div>`);
+      } else {
+        hist.push({ role: "user", text: q }, { role: "assistant", text: data.answer, contact: !!data.contact }); save();
+        add("bot", fmt(data.answer) + (data.contact ? `<div class="gmail">${T.mail} ${mailLink()}</div>` : ""));
+      }
+    } catch (x) { wait.remove(); add("bot", esc(T.err) + `<div class="gmail">${mailLink()}</div>`); }
+    busy = false; inp.focus();
+  };
+});
