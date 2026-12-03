@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Նախկին գներ և սև ցուցակի ստուգում — GnumnerAI</title>
+<title>Սև ցուցակ և գներ — GnumnerAI</title>
 <meta name="description" content="Էլեկտրոնային աճուրդների հաղթող գներն ըստ ապրանքի և սև ցուցակի ու փոխկապակցված անձանց ստուգում ըստ ՀՎՀՀ-ի։">
-<meta property="og:title" content="Նախկին գներ և սև ցուցակի ստուգում — GnumnerAI">
+<meta property="og:title" content="Սև ցուցակ և գներ — GnumnerAI">
 <meta property="og:description" content="Էլեկտրոնային աճուրդների հաղթող գներն ըստ ապրանքի և սև ցուցակի ու փոխկապակցված անձանց ստուգում ըստ ՀՎՀՀ-ի։">
 
 <link rel="alternate" hreflang="hy" href="tools.html"><link rel="alternate" hreflang="ru" href="ru/tools.html"><link rel="alternate" hreflang="en" href="en/tools.html">
@@ -29,7 +29,7 @@
       <nav aria-label="Հիմնական">
         <a data-nav="features" href="features.html">Հնարավորություններ</a>
         <a data-nav="pricing" href="pricing.html">Գներ</a>
-        <a data-nav="tools" aria-current="page" href="tools.html">Գործիքներ</a>
+        <a data-nav="tools" aria-current="page" href="tools.html">Սև ցուցակ և գներ</a>
         <a data-nav="law" href="law-2027.html">Օրենք 2027</a>
       </nav>
       <div class="acts">
@@ -49,72 +49,104 @@
 @media(max-width:760px){.tools{grid-template-columns:1fr}}
 td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hit{background:var(--flag-soft)}
+.one{display:flex;gap:10px;margin:0 0 10px}.one input{flex:1;min-width:0;font-size:17px;padding:14px 15px}
+@media(max-width:560px){.one{flex-direction:column}}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.qchips button{font:inherit;font-size:14px;background:var(--stamp-soft);color:var(--stamp);border:0;border-radius:99px;padding:6px 13px;cursor:pointer}
+.qchips button:hover,.qchips button:focus-visible{background:var(--stamp);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 14px}
+.stats div{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+.stats b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.side{margin-top:14px;font-size:15px}
 .bad-line{color:var(--flag);font-weight:700}
 </style>
 <div class="wrap">
   <header class="phead">
-    <h1>Գործիքներ</h1>
-    <p class="lede">Ստուգեք, թե ինչ գնով են հաղթել նախկին աճուրդներում, և արդյոք ընկերությունը սև ցուցակում է։</p>
+    <h1>Սև ցուցակ և գներ</h1>
+    <p class="lede">Անվճար ստուգեք՝ արդյոք ընկերությունը սև ցուցակում է, և ինչ գնով են հաղթել նախկին աճուրդներում։</p>
   </header>
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" aria-controls="p-prices" id="t-prices">Նախկին գներ</button>
-    <button role="tab" aria-selected="false" aria-controls="p-bl" id="t-bl">Սև ցուցակի ստուգում</button>
+    <button role="tab" aria-selected="true" aria-controls="p-bl" id="t-bl">Սև ցուցակի ստուգում</button>
+    <button role="tab" aria-selected="false" aria-controls="p-prices" id="t-prices">Նախկին գներ</button>
   </div>
 
-  <div id="p-prices" role="tabpanel" aria-labelledby="t-prices">
-    <form id="pf" class="tools" onsubmit="return false">
-      <label>Ոլորտ<select id="pcat"></select></label>
-      <label>Ապրանք կամ ծառայություն<input type="text" id="pq" placeholder="օրինակ՝ նոութբուք, օդորակիչ, հաց"></label>
-      <button class="btn" id="pgo" type="submit">Որոնել</button>
-    </form>
-    <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
-    <div class="tablewrap"><table><thead><tr><th>Ապրանք</th><th>Պատվիրատու</th><th>Աճուրդ</th><th>Հաղթող</th><th class="num">Հաղթող գին, դր.</th><th class="num">Մասնակից</th></tr></thead><tbody id="prows"></tbody></table></div>
-    <p class="small muted">Գինը չափաբաժնի ընդհանուր գինն է՝ ԱԱՀ-ով (եթե կիրառելի է)։ Քանակը տես աճուրդի էջում։ Աղբյուրը՝ eauction.armeps.am, թարմացվում է ամեն առավոտ։</p>
-  </div>
-
-  <div id="p-bl" role="tabpanel" aria-labelledby="t-bl" hidden>
-    <form id="bf" class="tools" onsubmit="return false" style="grid-template-columns:minmax(0,2fr) auto">
-      <label>ՀՎՀՀ կամ անվանում<input type="text" id="bq" placeholder="օրինակ՝ 01053569 կամ «Մաքս Շին»"></label>
+  <div id="p-bl" role="tabpanel" aria-labelledby="t-bl">
+    <form id="bf" class="one" onsubmit="return false">
+      <input type="text" id="bq" aria-label="ՀՎՀՀ կամ անվանում" placeholder="ՀՎՀՀ կամ անվանում, օրինակ՝ 01053569">
       <button class="btn" type="submit">Ստուգել</button>
     </form>
     <div class="msg" id="bmsg" role="status" aria-live="polite"></div>
     <div id="bres"></div>
     <p class="small muted" id="bsrc"></p>
+    <p class="side">Ամբողջ ցուցակը՝ որոնմամբ և ժամկետներով, տես նաև <a href="https://sev-cucak.netlify.app" target="_blank" rel="noopener">sev-cucak.netlify.app ↗</a></p>
   </div>
+
+  <div id="p-prices" role="tabpanel" aria-labelledby="t-prices" hidden>
+    <form id="pf" class="one" onsubmit="return false">
+      <input type="text" id="pq" aria-label="Ապրանք կամ ծառայություն" placeholder="Ի՞նչ եք վաճառում. օրինակ՝ կահույք, համակարգիչ, ներկ">
+      <button class="btn" id="pgo" type="submit">Որոնել</button>
+    </form>
+    <div class="qchips" id="pchips"></div>
+    <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
+    <div class="stats hidden" id="pstats"></div>
+    <div class="tablewrap hidden" id="ptable"><table><thead><tr><th>Ապրանք</th><th>Պատվիրատու</th><th>Ամսաթիվ</th><th>Հաղթող</th><th class="num">Հաղթող գին, դր.</th><th class="num">Մասնակից</th></tr></thead><tbody id="prows"></tbody></table></div>
+    <p class="small muted">Գինը չափաբաժնի ընդհանուր գինն է՝ ԱԱՀ-ով (եթե կիրառելի է)։ Քանակը տես աճուրդի էջում։ Աղբյուրը՝ eauction.armeps.am, թարմացվում է ամեն առավոտ։</p>
+  </div>
+
+  <aside class="cta">
+    <h2 style="margin-top:0;font-size:clamp(22px,3vw,28px)">Ստացեք սա ամեն առավոտ՝ ավտոմատ</h2>
+    <p>GnumnerAI-ն ամեն առավոտ ուղարկում է ձեր ոլորտի նոր հայտերը, յուրաքանչյուրի մոտ՝ նախկին հաղթող գները, և տեղեկացնում է, եթե ձեր գործընկերը հայտնվի սև ցուցակում։</p>
+    <p style="margin-bottom:0"><a class="btn shine" href="signup.html">Փորձել 7 օր անվճար</a> <a class="btn alt" href="features.html">Բոլոր հնարավորությունները</a></p>
+  </aside>
 </div>
 <script>
 const A = APP, $ = id => document.getElementById(id);
 const fmt = n => n ? fmtNum(n) : "—";
 const norm = s => (s || "").toLowerCase().replace(/[«»"“”().,]/g, " ").replace(/\s+/g, " ").trim();
 const today = new Date().toISOString().slice(0, 10);
+const med = a => { const b = a.filter(x => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : 0; };
 
-document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== b.getAttribute("aria-controls"));
-});
-if (location.hash === "#bl") $("t-bl").click();
+const tab = id => {
+  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x.id === id));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== $(id).getAttribute("aria-controls"));
+};
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab(b.id); history.replaceState(null, "", b.id === "t-prices" ? "#prices" : "#bl"); });
+if (location.hash === "#prices") tab("t-prices");
 
-$("pcat").innerHTML = A.CATEGORIES.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
-const shards = {};
-async function shard(cat) {
-  if (!shards[cat]) {
-    const r = await fetch(`${A.DATA_URL}/prices/${cat}.json`, { cache: "no-cache" });
-    shards[cat] = r.ok ? await r.json() : { rows: [] };
+// past prices: one field, every industry at once (the shards are small)
+const CHIPS = [["կահույք", "կահույք"], ["համակարգիչ", "համակարգիչ"], ["դեղ", "դեղորայք"], ["ներկ", "ներկ"], ["խողովակ", "խողովակ"], ["սկավառակ", "սկավառակ"], ["կանաչապատում", "կանաչապատում"]];
+$("pchips").innerHTML = CHIPS.map(([q, l]) => `<button type="button" data-q="${q}">${esc(l)}</button>`).join("");
+$("pchips").onclick = e => { const q = e.target.dataset && e.target.dataset.q; if (q) { $("pq").value = q; $("pf").requestSubmit(); } };
+let ALL = null;
+async function allRows() {
+  if (!ALL) {
+    const parts = await Promise.all(A.CATEGORIES.map(([id]) => fetch(`${A.DATA_URL}/prices/${id}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : { rows: [] }).catch(() => ({ rows: [] }))));
+    const seen = new Set(); ALL = [];
+    parts.forEach(p => (p.rows || []).forEach(r => { const k = r[8] + "|" + r[0]; if (!seen.has(k)) { seen.add(k); ALL.push(r); } }));
+    ALL.sort((a, b) => (b[3] || "").localeCompare(a[3] || ""));
   }
-  return shards[cat];
+  return ALL;
 }
 $("pf").addEventListener("submit", async () => {
-  const q = norm($("pq").value), words = q.split(" ").filter(w => w.length > 2).map(w => w.slice(0, 6));
+  const raw = $("pq").value, q = norm(raw), words = q.split(" ").filter(w => w.length > 2).map(w => w.slice(0, 6));
+  if (!words.length) return say($("pmsg"), "Գրեք ապրանքի անունը (առնվազն 3 տառ)։", "err");
+  if (!/[\u0531-\u0587]/.test(raw)) return say($("pmsg"), "Գրեք հայերեն, ինչպես հայտարարություններում է։", "err");
   say($("pmsg"), "Բեռնում ենք…");
-  let d;
-  try { d = await shard($("pcat").value); } catch (e) { return say($("pmsg"), "Տվյալները չբեռնվեցին։ Փորձեք մի փոքր ուշ։", "err"); }
-  const rows = d.rows.filter(r => !words.length || words.every(w => norm(r[0]).includes(w))).slice(0, 200);
-  say($("pmsg"), rows.length ? `${rows.length === 200 ? "Առաջին 200" : rows.length} արդյունք` : "Արդյունք չկա։ Փորձեք այլ բառ կամ ոլորտ։", rows.length ? "" : "err");
-  $("prows").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="small">${esc(r[2])}</td>
-    <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[8]}/" target="_blank" rel="noopener">${esc(r[3])}</a></td>
+  let all;
+  try { all = await allRows(); } catch (e) { return say($("pmsg"), "Տվյալները չբեռնվեցին։ Փորձեք մի փոքր ուշ։", "err"); }
+  const rows = all.filter(r => words.every(w => norm(r[0]).includes(w)));
+  $("pstats").classList.toggle("hidden", !rows.length); $("ptable").classList.toggle("hidden", !rows.length);
+  if (!rows.length) { $("prows").innerHTML = ""; return say($("pmsg"), "Արդյունք չկա։ Փորձեք ավելի կարճ կամ այլ բառ։", "err"); }
+  const disc = rows.filter(r => r[7] > 0 && r[5] > 0).map(r => Math.round((1 - r[5] / r[7]) * 100));
+  say($("pmsg"), `${rows.length} արդյունք` + (rows.length > 200 ? " (ցուցադրված է վերջին 200-ը)" : ""));
+  $("pstats").innerHTML = `<div>Աճուրդ<b>${rows.length}</b></div>` +
+    `<div>Միջին (մեդիան) հաղթող գին<b>${fmt(med(rows.map(r => r[5])))} դր.</b></div>` +
+    (disc.length ? `<div>Սովորական զեղչ նախահաշվից<b>${med(disc.map(x => x + 1000)) - 1000}%</b></div>` : "") +
+    `<div>Մասնակիցներ (մեդիան)<b>${med(rows.map(r => r[6])) || "—"}</b></div>`;
+  $("prows").innerHTML = rows.slice(0, 200).map(r => `<tr><td>${esc(r[0])}</td><td class="small">${esc(r[2])}</td>
+    <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[8]}/" target="_blank" rel="noopener">${esc(fmtDate(r[3]))}</a></td>
     <td class="small">${esc(r[4])}</td><td class="num"><b>${fmt(r[5])}</b></td><td class="num">${r[6]}</td></tr>`).join("");
 });
-
 let BL = null;
 $("bf").addEventListener("submit", async () => {
   const q = $("bq").value.trim();
@@ -149,7 +181,7 @@ $("bf").addEventListener("submit", async () => {
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>
-        <a href="tools.html">Գործիքներ</a><a href="signup.html">Գրանցում</a></div>
+        <a href="tools.html">Սև ցուցակ և գներ</a><a href="signup.html">Գրանցում</a></div>
       <div><h4>Օգտակար</h4>
         <a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>
