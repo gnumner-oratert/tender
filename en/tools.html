@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Past prices and blacklist check | GnumnerAI</title>
+<title>Blacklist and prices — GnumnerAI</title>
 <meta name="description" content="Winning e-auction prices by item, and blacklist and affiliated-person checks by tax ID.">
-<meta property="og:title" content="Past prices and blacklist check | GnumnerAI">
+<meta property="og:title" content="Blacklist and prices — GnumnerAI">
 <meta property="og:description" content="Winning e-auction prices by item, and blacklist and affiliated-person checks by tax ID.">
 
 <link rel="alternate" hreflang="hy" href="../tools.html"><link rel="alternate" hreflang="ru" href="../ru/tools.html"><link rel="alternate" hreflang="en" href="../en/tools.html">
@@ -29,7 +29,7 @@
       <nav aria-label="Main">
         <a data-nav="features" href="features.html">Features</a>
         <a data-nav="pricing" href="pricing.html">Pricing</a>
-        <a data-nav="tools" aria-current="page" href="tools.html">Tools</a>
+        <a data-nav="tools" aria-current="page" href="tools.html">Blacklist &amp; prices</a>
         <a data-nav="law" href="law-2027.html">Law 2027</a>
       </nav>
       <div class="acts">
@@ -49,72 +49,104 @@
 @media(max-width:760px){.tools{grid-template-columns:1fr}}
 td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hit{background:var(--flag-soft)}
+.one{display:flex;gap:10px;margin:0 0 10px}.one input{flex:1;min-width:0;font-size:17px;padding:14px 15px}
+@media(max-width:560px){.one{flex-direction:column}}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.qchips button{font:inherit;font-size:14px;background:var(--stamp-soft);color:var(--stamp);border:0;border-radius:99px;padding:6px 13px;cursor:pointer}
+.qchips button:hover,.qchips button:focus-visible{background:var(--stamp);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 14px}
+.stats div{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+.stats b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.side{margin-top:14px;font-size:15px}
 .bad-line{color:var(--flag);font-weight:700}
 </style>
 <div class="wrap">
   <header class="phead">
-    <h1>Tools</h1>
-    <p class="lede">See what prices won past auctions and whether a company is blacklisted.</p>
+    <h1>Blacklist and prices</h1>
+    <p class="lede">Check for free whether a company is blacklisted and what prices won past auctions.</p>
   </header>
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" aria-controls="p-prices" id="t-prices">Past prices</button>
-    <button role="tab" aria-selected="false" aria-controls="p-bl" id="t-bl">Blacklist check</button>
+    <button role="tab" aria-selected="true" aria-controls="p-bl" id="t-bl">Blacklist check</button>
+    <button role="tab" aria-selected="false" aria-controls="p-prices" id="t-prices">Past prices</button>
   </div>
 
-  <div id="p-prices" role="tabpanel" aria-labelledby="t-prices">
-    <form id="pf" class="tools" onsubmit="return false">
-      <label>Industry<select id="pcat"></select></label>
-      <label>Item or service (in Armenian)<input type="text" id="pq" placeholder="e.g. նոութբուք (laptop), հաց (bread)"></label>
-      <button class="btn" id="pgo" type="submit">Search</button>
-    </form>
-    <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
-    <div class="tablewrap"><table><thead><tr><th>Item</th><th>Buyer</th><th>Auction</th><th>Winner</th><th class="num">Winning price, AMD</th><th class="num">Bidders</th></tr></thead><tbody id="prows"></tbody></table></div>
-    <p class="small muted">The price is for the whole lot, incl. VAT where applicable. See quantity on the auction page. Source: eauction.armeps.am, updated every morning. Item names are in Armenian, as in the original.</p>
-  </div>
-
-  <div id="p-bl" role="tabpanel" aria-labelledby="t-bl" hidden>
-    <form id="bf" class="tools" onsubmit="return false" style="grid-template-columns:minmax(0,2fr) auto">
-      <label>Tax ID (ՀՎՀՀ) or name<input type="text" id="bq" placeholder="e.g. 01053569"></label>
+  <div id="p-bl" role="tabpanel" aria-labelledby="t-bl">
+    <form id="bf" class="one" onsubmit="return false">
+      <input type="text" id="bq" aria-label="Tax ID (ՀՎՀՀ) or name" placeholder="Tax ID or name, e.g. 01053569">
       <button class="btn" type="submit">Check</button>
     </form>
     <div class="msg" id="bmsg" role="status" aria-live="polite"></div>
     <div id="bres"></div>
     <p class="small muted" id="bsrc"></p>
+    <p class="side">The full list with search and dates is also at <a href="https://sev-cucak.netlify.app" target="_blank" rel="noopener">sev-cucak.netlify.app ↗</a></p>
   </div>
+
+  <div id="p-prices" role="tabpanel" aria-labelledby="t-prices" hidden>
+    <form id="pf" class="one" onsubmit="return false">
+      <input type="text" id="pq" aria-label="Item or service" placeholder="What do you sell? In Armenian: կահույք (furniture), ներկ (paint)">
+      <button class="btn" id="pgo" type="submit">Search</button>
+    </form>
+    <div class="qchips" id="pchips"></div>
+    <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
+    <div class="stats hidden" id="pstats"></div>
+    <div class="tablewrap hidden" id="ptable"><table><thead><tr><th>Item</th><th>Buyer</th><th>Date</th><th>Winner</th><th class="num">Winning price, AMD</th><th class="num">Bidders</th></tr></thead><tbody id="prows"></tbody></table></div>
+    <p class="small muted">The price is for the whole lot, incl. VAT where applicable. See quantity on the auction page. Source: eauction.armeps.am, updated every morning. Item names are in Armenian, as in the original.</p>
+  </div>
+
+  <aside class="cta">
+    <h2 style="margin-top:0;font-size:clamp(22px,3vw,28px)">Get this every morning, automatically</h2>
+    <p>Every morning GnumnerAI sends new tenders in your industry with past winning prices, and warns you if a partner gets blacklisted.</p>
+    <p style="margin-bottom:0"><a class="btn shine" href="signup.html">Try 7 days free</a> <a class="btn alt" href="features.html">All features</a></p>
+  </aside>
 </div>
 <script>
 const A = APP, $ = id => document.getElementById(id);
 const fmt = n => n ? fmtNum(n) : "—";
 const norm = s => (s || "").toLowerCase().replace(/[«»"“”().,]/g, " ").replace(/\s+/g, " ").trim();
 const today = new Date().toISOString().slice(0, 10);
+const med = a => { const b = a.filter(x => x > 0).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : 0; };
 
-document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== b.getAttribute("aria-controls"));
-});
-if (location.hash === "#bl") $("t-bl").click();
+const tab = id => {
+  document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x.id === id));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== $(id).getAttribute("aria-controls"));
+};
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab(b.id); history.replaceState(null, "", b.id === "t-prices" ? "#prices" : "#bl"); });
+if (location.hash === "#prices") tab("t-prices");
 
-$("pcat").innerHTML = A.CATEGORIES.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
-const shards = {};
-async function shard(cat) {
-  if (!shards[cat]) {
-    const r = await fetch(`${A.DATA_URL}/prices/${cat}.json`, { cache: "no-cache" });
-    shards[cat] = r.ok ? await r.json() : { rows: [] };
+// past prices: one field, every industry at once (the shards are small)
+const CHIPS = [["կահույք", "furniture"], ["համակարգիչ", "computer"], ["դեղ", "medicines"], ["ներկ", "paint"], ["խողովակ", "pipes"], ["սկավառակ", "discs"], ["կանաչապատում", "landscaping"]];
+$("pchips").innerHTML = CHIPS.map(([q, l]) => `<button type="button" data-q="${q}">${esc(l)}</button>`).join("");
+$("pchips").onclick = e => { const q = e.target.dataset && e.target.dataset.q; if (q) { $("pq").value = q; $("pf").requestSubmit(); } };
+let ALL = null;
+async function allRows() {
+  if (!ALL) {
+    const parts = await Promise.all(A.CATEGORIES.map(([id]) => fetch(`${A.DATA_URL}/prices/${id}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : { rows: [] }).catch(() => ({ rows: [] }))));
+    const seen = new Set(); ALL = [];
+    parts.forEach(p => (p.rows || []).forEach(r => { const k = r[8] + "|" + r[0]; if (!seen.has(k)) { seen.add(k); ALL.push(r); } }));
+    ALL.sort((a, b) => (b[3] || "").localeCompare(a[3] || ""));
   }
-  return shards[cat];
+  return ALL;
 }
 $("pf").addEventListener("submit", async () => {
-  const q = norm($("pq").value), words = q.split(" ").filter(w => w.length > 2).map(w => w.slice(0, 6));
+  const raw = $("pq").value, q = norm(raw), words = q.split(" ").filter(w => w.length > 2).map(w => w.slice(0, 6));
+  if (!words.length) return say($("pmsg"), "Type an item name (at least 3 letters).", "err");
+  if (!/[\u0531-\u0587]/.test(raw)) return say($("pmsg"), "Type in Armenian, as in the notices. Try a suggestion below the field.", "err");
   say($("pmsg"), "Loading…");
-  let d;
-  try { d = await shard($("pcat").value); } catch (e) { return say($("pmsg"), "Data failed to load. Please try later.", "err"); }
-  const rows = d.rows.filter(r => !words.length || words.every(w => norm(r[0]).includes(w))).slice(0, 200);
-  say($("pmsg"), rows.length ? `${rows.length === 200 ? "First 200" : rows.length} results` : "No results. Try another word or industry.", rows.length ? "" : "err");
-  $("prows").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="small">${esc(r[2])}</td>
-    <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[8]}/" target="_blank" rel="noopener">${esc(r[3])}</a></td>
+  let all;
+  try { all = await allRows(); } catch (e) { return say($("pmsg"), "Data failed to load. Please try later.", "err"); }
+  const rows = all.filter(r => words.every(w => norm(r[0]).includes(w)));
+  $("pstats").classList.toggle("hidden", !rows.length); $("ptable").classList.toggle("hidden", !rows.length);
+  if (!rows.length) { $("prows").innerHTML = ""; return say($("pmsg"), "No results. Try a shorter or different word.", "err"); }
+  const disc = rows.filter(r => r[7] > 0 && r[5] > 0).map(r => Math.round((1 - r[5] / r[7]) * 100));
+  say($("pmsg"), `${rows.length} results` + (rows.length > 200 ? " (showing the latest 200)" : ""));
+  $("pstats").innerHTML = `<div>Auctions<b>${rows.length}</b></div>` +
+    `<div>Median winning price<b>${fmt(med(rows.map(r => r[5])))} AMD</b></div>` +
+    (disc.length ? `<div>Typical discount from estimate<b>${med(disc.map(x => x + 1000)) - 1000}%</b></div>` : "") +
+    `<div>Bidders (median)<b>${med(rows.map(r => r[6])) || "—"}</b></div>`;
+  $("prows").innerHTML = rows.slice(0, 200).map(r => `<tr><td>${esc(r[0])}</td><td class="small">${esc(r[2])}</td>
+    <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[8]}/" target="_blank" rel="noopener">${esc(fmtDate(r[3]))}</a></td>
     <td class="small">${esc(r[4])}</td><td class="num"><b>${fmt(r[5])}</b></td><td class="num">${r[6]}</td></tr>`).join("");
 });
-
 let BL = null;
 $("bf").addEventListener("submit", async () => {
   const q = $("bq").value.trim();
@@ -149,7 +181,7 @@ $("bf").addEventListener("submit", async () => {
       </div>
       <div><h4>Product</h4>
         <a href="features.html">Features</a><a href="pricing.html">Pricing</a>
-        <a href="tools.html">Tools</a><a href="signup.html">Sign up</a></div>
+        <a href="tools.html">Blacklist &amp; prices</a><a href="signup.html">Sign up</a></div>
       <div><h4>Resources</h4>
         <a href="law-2027.html">New law 2027</a><a href="faq.html">FAQ</a>
         <a href="about.html">About</a><a href="contact.html">Contact</a></div>
