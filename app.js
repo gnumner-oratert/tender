@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fmt = t => esc(t).replace(/\(?\b([a-z0-9-]+)\.html(#[\w-]+)?\)?/g, (m, u, h) => ` <a href="${u}.html${h || ""}">${PAGES[u] || u}</a>`).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
 
   const w = document.createElement("div"); w.className = "gchat";
-  w.innerHTML = `<button type="button" class="gchat-fab" aria-expanded="false" aria-controls="gchat-box" aria-label="${T.open}"><span aria-hidden="true">💬</span></button>
+  w.innerHTML = `<button type="button" class="gchat-fab" aria-expanded="false" aria-controls="gchat-box" aria-label="${T.open}"><span class="gchat-ai" aria-hidden="true">AI</span><i class="gsp g1" aria-hidden="true">✦</i><i class="gsp g2" aria-hidden="true">✦</i><i class="gsp g3" aria-hidden="true">✦</i></button>
   <div class="gchat-box" id="gchat-box" role="dialog" aria-label="${T.title}" hidden>
     <div class="gchat-hd"><div><b>${T.title}</b><small>${T.sub}</small></div><button type="button" class="gchat-x" aria-label="${T.close}">×</button></div>
     <div class="gchat-log" aria-live="polite"></div>
