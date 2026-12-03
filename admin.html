@@ -98,12 +98,23 @@ async function load() {
   if (error) return say($("mmsg"), error.message, "err");
   all = data; show("panel"); draw(); loadMsgs();
 }
+// opens Gmail's compose window with the visitor's address, a subject and the original message quoted
+const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն" };
+function gmailReply(m) {
+  const hi = { ru: "Здравствуйте", en: "Hello" }[m.lang] || "Բարև Ձեզ";
+  const sign = { ru: "С уважением,\nкоманда GnumnerAI", en: "Best regards,\nGnumnerAI team" }[m.lang] || "Հարգանքով՝\nGnumnerAI թիմ";
+  const quote = m.body.split("\n").map(l => "> " + l).join("\n");
+  const body = `${hi}, ${m.name},\n\n\n\n${sign}\n\n---\n${m.created_at.slice(0, 10)}, ${m.name} <${m.email}>:\n${quote}`;
+  const q = new URLSearchParams({ view: "cm", fs: "1", to: m.email, su: `Re: ${TOPICS[m.topic] || m.topic || "Ձեր հարցը"} — GnumnerAI`, body });
+  return "https://mail.google.com/mail/?" + q.toString().replace(/\+/g, "%20");
+}
 async function loadMsgs() {
   const { data } = await sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(100);
   $("msgs").innerHTML = (data || []).map(m => `<tr style="${m.done ? "opacity:.5" : ""}"><td class="small">${fmtDate(m.created_at.slice(0, 10))}</td>
     <td><b>${esc(m.name)}</b><br><a class="small" href="mailto:${esc(m.email)}">${esc(m.email)}</a><br><span class="small muted">${esc(m.company)} · ${esc(m.lang)}</span></td>
     <td class="small">${esc(m.topic)}</td><td class="small" style="white-space:pre-wrap;max-width:46ch">${esc(m.body)}</td>
-    <td><button class="btn alt" data-done="${m.id}" data-v="${!m.done}">${m.done ? "Վերաբացել" : "Պատասխանված"}</button></td></tr>`).join("")
+    <td><div style="display:flex;flex-direction:column;gap:8px;align-items:stretch"><a class="btn sm" href="${gmailReply(m)}" target="_blank" rel="noopener">✉️ Պատասխանել Gmail-ով</a>
+    <button class="btn alt sm" data-done="${m.id}" data-v="${!m.done}">${m.done ? "Վերաբացել" : "Պատասխանված"}</button></div></td></tr>`).join("")
     || `<tr><td colspan="5" class="muted">Հաղորդագրություններ չկան</td></tr>`;
 }
 
