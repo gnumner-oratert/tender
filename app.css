@@ -54,7 +54,9 @@ section{padding:clamp(56px,8vw,104px) 0}
 
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:clamp(24px,5vw,56px)}
-.hero .lede{margin:22px 0 28px}
+.hero .lede{margin:10px 0 28px}
+.hero-tag{margin:22px 0 0;font-size:clamp(19px,2.2vw,23px);font-weight:700;line-height:1.35;color:var(--ink)}
+.subhead{margin:6px 0 6px;font-size:clamp(18px,2vw,21px);font-weight:700;color:var(--ink)}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .hero .note{margin-top:16px;font-size:14px;color:var(--ink-2)}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}

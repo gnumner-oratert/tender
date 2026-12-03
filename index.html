@@ -46,7 +46,8 @@
     <canvas class="snow" aria-hidden="true"></canvas>
     <div>
       <h1 id="h1">Ձեր ոլորտի պետական գնումները՝ ամեն առավոտ</h1>
-      <p class="lede">Ամեն օր կարդում ենք gnumner.minfin.am-ում հրապարակված բոլոր նոր գնանշման հարցումները, մրցույթներն ու աճուրդները և առավոտյան ուղարկում միայն ձեր ոլորտներինը՝ էլ. փոստով կամ Telegram-ով, ձեր ընտրած լեզվով։</p>
+      <p class="hero-tag">Բաց մի՛ թողեք ձեր բիզնեսի նոր հնարավորությունները</p>
+      <p class="lede">GnumnerAI-ն օգնում է հետևել պետական գնումների շուկային՝ առանձնացնելով ձեր գործունեության ոլորտին համապատասխանող մրցույթներն ու հայտարարությունները։ Ամեն առավոտ դրանք կստանաք էլ. փոստով կամ Telegram-ով, ձեր ընտրած լեզվով։</p>
       <div class="ctas">
         <a class="btn accent shine" href="signup.html">Գրանցվել՝ <span data-trial>7</span> օր անվճար</a>
         <a class="btn alt" href="features.html">Ինչ կա ծանուցման մեջ</a>
@@ -81,7 +82,8 @@
 
 <div class="band">
   <section class="wrap" aria-labelledby="day">
-    <h2 id="day">Մեկ շաբաթում՝ ավելի շատ, քան հնարավոր է ձեռքով հետևել</h2>
+    <h2 id="day">Պետական գնումների ամբողջ պատկերը՝ մեկ հարթակում</h2>
+    <p class="subhead">Ավտոմատացված որոնում՝ ձեր բիզնեսի համար</p>
     <p class="lede" id="wk">Անցած շաբաթվա տվյալներով։</p>
     <div class="facts">
       <div><b id="f-total">460+</b><span id="f-total-l">նոր հայտարարություն gnumner.minfin.am-ում և eauction.armeps.am-ում</span></div>
@@ -120,7 +122,7 @@
 <div class="wrap">
   <section id="cats" aria-labelledby="cats-h">
     <h2 id="cats-h">19 ոլորտ</h2>
-    <p class="lede">Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում նոյեմբերի 27-ին։</p>
+    <p class="lede" id="cats-l">Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում անցած շաբաթ։</p>
     <ul class="cats" id="catlist"></ul>
   </section>
 
@@ -145,8 +147,11 @@
 
 <script>
 const COUNTS = {medical:32,fuel_auto:14,food:13,works:12,design:10,events:10,equipment:7,it:7,household:7,engineering:5,office:5,other:4,materials:4,textile:4,security:3,transport:3,telecom:2,agro:2,services:2};
-document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (COUNTS[b[0]] || 0) - (COUNTS[a[0]] || 0))
-  .map(([id, name]) => `<li><span>${esc(name)}</span><span>${COUNTS[id] || 0}</span></li>`).join("");
+function drawCats(C) {
+  document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (C[b[0]] || 0) - (C[a[0]] || 0))
+    .map(([id, name]) => `<li><span>${esc(name)}</span><span>${C[id] || 0}</span></li>`).join("");
+}
+drawCats(COUNTS);
 </script>
 
 <script>
@@ -191,6 +196,10 @@ document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b
   document.getElementById("f-total").textContent = n(H.total);
   document.getElementById("f-cats").textContent = H.cats;
   document.getElementById("f-flag").textContent = H.flagged;
+  if (H.per_cat && Object.keys(H.per_cat).length > 5) {   // industry counts of the same week
+    drawCats(H.per_cat);
+    document.getElementById("cats-l").textContent = `Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում՝ ${range}։`;
+  }
   if (!H.slips || H.slips.length < 2) return;
   const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
   const one = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
