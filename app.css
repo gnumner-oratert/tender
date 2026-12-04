@@ -351,3 +351,15 @@ html{scroll-padding-top:90px}
 .navbox{min-width:0}
 .mast nav{gap:6px 13px;font-size:14px}.navbox{gap:12px 18px}.mast{gap:12px 20px}
 .topbar .wrap{max-width:1240px;padding:0 max(2.5vw,18px)}
+/* phones: nothing may push the page sideways */
+html,body{overflow-x:clip}
+.tablewrap{max-width:100%;-webkit-overflow-scrolling:touch}
+main section,main .wrap>*{min-width:0}
+@media(max-width:560px){
+ .hero>.snow{inset:-20px 0 0;width:100%}
+ .cmp th,.cmp td{padding:8px 6px;font-size:13px}.cmp tbody th{font-size:13px}
+ main p,main li,main td{overflow-wrap:anywhere}
+ .cmp .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+.cmp .sm{display:none}
+@media(max-width:560px){.cmp .sm{display:inline}}
