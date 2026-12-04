@@ -48,9 +48,15 @@
   </header>
   <div class="formsheet" id="fsheet">
     <form id="f" novalidate>
+      <fieldset class="who"><legend>Регистрируюсь как</legend>
+        <div class="seg">
+          <label class="chk"><input type="radio" name="entity" value="org" checked><span>Организация или ИП</span></label>
+          <label class="chk"><input type="radio" name="entity" value="person"><span>Физическое лицо</span></label>
+        </div>
+      </fieldset>
       <div class="row2">
         <label><span id="coL">Название организации</span><input type="text" name="company" required autocomplete="organization"></label>
-        <label><span id="tinL">ИНН (ՀՎՀՀ)</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
+        <label id="tinBox"><span id="tinL">ИНН (ՀՎՀՀ)</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
       </div>
       <div class="row2">
         <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
@@ -79,9 +85,9 @@
           <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Мониторинг, частное лицо, годовой — <b data-price="watch_y"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch_y"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_org_y"><span>Мониторинг, организация, годовой — <b data-price="watch_org_y"></b><span data-launch-box data-w> · стартовая: <b data-launch="watch_org_y"></b></span></span></label>
         </div>
-        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">«Мониторинг»: только отмеченные объявления (возможно ограничивающее требование) всех отраслей. ИНН не обязателен. <a href="pricing.html#monitoring">Подробнее</a></p>
+        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">«Мониторинг»: только отмеченные объявления (возможно ограничивающее требование) всех отраслей. <a href="pricing.html#monitoring">Подробнее</a></p>
       </fieldset>
-      <p class="small muted" style="margin:0">Пробный период даётся один раз на ИНН и номер телефона. ИНН проверяем по госреестру (e-register.moj.am).</p>
+      <p class="small muted" style="margin:0">Один номер телефона, адрес почты и ИНН можно зарегистрировать только один раз. ИНН проверяем по госреестру (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Я согласен с <a href="terms.html">условиями использования</a> и с тем, что мои данные используются только для уведомлений и выставления счёта.</span></label>
       <div><button class="btn accent" type="submit" id="go">Зарегистрироваться и начать пробный период</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -102,23 +108,35 @@ checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
 const p = qs("plan"); if (["month", "year", "consult", "consult_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
-function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
+const person = () => f.entity.value === "person";
+function planUi() {   // a company gives its name and ՀՎՀՀ; an individual only the e-mail and phone (name optional)
   const w = isWatch(f.plan.value);
   document.getElementById("catsBox").classList.toggle("hidden", w);
   document.getElementById("watchNote").classList.toggle("hidden", !w);
-  document.getElementById("coL").textContent = f.plan.value === "watch" ? "Имя и фамилия или СМИ" : CO;
-  document.getElementById("tinL").textContent = w ? TINL + " (необязательно)" : TINL;
-  f.tin.required = !w;
+  document.getElementById("tinBox").classList.toggle("hidden", person());
+  document.getElementById("coL").textContent = person()
+    ? (w ? "Имя и фамилия или СМИ (необязательно)" : "Имя и фамилия (необязательно)")
+    : CO;
+  f.company.required = f.tin.required = !person();
+  f.company.autocomplete = person() ? "name" : "organization";
 }
+f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", () => {   // Monitoring "individual" / "organisation" picks the matching option
+  const v = f.plan.value;
+  if (v === "watch" || v === "watch_y") f.entity.value = "person";
+  if (v === "watch_org" || v === "watch_org_y") f.entity.value = "org";
+}));
+if (["watch", "watch_y"].includes(p)) f.entity.value = "person";
+f.querySelectorAll("input[name=entity]").forEach(r => r.addEventListener("change", planUi));
 f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", planUi)); planUi();
 
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
-  const w = isWatch(d.plan);
-  if (!d.company.trim()) return say(msg, w ? "Укажите имя или организацию." : "Укажите название организации.", "err");
-  if (!(w && !d.tin.trim()) && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
+  const w = isWatch(d.plan), pers = d.entity === "person";
+  if (pers) d.tin = "";
+  if (!pers && !d.company.trim()) return say(msg, "Укажите название организации.", "err");
+  if (!pers && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
   if (!phoneOk(d.phone)) return say(msg, "Укажите номер телефона (не менее 8 цифр).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
@@ -128,16 +146,26 @@ f.addEventListener("submit", async e => {
   if (!d.agree) return say(msg, "Отметьте согласие, чтобы продолжить.", "err");
   if (!sb) return say(msg, notConfigured, "err");
   const btn = document.getElementById("go"); btn.disabled = true; say(msg, "Регистрируем…");
+  try {   // one account per phone number and ՀՎՀՀ (the e-mail is checked by sign-up itself)
+    const { data: taken } = await sb.rpc("signup_taken", { p_phone: d.phone || "", p_tin: d.tin.trim() });
+    if (taken === "phone" || taken === "tin") {
+      btn.disabled = false;
+      return say(msg, (taken === "phone"
+        ? "Этот номер телефона уже зарегистрирован."
+        : "Этот ИНН уже зарегистрирован.")
+        + " Войдите в личный кабинет или напишите нам через «Контакты».", "err");
+    }
+  } catch (x) { /* the database still refuses a repeat sign-up */ }
   const { error } = await sb.auth.signUp({
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
+      data: { entity: pers ? "person" : "org", company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
     }
   });
   btn.disabled = false;
   if (error) {
-    const m = /registered|exists/i.test(error.message) ? "Этот адрес уже зарегистрирован. Войдите в личный кабинет." : "Не удалось зарегистрироваться: " + error.message;
+    const m = /already used|Database error/i.test(error.message) ? "Этот телефон или ИНН уже зарегистрирован. Войдите в кабинет или напишите нам." : /registered|exists/i.test(error.message) ? "Этот адрес уже зарегистрирован. Войдите в личный кабинет." : "Не удалось зарегистрироваться: " + error.message;
     return say(msg, m, "err");
   }
   document.getElementById("fsheet").classList.add("hidden");
