@@ -28,7 +28,7 @@ window.APP = {
 
   // Կապի տվյալներ «Կապ» էջի համար (դատարկը չի ցուցադրվի)
   CONTACT: {
-    email: "ԼՐԱՑՆԵԼ — info@ձեր-դոմեն.am",
+    email: "info@gnumnerai.am",
     phone: "",
     address: "Երևան, Հայաստան",
     hours: "Երկ.–Ուրբ., 10:00–18:00"
