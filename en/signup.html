@@ -48,9 +48,15 @@
   </header>
   <div class="formsheet" id="fsheet">
     <form id="f" novalidate>
+      <fieldset class="who"><legend>I am signing up as</legend>
+        <div class="seg">
+          <label class="chk"><input type="radio" name="entity" value="org" checked><span>Company or sole trader</span></label>
+          <label class="chk"><input type="radio" name="entity" value="person"><span>Individual</span></label>
+        </div>
+      </fieldset>
       <div class="row2">
         <label><span id="coL">Company name</span><input type="text" name="company" required autocomplete="organization"></label>
-        <label><span id="tinL">Tax ID (ՀՎՀՀ)</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
+        <label id="tinBox"><span id="tinL">Tax ID (ՀՎՀՀ)</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
       </div>
       <div class="row2">
         <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
@@ -79,9 +85,9 @@
           <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Monitoring, individual, yearly — <b data-price="watch_y"></b><span data-launch-box data-w> · launch: <b data-launch="watch_y"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_org_y"><span>Monitoring, organisation, yearly — <b data-price="watch_org_y"></b><span data-launch-box data-w> · launch: <b data-launch="watch_org_y"></b></span></span></label>
         </div>
-        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Monitoring: only flagged notices (possibly restrictive requirements) from every industry. The tax ID is optional. <a href="pricing.html#monitoring">Details</a></p>
+        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Monitoring: only flagged notices (possibly restrictive requirements) from every industry. <a href="pricing.html#monitoring">Details</a></p>
       </fieldset>
-      <p class="small muted" style="margin:0">The free trial is given once per tax ID and phone number. We check the tax ID in the state register (e-register.moj.am).</p>
+      <p class="small muted" style="margin:0">Each phone number, e-mail address and tax ID can be registered only once. We check the tax ID in the state register (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="terms.html">terms of use</a> and to my data being used only to send alerts and issue invoices.</span></label>
       <div><button class="btn accent" type="submit" id="go">Sign up and start the trial</button></div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -102,23 +108,35 @@ checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
 const p = qs("plan"); if (["month", "year", "consult", "consult_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
-function planUi() {   // Monitoring: no industries, the tax ID is optional, a person may sign up with their own name
+const person = () => f.entity.value === "person";
+function planUi() {   // a company gives its name and ՀՎՀՀ; an individual only the e-mail and phone (name optional)
   const w = isWatch(f.plan.value);
   document.getElementById("catsBox").classList.toggle("hidden", w);
   document.getElementById("watchNote").classList.toggle("hidden", !w);
-  document.getElementById("coL").textContent = f.plan.value === "watch" ? "Full name or media outlet" : CO;
-  document.getElementById("tinL").textContent = w ? TINL + " (optional)" : TINL;
-  f.tin.required = !w;
+  document.getElementById("tinBox").classList.toggle("hidden", person());
+  document.getElementById("coL").textContent = person()
+    ? (w ? "Full name or media outlet (optional)" : "Full name (optional)")
+    : CO;
+  f.company.required = f.tin.required = !person();
+  f.company.autocomplete = person() ? "name" : "organization";
 }
+f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", () => {   // Monitoring "individual" / "organisation" picks the matching option
+  const v = f.plan.value;
+  if (v === "watch" || v === "watch_y") f.entity.value = "person";
+  if (v === "watch_org" || v === "watch_org_y") f.entity.value = "org";
+}));
+if (["watch", "watch_y"].includes(p)) f.entity.value = "person";
+f.querySelectorAll("input[name=entity]").forEach(r => r.addEventListener("change", planUi));
 f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", planUi)); planUi();
 
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
   const cats = checked(f, "cat"), kinds = checked(f, "kind");
-  const w = isWatch(d.plan);
-  if (!d.company.trim()) return say(msg, w ? "Enter a name or organisation." : "Enter the company name.", "err");
-  if (!(w && !d.tin.trim()) && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "The tax ID must be 8 digits.", "err");
+  const w = isWatch(d.plan), pers = d.entity === "person";
+  if (pers) d.tin = "";
+  if (!pers && !d.company.trim()) return say(msg, "Enter the company name.", "err");
+  if (!pers && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "The tax ID must be 8 digits.", "err");
   if (!phoneOk(d.phone)) return say(msg, "Enter a phone number (at least 8 digits).", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Invalid e-mail, e.g. name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "The password must be at least 8 characters.", "err");
@@ -128,16 +146,26 @@ f.addEventListener("submit", async e => {
   if (!d.agree) return say(msg, "Tick the agreement to continue.", "err");
   if (!sb) return say(msg, notConfigured, "err");
   const btn = document.getElementById("go"); btn.disabled = true; say(msg, "Signing you up…");
+  try {   // one account per phone number and ՀՎՀՀ (the e-mail is checked by sign-up itself)
+    const { data: taken } = await sb.rpc("signup_taken", { p_phone: d.phone || "", p_tin: d.tin.trim() });
+    if (taken === "phone" || taken === "tin") {
+      btn.disabled = false;
+      return say(msg, (taken === "phone"
+        ? "This phone number is already registered."
+        : "This tax ID is already registered.")
+        + " Log in to your account or write to us via the Contact page.", "err");
+    }
+  } catch (x) { /* the database still refuses a repeat sign-up */ }
   const { error } = await sb.auth.signUp({
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
+      data: { entity: pers ? "person" : "org", company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w ? [] : cats, kinds, plan: d.plan, lang: d.lang }
     }
   });
   btn.disabled = false;
   if (error) {
-    const m = /registered|exists/i.test(error.message) ? "This e-mail is already registered. Please log in." : "Sign-up failed: " + error.message;
+    const m = /already used|Database error/i.test(error.message) ? "This phone or tax ID is already registered. Log in or write to us." : /registered|exists/i.test(error.message) ? "This e-mail is already registered. Please log in." : "Sign-up failed: " + error.message;
     return say(msg, m, "err");
   }
   document.getElementById("fsheet").classList.add("hidden");
