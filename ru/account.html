@@ -284,6 +284,8 @@ async function loadExtras() {
     checkboxes($("ccats"), A.CATEGORIES, "ccat", []); checkboxes($("ckinds"), A.KINDS, "ckind", A.KINDS.map(k => k[0]));
     const { data: cl } = await sb.from("clients").select("*").order("created_at");
     window.CLIENTS = cl || [];
+    const left = Math.max(0, A.CONSULT_CLIENTS - CLIENTS.length);
+    $("climit").innerHTML = `${A.CONSULT_CLIENTS} <b>(добавлено ${CLIENTS.length}, осталось ${left})</b>`;
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Клиент</th><th>Отрасли</th><th></th></tr></thead><tbody>` +
       CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Изменить</button> · <button class="linkbtn" data-cdel="${c.id}">Удалить</button></td></tr>`).join("") + "</tbody></table></div>"
