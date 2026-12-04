@@ -364,3 +364,5 @@ main section,main .wrap>*{min-width:0}
 .cmp .sm{display:none}
 @media(max-width:560px){.cmp .sm{display:inline}}
 .who{border:0;padding:0;margin:0 0 4px}.who legend{font-weight:600;margin-bottom:6px}.who .seg{display:flex;flex-wrap:wrap;gap:8px 22px}
+
+.phonebox{display:flex;gap:8px;min-width:0}.phonebox select.cc{flex:0 0 122px;min-width:0;width:122px;text-overflow:ellipsis}.phonebox input{flex:1 1 auto;min-width:0}

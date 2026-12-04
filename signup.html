@@ -60,7 +60,7 @@
       </div>
       <div class="row2">
         <label><span id="fnL">Անուն, ազգանուն</span><input type="text" name="full_name" required autocomplete="name"></label>
-        <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
+        <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel-national"></label>
       </div>
       <div class="row2">
         <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
@@ -103,6 +103,7 @@
 </div>
 <script>
 const A = APP, f = document.getElementById("f"), msg = document.getElementById("msg");
+phoneField(f.phone);
 document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === LANG ? " selected" : ""}>${n}</option>`).join("");
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
@@ -140,7 +141,8 @@ f.addEventListener("submit", async e => {
   if (d.full_name.length < 4 || !/\S\s+\S/.test(d.full_name)) return say(msg, "Նշեք անունը և ազգանունը։", "err");
   if (!pers && !d.company.trim()) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
   if (!pers && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
-  if (!phoneOk(d.phone)) return say(msg, "Նշեք հեռախոսահամարը (առնվազն 8 թիվ)։", "err");
+  if (!phoneValid(f.phone)) return say(msg, "Նշեք հեռախոսահամարը ամբողջությամբ. ընտրեք երկրի կոդը և գրեք համարը (Հայաստանի համար՝ 8 թիվ)։", "err");
+  d.phone = phoneValue(f.phone);
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
   if (d.password !== d.password2) return say(msg, "Գաղտնաբառերը չեն համընկնում։ Գրեք նույն գաղտնաբառը երկու դաշտում։", "err");
