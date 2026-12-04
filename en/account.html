@@ -269,7 +269,7 @@ async function loadExtras() {
   $("weeklyOn").checked = me.weekly_on !== false;
   $("ccBox").classList.toggle("hidden", !isOrgWatch(me.plan));
   $("cc").value = (me.cc || []).join("\n");
-  if (w) $("channels").before($("flagged"));
+  if (isWatch(me.plan)) $("channels").before($("flagged"));
   const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";
   if (me.telegram_chat_id) { $("tgline").textContent = "Connected. Alerts arrive in Telegram."; $("tgbtn").classList.add("hidden"); $("tgoff").classList.remove("hidden"); }
   else if (bot) { $("tgline").textContent = "Not connected."; $("tgbtn").href = `https://t.me/${bot}?start=${me.tg_token}`; $("tgbtn").classList.remove("hidden"); $("tgoff").classList.add("hidden"); }
