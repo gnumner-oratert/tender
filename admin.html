@@ -134,7 +134,7 @@ function tinBadge(s) {
 function draw() {
   const q = $("q").value.trim().toLowerCase(), fs = $("fs").value;
   const needsCheck = s => ["notfound", "mismatch"].includes(s.tin_status) || !!s.dup_of;
-  const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!q || [s.company, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
+  const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!q || [s.company, s.full_name, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
   const cnt = st => all.filter(s => effective(s) === st).length;
   const mrr = all.filter(s => effective(s) === "active").reduce((a, s) => a + (isYearly(s.plan) ? priceOf(s.plan, s) / 12 : priceOf(s.plan, s)), 0);
   $("kpis").innerHTML = [["Բոլորը", all.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Ստուգման կարիք", all.filter(needsCheck).length], ["Մեկնարկային գնով", all.filter(s => s.launch).length + " / " + (A.LAUNCH_SEATS || 50)], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
@@ -146,7 +146,7 @@ function draw() {
         ${s.registry_name ? `<br><span class="small">Ռեգիստր՝ ${esc(s.registry_name)}</span>` : ""}
         ${s.dup_of ? `<br><span class="small" style="color:var(--flag)">Կրկնվող (${({ tin: "ՀՎՀՀ", phone: "հեռախոս", email: "էլ. հասցե" })[s.dup_of] || s.dup_of})՝ առանց փորձաշրջանի</span>` : ""}
         ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
-      <td>${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
+      <td>${s.full_name ? `<b>${esc(s.full_name)}</b><br>` : ""}${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
       <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","consult_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
@@ -198,7 +198,7 @@ $("msgs").addEventListener("click", async e => {
 });
 $("q").oninput = draw; $("fs").onchange = draw;
 $("csv").onclick = () => {
-  const head = ["company", "tin", "tin_status", "registry_name", "dup_of", "launch", "email", "phone", "plan", "lang", "status", "paid_until", "trial_until", "categories", "created_at"];
+  const head = ["company", "full_name", "tin", "tin_status", "registry_name", "dup_of", "launch", "email", "phone", "plan", "lang", "status", "paid_until", "trial_until", "categories", "created_at"];
   const rows = all.map(s => head.map(h => `"${String(h === "status" ? effective(s) : Array.isArray(s[h]) ? s[h].join(";") : s[h] ?? "").replace(/"/g, '""')}"`).join(","));
   const blob = new Blob(["﻿" + [head.join(","), ...rows].join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subscribers.csv"; a.click();
