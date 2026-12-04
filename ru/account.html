@@ -221,7 +221,7 @@ function render() {
   if (hasLaunch(me)) notes.push(["", `Для вас действует стартовая цена до ${fmtDate(me.launch_until)}`]);
   $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
   const f = $("pf");
-  f.company.value = me.company; f.tin.value = me.tin; f.phone.value = me.phone; f.only_flagged.checked = me.only_flagged;
+  f.company.value = me.company; f.tin.value = me.tin; phoneField(f.phone); phoneSet(f.phone, me.phone); f.only_flagged.checked = me.only_flagged;
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
   checkboxes($("kinds"), A.KINDS, "kind", me.kinds || []);
 }
@@ -255,8 +255,8 @@ $("pf").addEventListener("submit", async e => {
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
-  if (!phoneOk(f.phone.value)) return say($("pmsg"), "Укажите номер телефона (не менее 8 цифр).", "err");
-  const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: f.phone.value.trim(), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
+  if (!phoneValid(f.phone)) return say($("pmsg"), "Укажите номер телефона полностью: выберите код страны и введите номер (для Армении — 8 цифр).", "err");
+  const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
   say($("pmsg"), error ? T.fail + " " + error.message : T.saved, error ? "err" : "ok");
   if (!error) load();
 });

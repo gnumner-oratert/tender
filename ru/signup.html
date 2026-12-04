@@ -60,7 +60,7 @@
       </div>
       <div class="row2">
         <label><span id="fnL">Имя и фамилия</span><input type="text" name="full_name" required autocomplete="name"></label>
-        <label>Телефон<input type="tel" name="phone" required autocomplete="tel" placeholder="+374 XX XXXXXX"></label>
+        <label>Телефон<input type="tel" name="phone" required autocomplete="tel-national"></label>
       </div>
       <div class="row2">
         <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
@@ -103,6 +103,7 @@
 </div>
 <script>
 const A = APP, f = document.getElementById("f"), msg = document.getElementById("msg");
+phoneField(f.phone);
 document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === LANG ? " selected" : ""}>${n}</option>`).join("");
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
@@ -140,7 +141,8 @@ f.addEventListener("submit", async e => {
   if (d.full_name.length < 4 || !/\S\s+\S/.test(d.full_name)) return say(msg, "Укажите имя и фамилию.", "err");
   if (!pers && !d.company.trim()) return say(msg, "Укажите название организации.", "err");
   if (!pers && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ИНН должен состоять из 8 цифр.", "err");
-  if (!phoneOk(d.phone)) return say(msg, "Укажите номер телефона (не менее 8 цифр).", "err");
+  if (!phoneValid(f.phone)) return say(msg, "Укажите номер телефона полностью: выберите код страны и введите номер (для Армении — 8 цифр).", "err");
+  d.phone = phoneValue(f.phone);
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Неверный адрес почты, пример: name@company.am", "err");
   if ((d.password || "").length < 8) return say(msg, "Пароль должен быть не короче 8 символов.", "err");
   if (d.password !== d.password2) return say(msg, "Пароли не совпадают. Введите один и тот же пароль в оба поля.", "err");

@@ -105,6 +105,65 @@
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
   window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
+
+  // phone with a country-code picker: Armenia first, then the usual neighbours, then the rest by name
+  const CC = [["AM", "374"], ["RU", "7"], ["GE", "995"], ["US", "1"], ["FR", "33"], ["DE", "49"], ["GB", "44"], ["AE", "971"],
+    ["IR", "98"], ["UA", "380"], ["BY", "375"], ["KZ", "7"], ["AT", "43"], ["AU", "61"], ["AR", "54"], ["BE", "32"], ["BG", "359"],
+    ["BR", "55"], ["CA", "1"], ["CH", "41"], ["CN", "86"], ["CY", "357"], ["CZ", "420"], ["DK", "45"], ["EE", "372"], ["EG", "20"],
+    ["ES", "34"], ["FI", "358"], ["GR", "30"], ["IL", "972"], ["IN", "91"], ["IQ", "964"], ["IT", "39"], ["JP", "81"], ["KG", "996"],
+    ["KR", "82"], ["KW", "965"], ["LB", "961"], ["LT", "370"], ["LV", "371"], ["MD", "373"], ["NL", "31"], ["NO", "47"], ["PL", "48"],
+    ["PT", "351"], ["QA", "974"], ["RO", "40"], ["RS", "381"], ["SA", "966"], ["SE", "46"], ["SY", "963"], ["TJ", "992"], ["TM", "993"],
+    ["TR", "90"], ["UZ", "998"]];
+  const TOP = 8;
+  let names = null;
+  try { names = new Intl.DisplayNames(["ru"], { type: "region" }); } catch (x) { /* older browsers: ISO code only */ }
+  const flag = iso => String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0)));
+  const HY = Object.fromEntries("AM:Հայաստան,RU:Ռուսաստան,GE:Վրաստան,US:ԱՄՆ,FR:Ֆրանսիա,DE:Գերմանիա,GB:Միացյալ Թագավորություն,AE:ԱՄԷ,IR:Իրան,UA:Ուկրաինա,BY:Բելառուս,KZ:Ղազախստան,AT:Ավստրիա,AU:Ավստրալիա,AR:Արգենտինա,BE:Բելգիա,BG:Բուլղարիա,BR:Բրազիլիա,CA:Կանադա,CH:Շվեյցարիա,CN:Չինաստան,CY:Կիպրոս,CZ:Չեխիա,DK:Դանիա,EE:Էստոնիա,EG:Եգիպտոս,ES:Իսպանիա,FI:Ֆինլանդիա,GR:Հունաստան,IL:Իսրայել,IN:Հնդկաստան,IQ:Իրաք,IT:Իտալիա,JP:Ճապոնիա,KG:Ղրղզստան,KR:Հարավային Կորեա,KW:Քուվեյթ,LB:Լիբանան,LT:Լիտվա,LV:Լատվիա,MD:Մոլդովա,NL:Նիդեռլանդներ,NO:Նորվեգիա,PL:Լեհաստան,PT:Պորտուգալիա,QA:Կատար,RO:Ռումինիա,RS:Սերբիա,SA:Սաուդյան Արաբիա,SE:Շվեդիա,SY:Սիրիա,TJ:Տաջիկստան,TM:Թուրքմենստան,TR:Թուրքիա,UZ:Ուզբեկստան".split(",").map(x => x.split(":")));
+  const cname = iso => { if ("ru" === "hy") return HY[iso] || iso; try { return names ? names.of(iso) : iso; } catch (x) { return iso; } };
+  const opts = () => {
+    const rest = CC.slice(TOP).map(([iso, c]) => [iso, c, cname(iso)]).sort((a, b) => a[2].localeCompare(b[2], "ru"));
+    const o = ([iso, c, n]) => `<option value="${iso}" data-cc="${c}">${flag(iso)} +${c} ${esc(n || cname(iso))}</option>`;
+    return CC.slice(0, TOP).map(o).join("") + '<option disabled>──────────</option>' + rest.map(o).join("");
+  };
+  const ccOf = inp => (inp._cc && inp._cc.selectedOptions[0] && inp._cc.selectedOptions[0].dataset.cc) || "374";
+  window.phoneField = inp => {   // wraps <input type=tel> with a country select; returns the input
+    if (inp._cc) return inp;
+    const box = document.createElement("div"); box.className = "phonebox";
+    const sel = document.createElement("select"); sel.className = "cc"; sel.setAttribute("aria-label", "Код страны");
+    sel.innerHTML = opts(); sel.value = "AM";
+    inp.parentNode.insertBefore(box, inp); box.append(sel, inp); inp._cc = sel;
+    const ph = () => { inp.placeholder = ccOf(inp) === "374" ? "XX XXXXXX" : "номер"; sel.title = sel.selectedOptions[0].textContent; };
+    sel.addEventListener("change", ph); ph();
+    return inp;
+  };
+  window.phoneDigits = inp => {   // national digits after the country code
+    let d = (inp.value || "").trim();
+    if (/^(\+|00)/.test(d)) return "";   // full international number typed: handled by phoneValue
+    d = d.replace(/\D/g, "");
+    if (ccOf(inp) !== "39") d = d.replace(/^0+/, "");
+    return d;
+  };
+  window.phoneValue = inp => {   // "+374 99123456"
+    const raw = (inp.value || "").trim();
+    if (/^(\+|00)/.test(raw)) return "+" + raw.replace(/^00/, "").replace(/\D/g, "");
+    return "+" + ccOf(inp) + " " + phoneDigits(inp);
+  };
+  window.phoneValid = inp => {
+    const raw = (inp.value || "").trim();
+    if (/^(\+|00)/.test(raw)) { const n = raw.replace(/^00/, "").replace(/\D/g, ""); return n.startsWith("374") ? n.length === 11 : n.length >= 8 && n.length <= 15; }
+    const d = phoneDigits(inp);
+    return ccOf(inp) === "374" ? d.length === 8 : d.length >= 6 && d.length <= 13;
+  };
+  window.phoneSet = (inp, v) => {   // fill from a stored value such as "+7 9161234567" or an old "099123456"
+    v = (v || "").trim();
+    const m = v.match(/^\+(\d+)\s+(.*)$/);
+    if (m && inp._cc) {
+      const o = [...inp._cc.options].find(x => x.dataset.cc === m[1]);
+      if (o) { inp._cc.value = o.value; inp._cc.dispatchEvent(new Event("change")); inp.value = m[2]; return; }
+    }
+    if (inp._cc) { inp._cc.value = "AM"; inp._cc.dispatchEvent(new Event("change")); }
+    inp.value = v.replace(/^\+374\s*/, "");
+  };
   window.qs = k => new URLSearchParams(location.search).get(k) || "";
   window.notConfigured = "Регистрация пока не подключена. Попробуйте позже или напишите нам.";
 
