@@ -366,3 +366,16 @@ main section,main .wrap>*{min-width:0}
 .who{border:0;padding:0;margin:0 0 4px}.who legend{font-weight:600;margin-bottom:6px}.who .seg{display:flex;flex-wrap:wrap;gap:8px 22px}
 
 .phonebox{display:flex;gap:8px;min-width:0}.phonebox select.cc{flex:0 0 122px;min-width:0;width:122px;text-overflow:ellipsis}.phonebox input{flex:1 1 auto;min-width:0}
+
+@media (max-width:600px){
+ .gchat.open .gchat-fab{display:none}
+ .gchat-box{position:fixed;left:0;right:0;top:0;bottom:auto;width:auto;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;z-index:80;box-shadow:none}
+ .gchat-hd{padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top))}
+ .gchat-x{font-size:28px;padding:4px 10px}
+ .gchat-log{min-height:0}
+ .gchat-f{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .gchat-f input{font-size:16px;padding:11px 12px}
+ .gchat-f button{width:46px}
+ .gchat-foot{display:none}
+ html.gchat-lock,html.gchat-lock body{overflow:hidden}
+}

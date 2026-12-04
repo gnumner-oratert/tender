@@ -255,7 +255,21 @@ document.addEventListener("DOMContentLoaded", () => {
     hist.forEach(m => add(m.role === "user" ? "me" : "bot", m.role === "user" ? esc(m.text) : fmt(m.text) + (m.contact ? `<div class="gmail">${T.mail} ${mailLink()}</div>` : "")));
     w.querySelector(".gchat-chips").innerHTML = hist.length ? "" : T.chips.map(c => `<button type="button">${esc(c)}</button>`).join("");
   };
-  const toggle = open => { box.hidden = !open; fab.setAttribute("aria-expanded", String(open)); if (open) { render(); inp.focus(); } };
+  // phones: the panel is a full-screen sheet that follows the visible area, so the keyboard never covers or pushes it
+  const phone = () => matchMedia("(max-width: 600px)").matches;
+  const vv = window.visualViewport;
+  const fit = () => {
+    if (box.hidden || !phone()) { box.style.height = box.style.top = ""; return; }
+    box.style.height = (vv ? vv.height : innerHeight) + "px"; box.style.top = (vv ? vv.offsetTop : 0) + "px";
+    log.scrollTop = log.scrollHeight;
+  };
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  addEventListener("resize", fit);
+  const toggle = open => {
+    box.hidden = !open; fab.setAttribute("aria-expanded", String(open));
+    w.classList.toggle("open", open); document.documentElement.classList.toggle("gchat-lock", open && phone());
+    if (open) { render(); fit(); if (!phone()) inp.focus(); }   // on a phone the keyboard opens only when the visitor taps the field
+  };
   fab.onclick = () => toggle(box.hidden);
   w.querySelector(".gchat-x").onclick = () => { toggle(false); fab.focus(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) { toggle(false); fab.focus(); } });
