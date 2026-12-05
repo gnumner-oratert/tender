@@ -389,5 +389,6 @@ main section,main .wrap>*{min-width:0}
  input[type=checkbox],input[type=radio]{width:20px;height:20px}
 }
 /* wide screens: use more of the width instead of a narrow centered column */
-@media (min-width:1400px){.wrap,.topbar .wrap{max-width:1320px;padding:0 40px}}
-@media (min-width:1700px){.wrap,.topbar .wrap{max-width:1500px;padding:0 48px}body{font-size:18px}.lede{font-size:20px}}
+.wrap,.topbar .wrap{max-width:none;padding:0 clamp(18px,4vw,80px)}   /* content follows the screen width on every device */
+@media (min-width:1700px){body{font-size:18px}.lede{font-size:20px}}
+@media (min-width:1400px){.plans.plans2{max-width:1200px}}
