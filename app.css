@@ -396,4 +396,5 @@ main section,main .wrap>*{min-width:0}
 @media (min-width:2100px){html{zoom:1.45}}
 @media (min-width:2500px){html{zoom:1.7}}
 @media (min-width:3200px){html{zoom:2.2}}
-.hero-sub{padding-top:0;margin-bottom:clamp(8px,2vw,24px)}.hero-sub .phead{padding-bottom:0}
+.hero-sub{padding-top:clamp(16px,3vw,32px);margin-bottom:clamp(8px,2vw,24px)}.hero-sub .phead{padding-bottom:0}
+.frow>span[id]:empty{position:absolute}   /* anchor-only spans must not take a grid cell */
