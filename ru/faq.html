@@ -8,13 +8,16 @@
 <meta property="og:title" content="Вопросы и ответы | GnumnerAI">
 <meta property="og:description" content="Источники данных, время и язык уведомлений, дискриминационные ТЗ, прошлые цены, оплата и отписка.">
 
-<link rel="alternate" hreflang="hy" href="../faq.html"><link rel="alternate" hreflang="ru" href="../ru/faq.html"><link rel="alternate" hreflang="en" href="../en/faq.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GnumnerAI"><meta property="og:url" content="https://gnumnerai.am/ru/faq.html"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="https://gnumnerai.am/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://gnumnerai.am/ru/faq.html"><link rel="alternate" hreflang="hy" href="https://gnumnerai.am/faq.html"><link rel="alternate" hreflang="ru" href="https://gnumnerai.am/ru/faq.html"><link rel="alternate" hreflang="en" href="https://gnumnerai.am/en/faq.html"><link rel="alternate" hreflang="x-default" href="https://gnumnerai.am/faq.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=01c00860">
+<link rel="stylesheet" href="../app.css?v=19d13287">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
 <script src="app.js?v=03616be8"></script>
 </head>
@@ -50,7 +53,7 @@
   <h2 style="margin-top:20px">Уведомления</h2>
   <div class="faq">
     <details open><summary>Откуда данные?</summary><p>С официального сайта gnumner.minfin.am, а прошлые цены — с eauction.armeps.am. Ссылка на оригинал есть у каждого объявления.</p></details>
-    <details><summary>Когда приходит уведомление?</summary><p>Каждое утро около 8:00 — объявления за прошлый день. Если по вашим отраслям ничего нового нет, ничего не отправляем.</p></details>
+    <details><summary>Когда приходит уведомление?</summary><p>Каждое утро, обычно до 9:00, — объявления за прошлый день. Если по вашим отраслям ничего нового нет, ничего не отправляем.</p></details>
     <details><summary>Что такое итоги недели?</summary><p>По воскресеньям — объявления в ваших отраслях с прошлого воскресенья по субботу: открытые по сроку подачи и сколько уже закрылось. Если публикаций не было, тоже сообщим. Отключается в личном кабинете.</p></details>
     <details><summary>На каком языке уведомления?</summary><p>Язык выбирается при регистрации и меняется в личном кабинете: армянский, русский или английский. Оригинальные названия объявлений остаются на армянском, как на официальном сайте.</p></details>
     <details><summary>Как подключить Telegram?</summary><p>В личном кабинете нажмите «Подключить Telegram», затем «Start» в Telegram. Можно получать и письма, и Telegram, или что-то одно.</p></details>
@@ -70,7 +73,7 @@
     <details><summary>Как оплатить?</summary><p>После пробного периода в кабинете появятся реквизиты. После банковского перевода активируем подписку в течение рабочего дня.</p></details>
     <details><summary>Что такое стартовая цена?</summary><p>Первые <span data-seats-total>50</span> подписчиков 12 месяцев после регистрации платят меньше: месяц — <b data-launch="month"></b>, год — <b data-launch="year"></b>.</p></details>
     <details><summary>Сколько раз можно получить пробный период?</summary><p>Один раз на компанию (ИНН), номер телефона и адрес почты. ИНН проверяем по госреестру. Индивидуальные предприниматели могут написать нам — подтвердим вручную.</p></details>
-    <details><summary>Что такое тариф «Мониторинг»?</summary><p>Для журналистов, НКО и юристов: только объявления всех отраслей, где автоматическая проверка нашла возможно ограничивающее требование, с объяснением. В личном кабинете — страница мониторинга (все пометки с фильтрами и поиском) и проверка по чёрному списку. Для частного лица — <b data-price="watch"></b>, для организации — <b data-price="watch_org"></b> в месяц (до 6 адресов). ИНН не обязателен.</p></details>
+    <details><summary>Что такое тариф «Мониторинг»?</summary><p>Для журналистов, НКО и юристов: только объявления всех отраслей, где автоматическая проверка нашла возможно ограничивающее требование, с объяснением. В личном кабинете — страница мониторинга (все пометки с фильтрами и поиском) и проверка по чёрному списку. Для частного лица — <b data-price="watch"></b>, для организации — <b data-price="watch_org"></b> в месяц (до 6 адресов). Частному лицу ИНН не нужен.</p></details>
     <details><summary>Можно вести несколько компаний?</summary><p>Да, на тарифе «Консультант» — до <span data-clients>15</span> клиентов, у каждого свои отрасли. Клиент может получать своё уведомление от вашего имени, а в начале месяца вы получите отчёт по клиентам.</p></details>
     <details><summary>Как приостановить или отписаться?</summary><p>Внизу каждого письма есть ссылка для отписки. В кабинете можно приостановить и в любой момент возобновить.</p></details>
   </div>
