@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=2d33f5fd">
+<link rel="stylesheet" href="../app.css?v=10d21783">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -45,10 +45,36 @@
 </div></div>
 <main id="main">
 <div class="wrap">
-  <header class="phead">
-    <h1>Всё, что нужно поставщику</h1>
-    <p class="lede">Не просто список объявлений: ИИ читает приглашение за вас, а данные прошлых аукционов помогают решить, участвовать ли, по какой цене и с какими рисками.</p>
-  </header>
+  <section class="hero hero-sub" aria-labelledby="h1">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <header class="phead">
+      <h1 id="h1">Всё, что нужно поставщику</h1>
+      <p class="lede">Не просто список объявлений: ИИ читает приглашение за вас, а данные прошлых аукционов помогают решить, участвовать ли, по какой цене и с какими рисками.</p>
+    </header>
+    <figure class="slips" id="slips" aria-label="Пример уведомления">
+      <article class="slip">
+        <div class="code">Запрос котировок · ՀՀ ՊՆ-ԳՀԾՁԲ-27-10/3</div>
+        <div class="subj">Ремонт и обслуживание кондиционеров</div>
+        <div class="cust">Министерство обороны РА</div>
+        <div class="dl">Срок подачи: <b>8 декабря, 11:00</b></div>
+      </article>
+      <article class="slip flagged">
+        <span class="stamp">Заточено<small>под бренд</small></span>
+        <div class="code">Запрос котировок · ԵՔ-ԳՀԾՁԲ-27/8</div>
+        <div class="subj">Установка и обслуживание звуковой системы</div>
+        <div class="cust">Мэрия Еревана</div>
+        <div class="dl">Срок подачи: <b>4 декабря, 12:00</b></div>
+        <div class="why">Указаны конкретные бренды (Allen&amp;Heath, Adamson, Sennheiser G4) без «или эквивалент».</div>
+      </article>
+      <article class="slip">
+        <div class="code">Запрос котировок · ԱԱԴ-ԳՀԱՊՁԲ-26/01</div>
+        <div class="subj">Компьютеры, интерактивная доска, принтер</div>
+        <div class="cust">Старшая школа Арарата</div>
+        <div class="dl">Срок подачи: <b>4 декабря, 12:30</b></div>
+      </article>
+      <figcaption id="slipcap">Реальные объявления от 27 ноября (названия переведены)</figcaption>
+    </figure>
+  </section>
 
   <section class="frow" id="alerts">
     <div>
@@ -235,6 +261,62 @@
     <p><a class="btn" href="signup.html">Зарегистрироваться</a> <a class="btn alt" href="pricing.html">Цены</a></p>
   </section>
 </div>
+
+<script>
+// light winter snow in the hero, 1 December - 14 January; off when the visitor prefers less motion
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  if (!(m === 11 || (m === 0 && d <= 14))) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.querySelector(".hero .snow"); if (!c || !c.getContext) return;
+  const x = c.getContext("2d"); let W = 0, H = 0, flakes = [], raf = 0;
+  const size = () => { const r = c.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
+    const n = Math.round(Math.min(70, W / 18)); flakes = Array.from({ length: n }, () => mk(true)); };
+  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.4,
+    v: .25 + Math.random() * .55, a: .25 + Math.random() * .45, s: Math.random() * 6.28, w: .3 + Math.random() * .6 });
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * f.w * .35;
+      if (f.y > H + 6) Object.assign(f, mk(false));
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(118,104,196,${f.a})`; x.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  size(); addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  tick();
+})();
+</script>
+
+<script>
+// real sample notices from the data site, same as on the home page
+(async function () {
+  let H; try { H = await (await fetch(`${APP.DATA_URL}/home.json`, { cache: "no-cache" })).json(); } catch (e) { return; }
+  if (!H || !H.total) return;
+  const MON = ["января", "февраля", "марта", "апреля", "мая", "июня",
+               "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const day = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return "ru" === "hy" ? `${MON[m - 1]} ${d}` : `${d} ${MON[m - 1]}`; };
+  const range = `${day(H.from)} – ${day(H.to)}`;
+  if (!H.slips || H.slips.length < 2) return;
+  const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
+  const one = { gnanshum: "Запрос котировок", bac: "Открытый конкурс", achurd: "Электронный аукцион" };
+  const pick = (o, k) => ("ru" !== "hy" && o[`${k}_ru`]) || o[k] || "";
+  const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
+  const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
+  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+    (t.flagged ? `<span class="stamp">Заточено<small>под бренд</small></span>` : "") +
+    `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
+     <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
+     <div class="dl">Срок подачи: <b>${dl(t.dl)}</b></div>` +
+    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 190))}</div>` : "") + `</article>`).join("");
+  const fig = document.getElementById("slips");
+  fig.querySelectorAll("article").forEach(a => a.remove());
+  fig.insertAdjacentHTML("afterbegin", html);
+  document.getElementById("slipcap").textContent = `Реальные объявления прошлой недели, ${range}. Пометку сделал ИИ.`;
+})();
+</script>
 
 </main>
 <div class="foot">
