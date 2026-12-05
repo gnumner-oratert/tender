@@ -11,7 +11,7 @@ window.APP = {
   LAUNCH_SEATS: 50,
 
   // Telegram բոտի անունը (առանց @), օրինակ՝ "TenderIntelligenceBot"
-  TELEGRAM_BOT: "TenderIntelligenceAM_bot",
+  TELEGRAM_BOT: "GnumnerAI_bot",
 
   // Հրապարակային տվյալներ (գներ, սև ցուցակ)՝ հայտարարությունները հավաքող GitHub Pages կայքից
   DATA_URL: "https://gnumner-oratert.github.io/data",
