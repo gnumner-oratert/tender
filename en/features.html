@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=2d33f5fd">
+<link rel="stylesheet" href="../app.css?v=10d21783">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -45,10 +45,36 @@
 </div></div>
 <main id="main">
 <div class="wrap">
-  <header class="phead">
-    <h1>Everything a supplier needs</h1>
-    <p class="lede">Not just a list of notices: the AI reads the invitation for you, and past-auction data helps you decide whether to bid, at what price and with what risks.</p>
-  </header>
+  <section class="hero hero-sub" aria-labelledby="h1">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <header class="phead">
+      <h1 id="h1">Everything a supplier needs</h1>
+      <p class="lede">Not just a list of notices: the AI reads the invitation for you, and past-auction data helps you decide whether to bid, at what price and with what risks.</p>
+    </header>
+    <figure class="slips" id="slips" aria-label="Sample alert">
+      <article class="slip">
+        <div class="code">Request for quotations · ՀՀ ՊՆ-ԳՀԾՁԲ-27-10/3</div>
+        <div class="subj">Air conditioner repair and maintenance</div>
+        <div class="cust">Ministry of Defence of Armenia</div>
+        <div class="dl">Deadline: <b>8 December, 11:00</b></div>
+      </article>
+      <article class="slip flagged">
+        <span class="stamp">Biased<small>spec</small></span>
+        <div class="code">Request for quotations · ԵՔ-ԳՀԾՁԲ-27/8</div>
+        <div class="subj">Sound system installation and service</div>
+        <div class="cust">Yerevan Municipality</div>
+        <div class="dl">Deadline: <b>4 December, 12:00</b></div>
+        <div class="why">Specific brands are named (Allen&amp;Heath, Adamson, Sennheiser G4) with no "or equivalent".</div>
+      </article>
+      <article class="slip">
+        <div class="code">Request for quotations · ԱԱԴ-ԳՀԱՊՁԲ-26/01</div>
+        <div class="subj">Computers, interactive whiteboard, printer</div>
+        <div class="cust">Ararat High School</div>
+        <div class="dl">Deadline: <b>4 December, 12:30</b></div>
+      </article>
+      <figcaption id="slipcap">Real notices published on 27 November (titles translated)</figcaption>
+    </figure>
+  </section>
 
   <section class="frow" id="alerts">
     <div>
@@ -235,6 +261,62 @@
     <p><a class="btn" href="signup.html">Sign up</a> <a class="btn alt" href="pricing.html">Pricing</a></p>
   </section>
 </div>
+
+<script>
+// light winter snow in the hero, 1 December - 14 January; off when the visitor prefers less motion
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  if (!(m === 11 || (m === 0 && d <= 14))) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.querySelector(".hero .snow"); if (!c || !c.getContext) return;
+  const x = c.getContext("2d"); let W = 0, H = 0, flakes = [], raf = 0;
+  const size = () => { const r = c.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
+    const n = Math.round(Math.min(70, W / 18)); flakes = Array.from({ length: n }, () => mk(true)); };
+  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.4,
+    v: .25 + Math.random() * .55, a: .25 + Math.random() * .45, s: Math.random() * 6.28, w: .3 + Math.random() * .6 });
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * f.w * .35;
+      if (f.y > H + 6) Object.assign(f, mk(false));
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(118,104,196,${f.a})`; x.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  size(); addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  tick();
+})();
+</script>
+
+<script>
+// real sample notices from the data site, same as on the home page
+(async function () {
+  let H; try { H = await (await fetch(`${APP.DATA_URL}/home.json`, { cache: "no-cache" })).json(); } catch (e) { return; }
+  if (!H || !H.total) return;
+  const MON = ["January", "February", "March", "April", "May", "June",
+               "July", "August", "September", "October", "November", "December"];
+  const day = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return "en" === "hy" ? `${MON[m - 1]} ${d}` : `${d} ${MON[m - 1]}`; };
+  const range = `${day(H.from)} – ${day(H.to)}`;
+  if (!H.slips || H.slips.length < 2) return;
+  const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
+  const one = { gnanshum: "Request for quotations", bac: "Open tender", achurd: "E-auction" };
+  const pick = (o, k) => ("en" !== "hy" && o[`${k}_en`]) || o[k] || "";
+  const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
+  const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
+  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+    (t.flagged ? `<span class="stamp">Biased<small>spec</small></span>` : "") +
+    `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
+     <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
+     <div class="dl">Deadline: <b>${dl(t.dl)}</b></div>` +
+    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 190))}</div>` : "") + `</article>`).join("");
+  const fig = document.getElementById("slips");
+  fig.querySelectorAll("article").forEach(a => a.remove());
+  fig.insertAdjacentHTML("afterbegin", html);
+  document.getElementById("slipcap").textContent = `Real notices published last week, ${range}; the flag is from the AI.`;
+})();
+</script>
 
 </main>
 <div class="foot">
