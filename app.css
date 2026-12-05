@@ -388,3 +388,6 @@ main section,main .wrap>*{min-width:0}
  h2,.page h2{font-size:clamp(22px,6.8vw,30px);max-width:none}
  input[type=checkbox],input[type=radio]{width:20px;height:20px}
 }
+/* wide screens: use more of the width instead of a narrow centered column */
+@media (min-width:1400px){.wrap,.topbar .wrap{max-width:1320px;padding:0 40px}}
+@media (min-width:1700px){.wrap,.topbar .wrap{max-width:1500px;padding:0 48px}body{font-size:18px}.lede{font-size:20px}}
