@@ -379,3 +379,11 @@ main section,main .wrap>*{min-width:0}
  .gchat-foot{display:none}
  html.gchat-lock,html.gchat-lock body{overflow:hidden}
 }
+
+/* long Armenian words never get clipped on narrow phones */
+h1,h2,h3,.foot a,.subhead{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:480px){
+ h1{font-size:clamp(30px,9vw,40px);max-width:none}
+ h2{font-size:clamp(24px,7vw,30px);max-width:none}
+ input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
