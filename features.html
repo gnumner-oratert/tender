@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2d33f5fd">
+<link rel="stylesheet" href="app.css?v=10d21783">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -45,10 +45,36 @@
 </div></div>
 <main id="main">
 <div class="wrap">
-  <header class="phead">
-    <h1>Ամեն ինչ, ինչ պետք է մատակարարին</h1>
-    <p class="lede">Ոչ միայն հայտարարությունների ցուցակ. AI-ը կարդում է հրավերը ձեր փոխարեն, իսկ նախկին աճուրդների տվյալները օգնում են որոշել՝ մասնակցե՞լ, ինչ գնով և ինչ ռիսկերով։</p>
-  </header>
+  <section class="hero hero-sub" aria-labelledby="h1">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <header class="phead">
+      <h1 id="h1">Ամեն ինչ, ինչ պետք է մատակարարին</h1>
+      <p class="lede">Ոչ միայն հայտարարությունների ցուցակ. AI-ը կարդում է հրավերը ձեր փոխարեն, իսկ նախկին աճուրդների տվյալները օգնում են որոշել՝ մասնակցե՞լ, ինչ գնով և ինչ ռիսկերով։</p>
+    </header>
+    <figure class="slips" id="slips" aria-label="Ծանուցման օրինակ">
+      <article class="slip">
+        <div class="code">Գնանշման հարցում · ՀՀ ՊՆ-ԳՀԾՁԲ-27-10/3</div>
+        <div class="subj">Օդորակիչների նորոգում և սպասարկում</div>
+        <div class="cust">ՀՀ պաշտպանության նախարարություն</div>
+        <div class="dl">Վերջնաժամկետ՝ <b>8 դեկտեմբերի, 11:00</b></div>
+      </article>
+      <article class="slip flagged">
+        <span class="stamp">Խտրական<small>բնութագիր</small></span>
+        <div class="code">Գնանշման հարցում · ԵՔ-ԳՀԾՁԲ-27/8</div>
+        <div class="subj">Ձայնային համակարգի տեղադրում և սպասարկում</div>
+        <div class="cust">Երևանի քաղաքապետարան</div>
+        <div class="dl">Վերջնաժամկետ՝ <b>4 դեկտեմբերի, 12:00</b></div>
+        <div class="why">Թվարկված են կոնկրետ ապրանքանիշներ (Allen&amp;Heath, Adamson, Sennheiser G4)՝ առանց «կամ համարժեք»-ի։</div>
+      </article>
+      <article class="slip">
+        <div class="code">Գնանշման հարցում · ԱԱԴ-ԳՀԱՊՁԲ-26/01</div>
+        <div class="subj">Համակարգչային տեխնիկա, էլ. գրատախտակ, տպիչ</div>
+        <div class="cust">Արարատի ավագ դպրոց ՊՈԱԿ</div>
+        <div class="dl">Վերջնաժամկետ՝ <b>4 դեկտեմբերի, 12:30</b></div>
+      </article>
+      <figcaption id="slipcap">Նոյեմբերի 27-ին հրապարակված իրական հայտարարություններ</figcaption>
+    </figure>
+  </section>
 
   <section class="frow" id="alerts">
     <div>
@@ -235,6 +261,62 @@
     <p><a class="btn" href="signup.html">Գրանցվել</a> <a class="btn alt" href="pricing.html">Գներ</a></p>
   </section>
 </div>
+
+<script>
+// light winter snow in the hero, 1 December - 14 January; off when the visitor prefers less motion
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  if (!(m === 11 || (m === 0 && d <= 14))) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.querySelector(".hero .snow"); if (!c || !c.getContext) return;
+  const x = c.getContext("2d"); let W = 0, H = 0, flakes = [], raf = 0;
+  const size = () => { const r = c.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
+    const n = Math.round(Math.min(70, W / 18)); flakes = Array.from({ length: n }, () => mk(true)); };
+  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.4,
+    v: .25 + Math.random() * .55, a: .25 + Math.random() * .45, s: Math.random() * 6.28, w: .3 + Math.random() * .6 });
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * f.w * .35;
+      if (f.y > H + 6) Object.assign(f, mk(false));
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(118,104,196,${f.a})`; x.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  size(); addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  tick();
+})();
+</script>
+
+<script>
+// real sample notices from the data site, same as on the home page
+(async function () {
+  let H; try { H = await (await fetch(`${APP.DATA_URL}/home.json`, { cache: "no-cache" })).json(); } catch (e) { return; }
+  if (!H || !H.total) return;
+  const MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի",
+               "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
+  const day = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return "hy" === "hy" ? `${MON[m - 1]} ${d}` : `${d} ${MON[m - 1]}`; };
+  const range = `${day(H.from)} – ${day(H.to)}`;
+  if (!H.slips || H.slips.length < 2) return;
+  const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
+  const one = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
+  const pick = (o, k) => ("hy" !== "hy" && o[`${k}_hy`]) || o[k] || "";
+  const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
+  const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
+  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+    (t.flagged ? `<span class="stamp">Խտրական<small>բնութագիր</small></span>` : "") +
+    `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
+     <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
+     <div class="dl">Վերջնաժամկետ՝ <b>${dl(t.dl)}</b></div>` +
+    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 190))}</div>` : "") + `</article>`).join("");
+  const fig = document.getElementById("slips");
+  fig.querySelectorAll("article").forEach(a => a.remove());
+  fig.insertAdjacentHTML("afterbegin", html);
+  document.getElementById("slipcap").textContent = `Անցած շաբաթ հրապարակված իրական հայտարարություններ՝ ${range}`;
+})();
+</script>
 
 </main>
 <div class="foot">
