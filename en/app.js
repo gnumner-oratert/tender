@@ -303,3 +303,24 @@ document.addEventListener("DOMContentLoaded", () => {
 // sticky header: a thin line and shadow once the page is scrolled
 document.addEventListener("DOMContentLoaded", () => { const t = document.querySelector(".topbar"); if (!t) return;
   const f = () => t.classList.toggle("scrolled", window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); });
+
+// header: after sign-in "Log in" becomes "My account" (subscribers -> account, buyers -> post-tender) and "Try free" hides
+function authHeader() {
+  const a = document.querySelector(".acts .login"), cta = document.querySelector(".acts [data-guest]");
+  if (!a) return;
+  let s = null;
+  try {
+    for (const k of Object.keys(localStorage)) if (/^sb-.+-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); s = v && (v.user ? v : v.currentSession) || s; }
+  } catch (e) { s = null; }
+  const on = !!(s && s.user && s.refresh_token);
+  if (!a.dataset.guestText) { a.dataset.guestText = a.textContent; a.dataset.guestHref = a.getAttribute("href"); }
+  const buyer = on && (s.user.user_metadata || {}).role === "buyer";
+  a.textContent = on ? "My account" : a.dataset.guestText;
+  a.setAttribute("href", on ? (buyer ? "post-tender.html" : "account.html") : a.dataset.guestHref);
+  if (cta) cta.style.display = on ? "none" : "";
+}
+document.addEventListener("DOMContentLoaded", () => {
+  authHeader();
+  if (window.sb) sb.auth.onAuthStateChange(() => setTimeout(authHeader, 0));
+  window.addEventListener("storage", e => { if (/auth-token/.test(e.key || "")) authHeader(); });
+});
