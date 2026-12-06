@@ -355,6 +355,7 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
 
+let translitWarned = "";
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
@@ -362,6 +363,13 @@ f.addEventListener("submit", async e => {
   if (!d.category) return say(msg, "Choose the industry.", "err");
   if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "The deadline must be between tomorrow and 6 months ahead.", "err");
   if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Attach a file or write a detailed description (at least 30 characters).", "err");
+  // Armenian (or Russian) typed in Latin letters: warn once; a second click sends it as is (e.g. a real English text).
+  const txt = (d.title || "") + " " + (d.description || "");
+  const latinOnly = /[A-Za-z]/.test(txt) && !/[\u0531-\u0587]/.test(txt) && !/[\u0400-\u04FF]/.test(txt);
+  if (LANG !== "en" && latinOnly && translitWarned !== txt) {
+    translitWarned = txt;
+    return say(msg, "", "err");
+  }
   const btn = $("go"); btn.disabled = true;
   try {
     say(msg, "Sending…");
