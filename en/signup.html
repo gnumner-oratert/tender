@@ -67,6 +67,10 @@
       </div>
       <div class="row2">
         <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label>Repeat the e-mail<input type="email" name="email2" required autocomplete="off"></label>
+      </div>
+      <p class="small muted" style="margin:-4px 0 0">We'll send the confirmation link and the alerts to this address.</p>
+      <div class="row2">
         <label>Alert language<select name="lang" id="lang"></select></label>
       </div>
       <div class="row2">
@@ -149,6 +153,7 @@ f.addEventListener("submit", async e => {
   if (!phoneValid(f.phone)) return say(msg, "Enter the full phone number: pick the country code and type the number (8 digits for Armenia).", "err");
   d.phone = phoneValue(f.phone);
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Invalid e-mail, e.g. name@company.am", "err");
+  if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "The e-mail addresses do not match. Check for typos.", "err");
   if ((d.password || "").length < 8) return say(msg, "The password must be at least 8 characters.", "err");
   if (d.password !== d.password2) return say(msg, "The passwords don't match. Type the same password in both fields.", "err");
   if (!cats.length && !w) return say(msg, "Choose at least one industry.", "err");
