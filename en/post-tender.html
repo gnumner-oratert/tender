@@ -359,21 +359,25 @@ let translitWarned = "";
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if ((d.title || "").trim().length < 5) return say(msg, "Write what you are buying (at least 5 characters).", "err");
-  if (!d.category) return say(msg, "Choose the industry.", "err");
-  if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "The deadline must be between tomorrow and 6 months ahead.", "err");
-  if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Attach a file or write a detailed description (at least 30 characters).", "err");
+  // show every problem at once, not one per click
+  const errs = [];
+  if ((d.title || "").trim().length < 5) errs.push("Write what you are buying (at least 5 characters).");
+  if (!d.category) errs.push("Choose the industry.");
+  if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) errs.push("The deadline must be between tomorrow and 6 months ahead.");
+  if (!files.length && (d.description || "").trim().length < 30) errs.push("Attach a file or write a detailed description (at least 30 characters).");
   // Armenian (or Russian) typed in Latin letters: warn once; a second click sends it as is (e.g. a real English text).
   const txt = (d.title || "") + " " + (d.description || "");
   const nativeLetters = /[\u0531-\u0587\u0400-\u04FF]/.test(txt);
   const latinOnly = /[A-Za-z]/.test(txt) && !nativeLetters;
-  // mixed text: Armenian/Russian with lowercase Latin words (brands and models are usually capitalised: HP, Lenovo, USB)
-  const latinWords = nativeLetters ? [...new Set(txt.match(/(?<![A-Za-z0-9@.])[a-z]{4,}(?![A-Za-z0-9@.])/g) || [])].slice(0, 5) : [];
+  // mixed text: Armenian/Russian with Latin words that start in lowercase (brands and models usually start with a capital: HP, Lenovo, USB)
+  const latinWords = nativeLetters ? [...new Set(txt.match(/(?<![A-Za-z0-9@.\/])[a-z][A-Za-z]{2,}(?![A-Za-z0-9@.:])/g) || [])].slice(0, 5) : [];
   if (LANG !== "en" && (latinOnly || latinWords.length) && translitWarned !== txt) {
     translitWarned = txt;
-    if (latinOnly) return say(msg, "", "err");
-    return say(msg, " " + latinWords.join(", ") + "", "err");
+    errs.push(latinOnly
+      ? ""
+      : " " + latinWords.join(", ") + "");
   }
+  if (errs.length) { msg.style.whiteSpace = "pre-line"; return say(msg, errs.length > 1 ? errs.map(x => "• " + x).join("\n") : errs[0], "err"); }
   const btn = $("go"); btn.disabled = true;
   try {
     say(msg, "Sending…");
