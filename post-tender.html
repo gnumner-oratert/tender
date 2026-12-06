@@ -359,21 +359,25 @@ let translitWarned = "";
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if ((d.title || "").trim().length < 5) return say(msg, "Գրեք, թե ինչ եք գնում (առնվազն 5 նիշ)։", "err");
-  if (!d.category) return say(msg, "Ընտրեք ոլորտը։", "err");
-  if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "Վերջնաժամկետը պետք է լինի վաղվանից մինչև 6 ամիս։", "err");
-  if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Կցեք ֆայլ կամ գրեք մանրամասն նկարագրություն (առնվազն 30 նիշ)։", "err");
+  // show every problem at once, not one per click
+  const errs = [];
+  if ((d.title || "").trim().length < 5) errs.push("Գրեք, թե ինչ եք գնում (առնվազն 5 նիշ)։");
+  if (!d.category) errs.push("Ընտրեք ոլորտը։");
+  if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) errs.push("Վերջնաժամկետը պետք է լինի վաղվանից մինչև 6 ամիս։");
+  if (!files.length && (d.description || "").trim().length < 30) errs.push("Կցեք ֆայլ կամ գրեք մանրամասն նկարագրություն (առնվազն 30 նիշ)։");
   // Armenian (or Russian) typed in Latin letters: warn once; a second click sends it as is (e.g. a real English text).
   const txt = (d.title || "") + " " + (d.description || "");
   const nativeLetters = /[\u0531-\u0587\u0400-\u04FF]/.test(txt);
   const latinOnly = /[A-Za-z]/.test(txt) && !nativeLetters;
-  // mixed text: Armenian/Russian with lowercase Latin words (brands and models are usually capitalised: HP, Lenovo, USB)
-  const latinWords = nativeLetters ? [...new Set(txt.match(/(?<![A-Za-z0-9@.])[a-z]{4,}(?![A-Za-z0-9@.])/g) || [])].slice(0, 5) : [];
+  // mixed text: Armenian/Russian with Latin words that start in lowercase (brands and models usually start with a capital: HP, Lenovo, USB)
+  const latinWords = nativeLetters ? [...new Set(txt.match(/(?<![A-Za-z0-9@.\/])[a-z][A-Za-z]{2,}(?![A-Za-z0-9@.:])/g) || [])].slice(0, 5) : [];
   if (LANG !== "en" && (latinOnly || latinWords.length) && translitWarned !== txt) {
     translitWarned = txt;
-    if (latinOnly) return say(msg, "Տեքստը գրված է լատինատառ։ Եթե գրում եք հայերեն, խնդրում ենք ուղղել և գրել հայատառ, որ մատակարարները հեշտ կարդան։ Եթե տեքստն անգլերեն է, սեղմեք «Ուղարկել ստուգման» ևս մեկ անգամ։", "err");
-    return say(msg, "Տեքստում կան լատինատառ բառեր՝ " + latinWords.join(", ") + "։ Եթե դրանք հայերեն են, խնդրում ենք գրել հայատառ։ Եթե ապրանքանիշ կամ մոդել են, սեղմեք «Ուղարկել ստուգման» ևս մեկ անգամ։", "err");
+    errs.push(latinOnly
+      ? "Տեքստը գրված է լատինատառ։ Եթե գրում եք հայերեն, խնդրում ենք ուղղել և գրել հայատառ, որ մատակարարները հեշտ կարդան։ Եթե տեքստն անգլերեն է, սեղմեք «Ուղարկել ստուգման» ևս մեկ անգամ։"
+      : "Տեքստում կան լատինատառ բառեր՝ " + latinWords.join(", ") + "։ Եթե դրանք հայերեն են, խնդրում ենք գրել հայատառ։ Եթե ապրանքանիշ կամ մոդել են, սեղմեք «Ուղարկել ստուգման» ևս մեկ անգամ։");
   }
+  if (errs.length) { msg.style.whiteSpace = "pre-line"; return say(msg, errs.length > 1 ? errs.map(x => "• " + x).join("\n") : errs[0], "err"); }
   const btn = $("go"); btn.disabled = true;
   try {
     say(msg, "Ուղարկում ենք…");
