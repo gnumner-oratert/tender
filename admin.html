@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2872b2c6">
+<link rel="stylesheet" href="app.css?v=5dfaa716">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -44,7 +44,7 @@
   </header>
 </div></div>
 <main id="main">
-<style>html{zoom:1!important}.delbtn{display:block;margin-top:6px;color:#b42318;font-size:13px}.delbox{margin-top:8px;padding:10px;border:1px solid #f1c0bb;border-radius:8px;background:#fff6f5;display:grid;gap:6px;max-width:260px}.delbox input{width:100%}.btn.danger{background:#b42318;border-color:#b42318;color:#fff}.wrap{max-width:min(1680px,97vw)}#rows td:nth-child(2){max-width:230px;overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 20px}
+<style>html{zoom:1!important}.tbadge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center;vertical-align:1px}.newtag{display:inline-block;padding:0 6px;border-radius:6px;background:#fdecea;color:#b42318;font-size:11px;font-weight:700}.delbtn{display:block;margin-top:6px;color:#b42318;font-size:13px}.delbox{margin-top:8px;padding:10px;border:1px solid #f1c0bb;border-radius:8px;background:#fff6f5;display:grid;gap:6px;max-width:260px}.delbox input{width:100%}.btn.danger{background:#b42318;border-color:#b42318;color:#fff}.wrap{max-width:min(1680px,97vw)}#rows td:nth-child(2){max-width:230px;overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 20px}
 .kpis .card b{display:block;font-size:28px}#panel .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
 #panel .tools label{min-width:200px}td .btn{min-height:36px;padding:6px 12px;font-size:14px}dialog{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);max-width:460px;width:92vw}
 dialog::backdrop{background:#0006}
@@ -71,9 +71,9 @@ dialog::backdrop{background:#0006}
   </section>
   <section id="panel" class="page hidden">
     <div class="tabs" role="tablist" aria-label="Բաժիններ">
-      <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ</button>
-      <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span id="ptBadge"></span></button>
-      <button class="tab" role="tab" type="button" data-atab="messages" aria-selected="false">Հաղորդագրություններ</button>
+      <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ <span class="tbadge" id="bClients" hidden></span></button>
+      <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span class="tbadge" id="ptBadge" hidden></span></button>
+      <button class="tab" role="tab" type="button" data-atab="messages" aria-selected="false">Հաղորդագրություններ <span class="tbadge" id="bMsgs" hidden></span></button>
     </div>
     <div data-apane="private" hidden>
     <h2 id="private" style="margin:8px 0 6px;font-size:24px">Մասնավոր մրցույթներ <span class="small muted" id="ptN"></span></h2>
@@ -117,6 +117,31 @@ const A = APP, $ = id => document.getElementById(id);
 let all = [], cur = null;
 const show = id => ["login", "panel"].forEach(x => $(x).classList.toggle("hidden", x !== id));
 
+// Yerevan time of an ISO timestamp
+const fmtTime = iso => new Date(iso).toLocaleTimeString("hy-AM", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit", hour12: false });
+// "not looked at yet": per tab, the time this browser last opened it; counts what arrived after that
+const SEEN_KEY = t => "adm_seen_" + t;
+const seenAt = {}, prevSeen = {};
+for (const t of ["clients", "messages"]) {
+  let v = null; try { v = localStorage.getItem(SEEN_KEY(t)); } catch (e) {}
+  if (!v) { v = new Date().toISOString(); try { localStorage.setItem(SEEN_KEY(t), v); } catch (e) {} }
+  seenAt[t] = prevSeen[t] = v;
+}
+const isNew = (t, iso) => !!prevSeen[t] && iso > prevSeen[t];
+let msgsData = [];
+function badge(id, n) { const b = $(id); if (!b) return; b.textContent = n; b.hidden = !n; }
+function refreshBadges() {
+  badge("bClients", (all || []).filter(s => s.created_at > seenAt.clients).length);
+  badge("bMsgs", msgsData.filter(m => !m.done && m.created_at > seenAt.messages).length);
+}
+function markSeen(t) {
+  if (!(t in seenAt)) return;
+  prevSeen[t] = seenAt[t];                      // rows newer than this keep the "Նոր" tag while the page is open
+  seenAt[t] = new Date().toISOString();
+  try { localStorage.setItem(SEEN_KEY(t), seenAt[t]); } catch (e) {}
+  refreshBadges();
+}
+
 async function load() {
   if (!sb) return show("login");
   const { data: { session } } = await sb.auth.getSession();
@@ -125,7 +150,8 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
-  all = data; show("panel"); draw(); loadMsgs(); loadPrivate();
+  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate();
+  if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted
 const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն" };
@@ -139,7 +165,8 @@ function gmailReply(m) {
 }
 async function loadMsgs() {
   const { data } = await sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(100);
-  $("msgs").innerHTML = (data || []).map(m => `<tr style="${m.done ? "opacity:.5" : ""}"><td class="small">${fmtDate(m.created_at.slice(0, 10))}</td>
+  msgsData = data || []; refreshBadges();
+  $("msgs").innerHTML = (data || []).map(m => `<tr style="${m.done ? "opacity:.5" : ""}"><td class="small">${fmtDate(m.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(m.created_at)}</span>${!m.done && isNew("messages", m.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
     <td><b>${esc(m.name)}</b><br><a class="small" href="mailto:${esc(m.email)}">${esc(m.email)}</a><br><span class="small muted">${esc(m.company)} · ${esc(m.lang)}</span></td>
     <td class="small">${esc(m.topic)}</td><td class="small" style="white-space:pre-wrap;max-width:46ch">${esc(m.body)}</td>
     <td><div style="display:flex;flex-direction:column;gap:8px;align-items:stretch"><a class="btn sm" href="${gmailReply(m)}" target="_blank" rel="noopener">✉️ Պատասխանել Gmail-ով</a>
@@ -177,7 +204,7 @@ async function loadPrivate() {
   if (error) return say($("ptmsg"), error.message + " (գործարկե՞լ եք v7-private-tenders.sql-ը)", "err");
   const waiting = (data || []).filter(t => t.status === "review").length;
   $("ptN").textContent = `· սպասում է ${waiting}`;
-  $("ptBadge").textContent = waiting ? `(${waiting})` : "";
+  badge("ptBadge", waiting);
   const catOpts = sel => A.CATEGORIES.map(c => `<option value="${c[0]}"${c[0] === sel ? " selected" : ""}>${esc(c[1])}</option>`).join("");
   const html = [];
   for (const t of data || []) {
@@ -186,7 +213,7 @@ async function loadPrivate() {
     const probs = (sc.problems || []).map(x => `<li class="r">${esc(x)}</li>`).join("");
     const can = ["review", "approved", "rejected", "blocked"].includes(t.status) && !t.alert_day;
     html.push(`<article class="ptc${t.status === "blocked" || ai.recommendation === "reject" ? " bad" : ""}${["approved", "rejected"].includes(t.status) ? " done" : ""}" data-id="${t.id}">
-      <div class="meta">${fmtDate(t.created_at.slice(0, 10))} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
+      <div class="meta">${fmtDate(t.created_at.slice(0, 10))}, ${fmtTime(t.created_at)} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
       <h3>${esc(t.title)}</h3>
       <div>${t.buyer_id ? `<span class="small" style="color:var(--stamp);font-weight:700">👤 գրանցված պատվիրատու</span> · ` : ""}<b>${esc(t.company)}</b> · ՀՎՀՀ ${esc(t.tin)} ${tinBadge(t)}${t.registry_name ? ` <span class="small muted">(ռեգիստրում՝ ${esc(t.registry_name)})</span>` : ""}<br>
         <span class="small">${esc(t.contact_name)} · ${esc(t.phone)} · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · ${esc(t.lang)}</span></div>
@@ -268,7 +295,7 @@ function draw() {
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span></td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
-      <td class="small">${fmtDate(s.created_at.slice(0, 10))}</td>
+      <td class="small">${fmtDate(s.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
       <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button>
         ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
         ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}
@@ -353,7 +380,9 @@ function showTab(name) {
   document.querySelectorAll("[data-apane]").forEach(p => p.hidden = p.dataset.apane !== name);
   document.querySelectorAll("[data-atab]").forEach(b => b.setAttribute("aria-selected", b.dataset.atab === name));
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  if (dataReady) markSeen(name); else pendingSeen = name;
 }
+let dataReady = false, pendingSeen = null;
 document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.atab)));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1) || "clients");
