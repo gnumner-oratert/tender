@@ -236,6 +236,12 @@ rf.addEventListener("submit", async e => {
   if (!d.agree) return say(m, "Please confirm the terms.", "err");
   if (!sb) return say(m, notConfigured, "err");
   $("rgo").disabled = true; say(m, "Registering…");
+  // the same address cannot have a second account: Supabase would only re-send the old account's e-mail
+  const { data: st } = await sb.rpc("buyer_email_status", { p_email: d.email.trim() });
+  if (st === "buyer") { $("rgo").disabled = false; tab("login"); lf.email.value = d.email.trim();
+    return say($("lmsg"), "A buyer account with this e-mail already exists. Log in (or reset the password).", "err"); }
+  if (st === "subscriber") { $("rgo").disabled = false;
+    return say(m, "This e-mail already has a GnumnerAI subscriber account. Use another address for the buyer account (e.g. your procurement department's).", "err"); }
   const { error } = await sb.auth.signUp({ email: d.email.trim(), password: d.password, options: {
     emailRedirectTo: new URL("post-tender.html", location.href).href,
     data: { role: "buyer", company: d.company.trim(), tin: d.tin.trim(), contact_name: d.contact.trim(), phone: phoneValue(rf.phone), lang: LANG } } });
