@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9bbbb469">
+<link rel="stylesheet" href="app.css?v=e278238c">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -48,6 +48,11 @@
 .kpis .card b{display:block;font-size:28px}#panel .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
 #panel .tools label{min-width:200px}td .btn{min-height:36px;padding:6px 12px;font-size:14px}dialog{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);max-width:460px;width:92vw}
 dialog::backdrop{background:#0006}
+.ptc{border:1px solid var(--rule);border-left:4px solid var(--stamp);border-radius:4px;background:var(--sheet);padding:16px 18px;margin:0 0 14px;display:grid;gap:10px}
+.ptc.bad{border-left-color:var(--flag)}.ptc.done{opacity:.6}.ptc h3{font-size:20px}.ptc .meta{font-size:14px;color:var(--ink-2)}
+.ptc .flags{margin:0;padding-left:20px;font-size:14.5px}.ptc .flags li.r{color:var(--flag)}.ptc .flags li.w{color:var(--warn)}
+.ptc .rec{font-weight:700}.ptc .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ptc .acts label{min-width:220px}
+.ptc .files a{margin-right:12px;font-size:14px}.ptc details{font-size:14px}.ptc pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 #rows select{width:175px;padding:7px 8px;font-size:14px}#rows td:nth-child(3){min-width:140px;max-width:200px}#rows td{padding:10px 6px}
 #rows td:last-child{min-width:150px}#rows td:last-child .btn{display:block;width:100%;margin:0 0 6px;white-space:nowrap}</style>
 <div class="wrap">
@@ -63,6 +68,11 @@ dialog::backdrop{background:#0006}
   </section>
   <section id="panel" class="page hidden">
     <div class="kpis" id="kpis"></div>
+    <h2 id="private" style="margin:8px 0 6px">Մասնավոր մրցույթներ <span class="small muted" id="ptN"></span></h2>
+    <p class="small muted" style="margin:0 0 12px">Ֆայլերը բացեք բրաուզերում։ Word/Excel-ում «Enable content / մակրոներ» երբեք մի միացրեք։ AI-ի գնահատականը խորհուրդ է, վերջնական որոշումը ձերն է։
+      <label class="chk" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="ptAll"><span>Ցույց տալ նաև որոշվածները</span></label></p>
+    <div id="pts"></div>
+    <div class="msg" id="ptmsg" role="status"></div>
     <div class="tools">
       <label>Որոնում<input type="text" id="q" placeholder="Անվանում, ՀՎՀՀ, էլ. փոստ"></label>
       <label>Կարգավիճակ<select id="fs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="paused">Դադարեցված</option><option value="expired">Ժամկետն անցել է</option><option value="check">Ստուգման կարիք (ՀՎՀՀ, կրկնվող)</option></select></label>
@@ -101,7 +111,7 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
-  all = data; show("panel"); draw(); loadMsgs();
+  all = data; show("panel"); draw(); loadMsgs(); loadPrivate();
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted
 const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն" };
@@ -122,6 +132,68 @@ async function loadMsgs() {
     <button class="btn alt sm" data-done="${m.id}" data-v="${!m.done}">${m.done ? "Վերաբացել" : "Պատասխանված"}</button></div></td></tr>`).join("")
     || `<tr><td colspan="5" class="muted">Հաղորդագրություններ չկան</td></tr>`;
 }
+
+// ---------- private tenders (post-tender.html) ----------
+const PT_ST = { uploading: "բեռնվում է", unconfirmed: "սպասում է էլ. հաստատման", checking: "ստուգվում է (AI, հակավիրուս)", review: "սպասում է ձեր որոշմանը",
+  approved: "հաստատված", rejected: "մերժված", blocked: "արգելափակված (վտանգավոր ֆայլ)", expired: "ժամկետանց" };
+const REC = { approve: ["✅ Առաջարկ՝ հաստատել", "var(--ok)"], review: ["🔎 Առաջարկ՝ ուշադիր ստուգել", "var(--warn)"], reject: ["⛔ Առաջարկ՝ մերժել", "var(--flag)"] };
+async function signed(path) {
+  const { data } = await sb.storage.from("private-tenders").createSignedUrl(path, 600);
+  return data ? data.signedUrl : "";
+}
+async function loadPrivate() {
+  const allOn = $("ptAll").checked;
+  let q = sb.from("private_tenders").select("*").order("created_at", { ascending: false }).limit(60);
+  if (!allOn) q = q.in("status", ["review", "blocked", "checking", "unconfirmed"]);
+  const { data, error } = await q;
+  if (error) return say($("ptmsg"), error.message + " (գործարկե՞լ եք v7-private-tenders.sql-ը)", "err");
+  $("ptN").textContent = `· սպասում է ${(data || []).filter(t => t.status === "review").length}`;
+  const catOpts = sel => A.CATEGORIES.map(c => `<option value="${c[0]}"${c[0] === sel ? " selected" : ""}>${esc(c[1])}</option>`).join("");
+  const html = [];
+  for (const t of data || []) {
+    const ai = t.ai || {}, sc = t.scan || {}, rec = REC[ai.recommendation];
+    const flags = (ai.flags || []).map(f => `<li class="${f.level === "red" ? "r" : f.level === "warn" ? "w" : ""}">${esc(f.text)}</li>`).join("");
+    const probs = (sc.problems || []).map(x => `<li class="r">${esc(x)}</li>`).join("");
+    const can = ["review", "approved", "rejected", "blocked"].includes(t.status) && !t.alert_day;
+    html.push(`<article class="ptc${t.status === "blocked" || ai.recommendation === "reject" ? " bad" : ""}${["approved", "rejected"].includes(t.status) ? " done" : ""}" data-id="${t.id}">
+      <div class="meta">${fmtDate(t.created_at.slice(0, 10))} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
+      <h3>${esc(t.title)}</h3>
+      <div><b>${esc(t.company)}</b> · ՀՎՀՀ ${esc(t.tin)} ${tinBadge(t)}${t.registry_name ? ` <span class="small muted">(ռեգիստրում՝ ${esc(t.registry_name)})</span>` : ""}<br>
+        <span class="small">${esc(t.contact_name)} · ${esc(t.phone)} · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · ${esc(t.lang)}</span></div>
+      <div class="small">Ոլորտ՝ <b>${esc(catName(t.category))}</b>${ai.category && ai.category !== t.category ? ` · AI-ն առաջարկում է՝ <b>${esc(catName(ai.category))}</b>` : ""} · Վերջնաժամկետ՝ <b>${fmtDate(t.deadline)}</b></div>
+      ${ai.summary ? `<div><b>Ինչ են գնում.</b> ${esc(ai.summary)}</div>` : ""}
+      ${rec ? `<div class="rec" style="color:${rec[1]}">${rec[0]}${ai.reason ? ` — <span style="font-weight:400">${esc(ai.reason)}</span>` : ""}</div>` : ""}
+      ${flags || probs ? `<ul class="flags">${probs}${flags}</ul>` : ""}
+      ${t.description ? `<details><summary>Նկարագրություն</summary><pre>${esc(t.description)}</pre></details>` : ""}
+      <div class="files" data-files='${esc(JSON.stringify({ o: t.files || [], p: t.pdfs || [] }))}'>${(t.files || []).length ? `<button class="linkbtn" data-open>📎 Բացել ֆայլերը (${(t.files || []).length})</button>` : `<span class="small muted">Ֆայլեր չկան</span>`}</div>
+      ${can ? `<div class="acts">
+        <label>Ոլորտ<select data-cat>${catOpts(ai.category || t.category)}</select></label>
+        <label style="flex:1">Մերժման պատճառ (կգնա պատվիրատուին)<input type="text" data-reason value="${esc(t.reject_reason || "")}"></label>
+        <button class="btn accent" data-ok${t.status === "blocked" ? " disabled title=\"Վտանգավոր ֆայլ\"" : ""}>Հաստատել</button>
+        <button class="btn alt" data-no>Մերժել</button></div>` : ""}
+    </article>`);
+  }
+  $("pts").innerHTML = html.join("") || `<p class="muted">Նոր մրցույթներ չկան։</p>`;
+}
+$("ptAll").onchange = loadPrivate;
+$("pts").addEventListener("click", async e => {
+  const card = e.target.closest(".ptc"); if (!card) return;
+  if (e.target.closest("[data-open]")) {
+    const box = card.querySelector(".files"), f = JSON.parse(box.dataset.files);
+    const links = [];
+    for (const x of f.o) { const u = await signed(x.path); if (u) links.push(`<a href="${esc(u)}" target="_blank" rel="noopener">📄 ${esc(x.name)}</a>`); }
+    for (const x of f.p) { const u = await signed(x.path); if (u) links.push(`<a href="${esc(u)}" target="_blank" rel="noopener">🖨 PDF՝ ${esc(x.name)}</a>`); }
+    box.innerHTML = links.join("") + ` <span class="small muted">(հղումները գործում են 10 րոպե)</span>`;
+    return;
+  }
+  const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]");
+  if (!ok && !no) return;
+  const reason = card.querySelector("[data-reason]").value.trim();
+  if (no && !reason && !confirm("Մերժե՞լ առանց պատճառի։ Պատվիրատուն կստանա ընդհանուր նամակ։")) return;
+  const { error } = await sb.rpc("admin_private_decide", { p_id: card.dataset.id, p_approve: !!ok, p_reason: reason, p_category: card.querySelector("[data-cat]").value });
+  say($("ptmsg"), error ? error.message : (ok ? "Հաստատված է։ Կգնա բաժանորդներին հաջորդ առավոտյան ծանուցման հետ։" : "Մերժված է։ Պատվիրատուն կստանա նամակ կես ժամվա ընթացքում։"), error ? "err" : "ok");
+  loadPrivate();
+});
 
 function effective(s) {
   const t = new Date().toISOString().slice(0, 10);
@@ -235,7 +307,8 @@ load();
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>
-        <a href="tools.html">Սև ցուցակ և գներ</a><a href="signup.html">Գրանցում</a></div>
+        <a href="tools.html">Սև ցուցակ և գներ</a><a href="signup.html">Գրանցում</a>
+        <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a></div>
       <div><h4>Օգտակար</h4>
         <a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>

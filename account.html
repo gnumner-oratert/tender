@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9bbbb469">
+<link rel="stylesheet" href="app.css?v=e278238c">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -83,6 +83,7 @@
       </div>
       <label class="chk"><input type="checkbox" id="emailOn"><span>Ստանալ էլ. փոստով</span></label>
       <label class="chk"><input type="checkbox" id="weeklyOn"><span>Կիրակի օրերին ստանալ շաբաթվա ամփոփում (բաց հայտերը՝ ըստ վերջնաժամկետի)</span></label>
+      <label class="chk"><input type="checkbox" id="privateOn"><span>Ստանալ մասնավոր ընկերությունների մրցույթները իմ ոլորտներով («🏢 Մասնավոր» նշումով)</span></label>
       <div class="card hidden" id="ccBox" style="margin-top:12px">
         <h3>Լրացուցիչ հասցեներ</h3>
         <p class="muted small">Կազմակերպության փաթեթ. ծանուցումները կգան նաև այս հասցեներին (մինչև 5, յուրաքանչյուրը նոր տողում)։</p>
@@ -270,6 +271,7 @@ async function loadExtras() {
   $("nlang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === (me.lang || "hy") ? " selected" : ""}>${n}</option>`).join("");
   $("emailOn").checked = me.email_on !== false;
   $("weeklyOn").checked = me.weekly_on !== false;
+  $("privateOn").checked = me.private_on !== false;
   $("ccBox").classList.toggle("hidden", !isOrgWatch(me.plan));
   $("cc").value = (me.cc || []).join("\n");
   if (isWatch(me.plan)) $("channels").before($("flagged"));
@@ -307,6 +309,10 @@ $("emailOn").onchange = async e => {
 $("weeklyOn").onchange = async e => {
   const { error } = await sb.rpc("set_weekly", { p_on: e.target.checked });
   say($("chmsg"), error ? error.message : (e.target.checked ? "Շաբաթվա ամփոփումը միացված է։" : "Շաբաթվա ամփոփումը անջատված է։"), error ? "err" : "ok");
+};
+$("privateOn").onchange = async e => {
+  const { error } = await sb.rpc("set_private_on", { p_on: e.target.checked });
+  say($("chmsg"), error ? error.message : (e.target.checked ? "Մասնավոր մրցույթները միացված են։" : "Մասնավոր մրցույթները անջատված են։"), error ? "err" : "ok");
 };
 $("ccf").addEventListener("submit", async e => {
   e.preventDefault();
@@ -375,7 +381,8 @@ if (recovering) show("reset"); else load();
       </div>
       <div><h4>Ծառայություն</h4>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Գներ</a>
-        <a href="tools.html">Սև ցուցակ և գներ</a><a href="signup.html">Գրանցում</a></div>
+        <a href="tools.html">Սև ցուցակ և գներ</a><a href="signup.html">Գրանցում</a>
+        <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a></div>
       <div><h4>Օգտակար</h4>
         <a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>
