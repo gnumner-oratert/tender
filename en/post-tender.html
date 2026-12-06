@@ -201,7 +201,9 @@ f.addEventListener("submit", async e => {
     say(msg, /too many/.test(m) ? "5 tenders have already been sent today from this company or address. Try again tomorrow."
       : /bad deadline/.test(m) ? "The deadline must be between tomorrow and 6 months ahead."
       : /upload/.test(m) ? "A file could not be uploaded. Check it is a PDF, Word or Excel file under 10 MB and try again."
-      : "Could not send. Check the details and try again.", "err");
+      : /invalid/.test(m) ? "Check the fields: tax ID 8 digits, phone at least 8 digits, a valid e-mail, title at least 5 characters."
+      : "Could not send. Try again or write to us with this code: " + (err && err.code ? err.code + " " : "") + m.slice(0, 140), "err");
+    console.error("post-tender:", err);
   } finally { btn.disabled = false; }
 });
 
