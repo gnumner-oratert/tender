@@ -63,8 +63,11 @@
             <label>Contact person<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
             <label>Phone<input type="tel" name="phone" required autocomplete="tel-national"></label>
           </div>
-          <label>E-mail<input type="email" name="email" required autocomplete="email">
-            <span class="small muted">We'll send the confirmation link to this address.</span></label>
+          <div class="row2">
+            <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+            <label>Repeat the e-mail<input type="email" name="email2" required autocomplete="off"></label>
+          </div>
+          <p class="small muted" id="emailHint" style="margin:0">We'll send the confirmation link to this address.</p>
           <p class="small muted" style="margin:0">The contact person, phone and e-mail are shown to suppliers with the tender so they can reach you.</p>
         </fieldset>
 
@@ -130,6 +133,27 @@ const today = yer(new Date());
 const dl = document.getElementById("dl");
 dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
 
+// common e-mail domain typos: suggest the right one
+const DOMAINS = ["gmail.com", "mail.ru", "yandex.ru", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "bk.ru", "list.ru", "inbox.ru", "rambler.ru"];
+const TYPO = { "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com", "gmail.ru": "gmail.com", "gmail.am": "gmail.com", "gmaill.com": "gmail.com", "mail.r": "mail.ru", "mial.ru": "mail.ru", "yandex.r": "yandex.ru",
+  "yahooo.com": "yahoo.com", "outlok.com": "outlook.com", "hotmial.com": "hotmail.com" };
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length]; }
+function suggest(email) {
+  const m = (email || "").trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); if (!m) return "";
+  const dom = m[2]; if (DOMAINS.includes(dom)) return "";
+  const fix = TYPO[dom] || DOMAINS.find(x => lev(dom, x) === 1);
+  return fix ? m[1] + "@" + fix : "";
+}
+const hint = document.getElementById("emailHint"), hintText = hint.innerHTML;
+f.email.addEventListener("blur", () => {
+  const s2 = suggest(f.email.value);
+  hint.innerHTML = s2 ? `Did you mean <button type="button" class="linkbtn" id="useSug">${esc(s2)}</button>?` : hintText;
+  const b = document.getElementById("useSug"); if (b) b.onclick = () => { f.email.value = s2; hint.innerHTML = hintText; };
+});
+
 const ext = n => (n.split(".").pop() || "").toLowerCase();
 const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 function addFiles(list) {
@@ -168,7 +192,8 @@ f.addEventListener("submit", async e => {
   if (!/^\d{8}$/.test((d.tin || "").trim())) return say(msg, "The tax ID is 8 digits.", "err");
   if ((d.contact || "").trim().length < 2) return say(msg, "Enter the contact person.", "err");
   if (!phoneValid(f.phone)) return say(msg, "Enter the full phone number.", "err");
-  if (!/^\S+@\S+\.\S+$/.test(d.email || "")) return say(msg, "Invalid e-mail address.", "err");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((d.email || "").trim())) return say(msg, "Invalid e-mail address.", "err");
+  if ((d.email || "").trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "The e-mail addresses do not match. Check for typos.", "err");
   if ((d.title || "").trim().length < 5) return say(msg, "Write what you are buying.", "err");
   if (!d.category) return say(msg, "Choose the industry.", "err");
   if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "The deadline must be between tomorrow and 6 months ahead.", "err");
@@ -194,8 +219,13 @@ f.addEventListener("submit", async e => {
     const fin = await sb.rpc("finish_private_tender", { p_id: id, p_token: upload_token });
     if (fin.error) throw fin.error;
     done(`<h2>One step left: confirm your e-mail</h2>
-      <p>Within about an hour <b>${esc(d.email)}</b> you'll get an e-mail with a confirmation link. Click it and we'll start checking.</p>
-      <p class="small muted">Can't find it? Check the spam folder or write to us: <a href="contact.html">Contact</a></p>`);
+      <p>Usually within 10–30 minutes <b>${esc(d.email)}</b> you'll get an e-mail with a confirmation link. Click it and we'll start checking.</p>
+      <p class="small muted">Can't find it? Check the spam folder or write to us: <a href="contact.html">Contact</a></p>
+      <p class="small">Typed the address wrong? <button type="button" class="linkbtn" id="fixMail">Fix it and send again</button></p>`);
+    document.getElementById("fixMail").onclick = () => {
+      document.getElementById("doneView").classList.add("hidden"); document.getElementById("formView").classList.remove("hidden");
+      say(msg, "", ""); f.email.focus(); f.email.select();
+    };
   } catch (err) {
     const m = String(err && err.message || err);
     say(msg, /too many/.test(m) ? "5 tenders have already been sent today from this company or address. Try again tomorrow."
