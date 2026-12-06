@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=e278238c">
+<link rel="stylesheet" href="../app.css?v=2872b2c6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -46,39 +46,97 @@
 <main id="main">
 <div class="wrap">
   <header class="phead">
-    <h1>Post your tender</h1>
-    <p class="lede">Buying goods, works or services? Send us the tender and suppliers in that industry get it in the next morning's alert.</p>
+    <h1 id="ph">Post your tender</h1>
+    <p class="lede" id="plede">Buying goods, works or services? Register once and suppliers in that industry will get your tenders in their morning alert.</p>
     <p class="launch-note"><b>Launch period:</b> posting is free.</p>
   </header>
 
-  <div class="contact post" id="formView">
+  <!-- not signed in: log in / register -->
+  <div class="contact post hidden" id="vGuest">
     <div class="formsheet">
-      <form id="pf" novalidate>
-        <fieldset><legend>Buyer</legend>
-          <div class="row2">
-            <label>Company name<input type="text" name="company" required autocomplete="organization" maxlength="200"></label>
-            <label>Tax ID (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
-          </div>
-          <div class="row2">
-            <label>Contact person<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
-            <label>Phone<input type="tel" name="phone" required autocomplete="tel-national"></label>
-          </div>
-          <div class="row2">
-            <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
-            <label>Repeat the e-mail<input type="email" name="email2" required autocomplete="off"></label>
-          </div>
-          <p class="small muted" id="emailHint" style="margin:0">We'll send the confirmation link to this address.</p>
-          <p class="small muted" style="margin:0">The contact person, phone and e-mail are shown to suppliers with the tender so they can reach you.</p>
-        </fieldset>
+      <div class="seg tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-tab="login" aria-selected="true">Log in</button>
+        <button type="button" class="tab" role="tab" data-tab="reg" aria-selected="false">Register</button>
+      </div>
 
-        <fieldset><legend>Tender</legend>
+      <form id="lf" novalidate>
+        <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+          <button class="btn accent" type="submit">Log in</button>
+          <button type="button" class="linkbtn" id="forgot">Forgot your password?</button>
+        </div>
+        <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+        <p class="small muted">No account yet? <button type="button" class="linkbtn" data-goto="reg">Register</button></p>
+      </form>
+
+      <form id="rf" class="hidden" novalidate>
+        <div class="row2">
+          <label>Company name<input type="text" name="company" required autocomplete="organization" maxlength="200"></label>
+          <label>Tax ID (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
+        </div>
+        <div class="row2">
+          <label>Contact person<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
+          <label>Phone<input type="tel" name="phone" required autocomplete="tel-national"></label>
+        </div>
+        <div class="row2">
+          <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+          <label>Repeat the e-mail<input type="email" name="email2" required autocomplete="off"></label>
+        </div>
+        <p class="small muted" id="emailHint" style="margin:0">We'll send the confirmation link to this address.</p>
+        <div class="row2">
+          <label>Password (at least 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Repeat the password<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+        </div>
+        <p class="small muted" style="margin:0">The contact person, phone and e-mail are shown to suppliers with your tenders. We check the tax ID in the state register. This account is only for posting tenders; alert subscriptions are separate.</p>
+        <label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="terms.html#buyers">terms for buyers</a>.</span></label>
+        <div><button class="btn accent" type="submit" id="rgo">Register</button></div>
+        <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <aside class="card how">
+      <h3>How it works</h3>
+      <ol class="hsteps">
+        <li><b>You register once</b> and confirm your e-mail.</li>
+        <li><b>You add a tender:</b> just the title, industry, deadline, description and files.</li>
+        <li><b>We check it</b> the files with an antivirus and the content by hand, and translate the description into three languages.</li>
+        <li><b>We send it to suppliers</b> the next morning, and you see how many received it.</li>
+      </ol>
+      <p class="small muted">Suppliers bid directly to you, the way you specify. GnumnerAI only distributes the notice and takes no part in the selection.</p>
+    </aside>
+  </div>
+
+  <!-- signed in buyer -->
+  <div class="hidden" id="vBuyer">
+    <div class="buyerbar">
+      <div><b id="bCompany"></b> <span class="small muted" id="bTin"></span><br><span class="small" id="bContact"></span></div>
+      <div class="acts2">
+        <button type="button" class="btn alt sm" id="editProfile">My details</button>
+        <button type="button" class="linkbtn" id="out">Log out</button>
+      </div>
+    </div>
+    <form id="prf" class="formsheet hidden" novalidate style="margin-bottom:24px">
+      <div class="row2">
+        <label>Contact person<input type="text" name="contact" required maxlength="120"></label>
+        <label>Phone<input type="tel" name="phone" required></label>
+      </div>
+      <label style="max-width:320px">E-mail language<select name="lang"><option value="hy">Հայերեն</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+      <p class="small muted" style="margin:0">To change the company name, tax ID or e-mail, write to us: <a href="contact.html">Contact</a></p>
+      <div><button class="btn" type="submit">Save</button></div>
+      <div class="msg" id="prmsg" role="status"></div>
+    </form>
+
+    <div class="contact post">
+      <div class="formsheet">
+        <h2 style="font-size:clamp(24px,2.6vw,32px)">New tender</h2>
+        <form id="pf" novalidate>
           <label>What you are buying (title)<input type="text" name="title" required maxlength="300" placeholder="E.g. purchase of 40 laptops"></label>
           <div class="row2">
             <label>Industry<select name="category" id="cat" required></select></label>
             <label>Bid deadline<input type="date" name="deadline" id="dl" required></label>
           </div>
-          <label>Description<textarea name="description" rows="6" maxlength="6000" placeholder="Quantity, requirements, delivery time and place, how to submit a bid."></textarea></label>
-
+          <label>Description<textarea name="description" rows="7" maxlength="6000" placeholder="Quantity, requirements, delivery time and place, how to submit a bid."></textarea>
+            <span class="small muted">Write in Armenian, Russian or English: we translate into the other languages and fix typos without changing numbers or requirements.</span></label>
           <div class="files">
             <span class="flabel">Files (optional)</span>
             <label class="drop" id="drop">
@@ -89,51 +147,59 @@
             <ul class="flist" id="flist"></ul>
             <p class="small muted">Archives (ZIP, RAR) and files with macros are not accepted. Suppliers receive the files as PDF with a small GnumnerAI mark at the bottom of the page.</p>
           </div>
-        </fieldset>
-
-        <label class="chk"><input type="checkbox" name="agree"><span>I confirm I am authorised to publish this tender and agree to the <a href="terms.html#buyers">terms for buyers</a>.</span></label>
-        <div><button class="btn accent" type="submit" id="go">Send the tender</button></div>
-        <div class="msg" id="msg" role="status" aria-live="polite"></div>
-      </form>
+          <div><button class="btn accent" type="submit" id="go">Send for review</button></div>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <aside class="card">
+        <h3 style="margin-bottom:12px">My tenders</h3>
+        <ul class="mylist" id="mine"><li class="muted small">Loading…</li></ul>
+      </aside>
     </div>
-
-    <aside class="card how">
-      <h3>How it works</h3>
-      <ol class="hsteps">
-        <li><b>You send the tender</b> and confirm your e-mail with the link we send.</li>
-        <li><b>We check it</b> the tax ID in the state register, the files with an antivirus and the content by hand, usually within a working day.</li>
-        <li><b>We send it to suppliers</b> in that industry in the morning alert, marked “Private”.</li>
-        <li><b>You get a report</b> showing how many suppliers it went to.</li>
-      </ol>
-      <p class="small muted">Suppliers bid directly to you, the way you specify. GnumnerAI only distributes the notice and takes no part in the selection.</p>
-    </aside>
   </div>
 
-  <div class="formsheet hidden" id="doneView">
-    <div class="done-box" id="doneBox"></div>
+  <!-- signed in, but as a subscriber -->
+  <div class="formsheet hidden" id="vNotBuyer">
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">This is a subscriber account</h2>
+    <p>Posting tenders needs a separate buyer account with a different e-mail. Log out and register as a buyer.</p>
+    <p><button type="button" class="btn" id="out2">Log out</button> <a class="btn alt" href="account.html">My subscriber account</a></p>
   </div>
+
+  <!-- messages: check your e-mail, new password, legacy confirmation link -->
+  <div class="formsheet hidden" id="vInfo"><div class="done-box" id="infoBox"></div></div>
+  <form class="formsheet hidden" id="vReset" novalidate>
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">New password</h2>
+    <div class="row2">
+      <label>Password (at least 8 characters)<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+      <label>Repeat the password<input type="password" name="password2" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <div><button class="btn accent" type="submit">Save</button></div>
+    <div class="msg" id="rsmsg" role="status"></div>
+  </form>
 </div>
 <script>
-const f = document.getElementById("pf"), msg = document.getElementById("msg"), fi = document.getElementById("fi"), flist = document.getElementById("flist");
+const $ = id => document.getElementById(id);
+const VIEWS = ["vGuest", "vBuyer", "vNotBuyer", "vInfo", "vReset"];
+const view = id => VIEWS.forEach(v => $(v).classList.toggle("hidden", v !== id));
+const lf = $("lf"), rf = $("rf"), f = $("pf"), msg = $("msg"), fi = $("fi"), flist = $("flist");
 const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024;
 const TYPES = { pdf: "application/pdf", doc: "application/msword", xls: "application/vnd.ms-excel",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-let files = [];
+let files = [], me = null;
 
-document.getElementById("cat").innerHTML = `<option value="">Choose the industry</option>` +
-  APP.CATEGORIES.filter(c => c[0] !== "other").map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("") +
-  `<option value="other">${esc(catName("other"))}</option>`;
-phoneField(f.phone);
+function info(html) { $("infoBox").innerHTML = html; view("vInfo"); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
-// deadline: from tomorrow to 180 days ahead (Yerevan date)
-const yer = d => new Date(d.getTime() + (d.getTimezoneOffset() + 240) * 60000);
-const iso = d => d.toISOString().slice(0, 10);
-const today = yer(new Date());
-const dl = document.getElementById("dl");
-dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
+// ---------- tabs ----------
+function tab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  lf.classList.toggle("hidden", t !== "login"); rf.classList.toggle("hidden", t !== "reg");
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => tab(b.dataset.goto));
+phoneField(rf.phone);
 
-// common e-mail domain typos: suggest the right one
+// ---------- e-mail typos ----------
 const DOMAINS = ["gmail.com", "mail.ru", "yandex.ru", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "bk.ru", "list.ru", "inbox.ru", "rambler.ru"];
 const TYPO = { "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gamil.com": "gmail.com",
   "gnail.com": "gmail.com", "gmail.ru": "gmail.com", "gmail.am": "gmail.com", "gmaill.com": "gmail.com", "mail.r": "mail.ru", "mial.ru": "mail.ru", "yandex.r": "yandex.ru",
@@ -147,21 +213,126 @@ function suggest(email) {
   const fix = TYPO[dom] || DOMAINS.find(x => lev(dom, x) === 1);
   return fix ? m[1] + "@" + fix : "";
 }
-const hint = document.getElementById("emailHint"), hintText = hint.innerHTML;
-f.email.addEventListener("blur", () => {
-  const s2 = suggest(f.email.value);
+const hint = $("emailHint"), hintText = hint.innerHTML;
+rf.email.addEventListener("blur", () => {
+  const s2 = suggest(rf.email.value);
   hint.innerHTML = s2 ? `Did you mean <button type="button" class="linkbtn" id="useSug">${esc(s2)}</button>?` : hintText;
-  const b = document.getElementById("useSug"); if (b) b.onclick = () => { f.email.value = s2; hint.innerHTML = hintText; };
+  const b = $("useSug"); if (b) b.onclick = () => { rf.email.value = s2; hint.innerHTML = hintText; };
+});
+const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((v || "").trim());
+
+// ---------- register ----------
+rf.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(rf)), m = $("rmsg");
+  if ((d.company || "").trim().length < 2) return say(m, "Enter the company name.", "err");
+  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(m, "The tax ID is 8 digits.", "err");
+  if ((d.contact || "").trim().length < 2) return say(m, "Enter the contact person.", "err");
+  if (!phoneValid(rf.phone)) return say(m, "Enter the full phone number.", "err");
+  if (!emailOk(d.email)) return say(m, "Invalid e-mail address.", "err");
+  if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(m, "The e-mail addresses do not match. Check for typos.", "err");
+  if ((d.password || "").length < 8) return say(m, "The password needs at least 8 characters.", "err");
+  if (d.password !== d.password2) return say(m, "The passwords don't match.", "err");
+  if (!d.agree) return say(m, "Please confirm the terms.", "err");
+  if (!sb) return say(m, notConfigured, "err");
+  $("rgo").disabled = true; say(m, "Registering…");
+  const { error } = await sb.auth.signUp({ email: d.email.trim(), password: d.password, options: {
+    emailRedirectTo: new URL("post-tender.html", location.href).href,
+    data: { role: "buyer", company: d.company.trim(), tin: d.tin.trim(), contact_name: d.contact.trim(), phone: phoneValue(rf.phone), lang: LANG } } });
+  $("rgo").disabled = false;
+  if (error) return say(m, /registered|exists/i.test(error.message) ? "An account with this e-mail already exists. Log in or use another address." : "Registration failed: " + error.message, "err");
+  info(`<h2>Confirm your e-mail</h2>
+    <p>We sent an e-mail to <b>${esc(d.email.trim())}</b>. Click the link in it and you can start posting tenders.</p>
+    <p class="small muted">Can't find it? Check the spam folder.</p>
+    <p class="small">Typed the address wrong? <button type="button" class="linkbtn" id="fixMail">Register with another address</button></p>`);
+  $("fixMail").onclick = () => { view("vGuest"); tab("reg"); say(m, ""); rf.email.value = rf.email2.value = ""; rf.email.focus(); };
 });
 
+// ---------- log in, forgot, reset ----------
+lf.addEventListener("submit", async e => {
+  e.preventDefault(); const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const d = Object.fromEntries(new FormData(lf));
+  say(m, "Logging in…");
+  const { error } = await sb.auth.signInWithPassword({ email: d.email.trim(), password: d.password });
+  if (error) return say(m, /confirm/i.test(error.message) ? "Confirm your e-mail first using the link we sent." : "Wrong e-mail or password.", "err");
+  say(m, ""); load();
+});
+$("forgot").onclick = async () => {
+  const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const email = lf.email.value.trim();
+  if (!email) return say(m, "Enter your e-mail first.", "err");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("post-tender.html", location.href).href });
+  say(m, error ? error.message : "If this address is registered, we sent a reset link.", error ? "err" : "ok");
+};
+$("vReset").addEventListener("submit", async e => {
+  e.preventDefault(); const t = e.target, m = $("rsmsg");
+  if (t.password.value.length < 8) return say(m, "At least 8 characters.", "err");
+  if (t.password.value !== t.password2.value) return say(m, "The passwords don't match.", "err");
+  const { error } = await sb.auth.updateUser({ password: t.password.value });
+  if (error) return say(m, error.message, "err");
+  say(m, "Password changed.", "ok"); setTimeout(load, 800);
+});
+const logout = async () => { await sb.auth.signOut(); location.replace("post-tender.html"); };
+$("out").onclick = logout; $("out2").onclick = logout;
+
+// ---------- buyer area ----------
+$("cat").innerHTML = `<option value="">Choose the industry</option>` +
+  APP.CATEGORIES.filter(c => c[0] !== "other").map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("") +
+  `<option value="other">${esc(catName("other"))}</option>`;
+const yer = d => new Date(d.getTime() + (d.getTimezoneOffset() + 240) * 60000);
+const iso = d => d.toISOString().slice(0, 10);
+const today = yer(new Date()), dl = $("dl");
+dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
+
+const ST = {
+  checking: ["Being checked", "var(--ink-2)"], review: ["Being checked", "var(--ink-2)"],
+  unconfirmed: ["Awaiting confirmation", "var(--ink-2)"],
+  approved: ["Approved, goes out in the morning", "var(--ok)"],
+  rejected: ["Rejected", "var(--flag)"], blocked: ["A file failed the check", "var(--flag)"],
+  expired: ["Expired", "var(--ink-2)"] };
+async function loadMine() {
+  const { data, error } = await sb.rpc("buyer_my_tenders");
+  if (error) { $("mine").innerHTML = `<li class="small" style="color:var(--flag)">${esc(error.message)}</li>`; return; }
+  $("mine").innerHTML = (data || []).map(t => {
+    let [label, col] = ST[t.status] || [t.status, "var(--ink-2)"];
+    if (t.status === "approved" && t.alert_day) { label = `Sent to ${t.sent_count ?? 0} suppliers, ${fmtDate(t.alert_day)}`; col = "var(--ok)"; }
+    return `<li><div class="t">${esc(t.title)}</div>
+      <div class="small muted">${esc(catName(t.category))} · until ${fmtDate(t.deadline)}${t.files ? ` · 📎 ${t.files}` : ""}</div>
+      <div class="small" style="color:${col};font-weight:700">${label}</div>
+      ${t.status === "rejected" && t.reject_reason ? `<div class="small">${esc(t.reject_reason)}</div>` : ""}</li>`;
+  }).join("") || `<li class="muted small">No tenders yet. Add the first one with the form.</li>`;
+}
+function showMe() {
+  $("bCompany").textContent = me.company;
+  const tinSt = { ok: "✓", mismatch: "≠", notfound: "✗", pending: "…" }[me.tin_status] || "";
+  $("bTin").textContent = `Tax ID ${me.tin} ${tinSt}`;
+  $("bContact").textContent = `${me.contact_name} · ${me.phone} · ${me.email}`;
+  $("ph").textContent = "My tenders";
+  $("plede").textContent = "Add a new tender: once checked, it goes to suppliers in that industry the next morning.";
+}
+const prf = $("prf");
+phoneField(prf.phone);
+$("editProfile").onclick = () => {
+  prf.classList.toggle("hidden");
+  prf.contact.value = me.contact_name; phoneSet(prf.phone, me.phone); prf.lang.value = me.lang || "hy";
+};
+prf.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (prf.contact.value.trim().length < 2 || !phoneValid(prf.phone)) return say($("prmsg"), "Check the name and phone.", "err");
+  const { error } = await sb.rpc("buyer_update_profile", { p_contact: prf.contact.value, p_phone: phoneValue(prf.phone), p_lang: prf.lang.value });
+  if (error) return say($("prmsg"), error.message, "err");
+  say($("prmsg"), "Saved.", "ok"); load();
+});
+
+// files
 const ext = n => (n.split(".").pop() || "").toLowerCase();
 const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 function addFiles(list) {
   for (const x of list) {
     const e = ext(x.name);
-    if (!TYPES[e]) { say(msg, `${esc(x.name)}՝ only PDF, Word and Excel files are allowed.`, "err"); continue; }
-    if (x.size > MAX_SIZE) { say(msg, `${esc(x.name)}՝ the file is over 10 MB.`, "err"); continue; }
-    if (x.size === 0) { say(msg, `${esc(x.name)}՝ the file is empty.`, "err"); continue; }
+    if (!TYPES[e]) { say(msg, `${x.name}՝ only PDF, Word and Excel files are allowed.`, "err"); continue; }
+    if (x.size > MAX_SIZE) { say(msg, `${x.name}՝ the file is over 10 MB.`, "err"); continue; }
+    if (x.size === 0) { say(msg, `${x.name}՝ the file is empty.`, "err"); continue; }
     if (files.length >= MAX_FILES) { say(msg, "At most 5 files.", "err"); break; }
     if (!files.some(y => y.name === x.name && y.size === x.size)) files.push(x);
   }
@@ -173,82 +344,67 @@ function draw() {
 }
 fi.addEventListener("change", () => { addFiles(fi.files); fi.value = ""; });
 flist.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { files.splice(+b.dataset.i, 1); draw(); } });
-const drop = document.getElementById("drop");
+const drop = $("drop");
 ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
 
-function done(html) {
-  document.getElementById("formView").classList.add("hidden");
-  document.getElementById("doneBox").innerHTML = html;
-  document.getElementById("doneView").classList.remove("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if ((d.company || "").trim().length < 2) return say(msg, "Enter the company name.", "err");
-  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(msg, "The tax ID is 8 digits.", "err");
-  if ((d.contact || "").trim().length < 2) return say(msg, "Enter the contact person.", "err");
-  if (!phoneValid(f.phone)) return say(msg, "Enter the full phone number.", "err");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((d.email || "").trim())) return say(msg, "Invalid e-mail address.", "err");
-  if ((d.email || "").trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "The e-mail addresses do not match. Check for typos.", "err");
-  if ((d.title || "").trim().length < 5) return say(msg, "Write what you are buying.", "err");
+  if ((d.title || "").trim().length < 5) return say(msg, "Write what you are buying (at least 5 characters).", "err");
   if (!d.category) return say(msg, "Choose the industry.", "err");
   if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "The deadline must be between tomorrow and 6 months ahead.", "err");
   if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Attach a file or write a detailed description (at least 30 characters).", "err");
-  if (!d.agree) return say(msg, "Please confirm the terms.", "err");
-  if (!sb) return say(msg, notConfigured, "err");
-
-  const btn = document.getElementById("go"); btn.disabled = true;
+  const btn = $("go"); btn.disabled = true;
   try {
-    say(msg, "Sending…", "");
-    const { data, error } = await sb.rpc("create_private_tender", {
-      p_company: d.company, p_tin: d.tin.trim(), p_contact: d.contact, p_phone: phoneValue(f.phone), p_email: d.email,
-      p_title: d.title, p_category: d.category, p_deadline: d.deadline, p_description: d.description || "", p_lang: LANG });
+    say(msg, "Sending…");
+    const { data, error } = await sb.rpc("buyer_create_tender", { p_title: d.title, p_category: d.category, p_deadline: d.deadline, p_description: d.description || "", p_lang: LANG });
     if (error) throw error;
     const { id, upload_token } = data[0];
     for (let i = 0; i < files.length; i++) {
       const x = files[i], e2 = ext(x.name);
       const slug = x.name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "file";
-      say(msg, `Uploading files ${i + 1}/${files.length}…`, "");
+      say(msg, `Uploading files ${i + 1}/${files.length}…`);
       const up = await sb.storage.from("private-tenders").upload(`${id}/${i + 1}-${slug}.${e2}`, x, { contentType: TYPES[e2], upsert: false });
       if (up.error) throw new Error("upload: " + up.error.message);
     }
     const fin = await sb.rpc("finish_private_tender", { p_id: id, p_token: upload_token });
     if (fin.error) throw fin.error;
-    done(`<h2>One step left: confirm your e-mail</h2>
-      <p>Usually within 10–30 minutes <b>${esc(d.email)}</b> you'll get an e-mail with a confirmation link. Click it and we'll start checking.</p>
-      <p class="small muted">Can't find it? Check the spam folder or write to us: <a href="contact.html">Contact</a></p>
-      <p class="small">Typed the address wrong? <button type="button" class="linkbtn" id="fixMail">Fix it and send again</button></p>`);
-    document.getElementById("fixMail").onclick = () => {
-      document.getElementById("doneView").classList.add("hidden"); document.getElementById("formView").classList.remove("hidden");
-      say(msg, "", ""); f.email.focus(); f.email.select();
-    };
+    f.reset(); files = []; draw();
+    say(msg, "Sent for review. We'll e-mail you the result, usually within a working day.", "ok");
+    loadMine();
   } catch (err) {
     const m = String(err && err.message || err);
-    say(msg, /too many/.test(m) ? "5 tenders have already been sent today from this company or address. Try again tomorrow."
-      : /bad deadline/.test(m) ? "The deadline must be between tomorrow and 6 months ahead."
-      : /upload/.test(m) ? "A file could not be uploaded. Check it is a PDF, Word or Excel file under 10 MB and try again."
-      : /invalid/.test(m) ? "Check the fields: tax ID 8 digits, phone at least 8 digits, a valid e-mail, title at least 5 characters."
-      : "Could not send. Try again or write to us with this code: " + (err && err.code ? err.code + " " : "") + m.slice(0, 140), "err");
     console.error("post-tender:", err);
+    say(msg, /too many/.test(m) ? "You have already sent 5 tenders today. Try again tomorrow."
+      : /bad deadline/.test(m) ? "The deadline must be between tomorrow and 6 months ahead."
+      : /email not confirmed/.test(m) ? "Confirm your e-mail first using the link we sent."
+      : /blocked/.test(m) ? "Your account is suspended. Please write to us."
+      : /upload/.test(m) ? "A file could not be uploaded. Check it is a PDF, Word or Excel file under 10 MB and try again."
+      : "Could not send. Try again or write to us with this code: " + (err && err.code ? err.code + " " : "") + m.slice(0, 140), "err");
   } finally { btn.disabled = false; }
 });
 
-// e-mail link: post-tender.html?confirm=<token>
-(async () => {
-  const t = qs("confirm");
-  if (!t) return;
-  if (!sb) return done(`<p>${notConfigured}</p>`);
+// ---------- start ----------
+async function load() {
+  if (!sb) { view("vGuest"); return say($("lmsg"), notConfigured, "err"); }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { view("vGuest"); return; }
+  const { data } = await sb.from("buyers").select("*").eq("id", session.user.id).maybeSingle();
+  if (!data) { view("vNotBuyer"); return; }
+  me = data; showMe(); view("vBuyer"); loadMine();
+}
+// old links from the first version (e-mail confirmation of a single tender)
+async function legacyConfirm(t) {
   const { data, error } = await sb.rpc("confirm_private_tender", { p_token: t });
-  if (error) return done(`<h2>This link does not work</h2>
-    <p>It may have been copied wrongly or expired. Send the tender again or write to us.</p>
-    <p><a class="btn" href="post-tender.html">Send a tender</a></p>`);
-  done(`<h2>Thank you, your e-mail is confirmed</h2>
-    <p>«${esc(data)}» — we're checking it. We'll e-mail you the result, usually within a working day. Once approved, it goes to suppliers the next morning.</p>`);
-})();
+  info(error ? `<h2>This link does not work</h2><p>Log in or register and add the tender again.</p><p><a class="btn" href="post-tender.html">Continue</a></p>`
+    : `<h2>Thank you, your e-mail is confirmed</h2><p>«${esc(data)}» — we're checking it and will e-mail you the result.</p><p class="small">For your next tenders, <a href="post-tender.html">register</a> so you don't retype your details.</p>`);
+}
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") view("vReset"); });
+if (qs("confirm") && sb) legacyConfirm(qs("confirm"));
+else if (/type=recovery/.test(location.hash)) view("vReset");
+else load();
 </script>
 
 </main>

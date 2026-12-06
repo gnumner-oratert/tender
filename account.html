@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=e278238c">
+<link rel="stylesheet" href="app.css?v=2872b2c6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -191,6 +191,10 @@ async function load() {
   if (next === "monitor" || next === "monitor-bl") { location.replace("monitor.html" + (next === "monitor-bl" ? "#bl" : "")); return; }
   if (next === "notice" && qs("k")) { location.replace("notice.html?k=" + encodeURIComponent(qs("k"))); return; }
   const { data, error } = await sb.from("subscribers").select("*").eq("id", session.user.id).maybeSingle();
+  if (!error && !data) {   // a buyer account (post-tender.html) has no subscriber page
+    const { data: isBuyer } = await sb.rpc("is_buyer");
+    if (isBuyer) { location.replace("post-tender.html"); return; }
+  }
   if (error || !data) { show("login"); return say($("lmsg"), T.notFound + " " + (error ? error.message : ""), "err"); }
   me = data; show("acc"); render();
   loadExtras();

@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=e278238c">
+<link rel="stylesheet" href="../app.css?v=2872b2c6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -46,39 +46,97 @@
 <main id="main">
 <div class="wrap">
   <header class="phead">
-    <h1>Разместите свой тендер</h1>
-    <p class="lede">Закупаете товары, работы или услуги? Отправьте тендер — его получат поставщики вашей отрасли в утреннем уведомлении.</p>
+    <h1 id="ph">Разместите свой тендер</h1>
+    <p class="lede" id="plede">Закупаете товары, работы или услуги? Зарегистрируйтесь один раз — и ваши тендеры будут получать поставщики вашей отрасли в утреннем уведомлении.</p>
     <p class="launch-note"><b>Период запуска:</b> размещение бесплатно.</p>
   </header>
 
-  <div class="contact post" id="formView">
+  <!-- not signed in: log in / register -->
+  <div class="contact post hidden" id="vGuest">
     <div class="formsheet">
-      <form id="pf" novalidate>
-        <fieldset><legend>Заказчик</legend>
-          <div class="row2">
-            <label>Название организации<input type="text" name="company" required autocomplete="organization" maxlength="200"></label>
-            <label>ИНН (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
-          </div>
-          <div class="row2">
-            <label>Контактное лицо<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
-            <label>Телефон<input type="tel" name="phone" required autocomplete="tel-national"></label>
-          </div>
-          <div class="row2">
-            <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
-            <label>Повторите почту<input type="email" name="email2" required autocomplete="off"></label>
-          </div>
-          <p class="small muted" id="emailHint" style="margin:0">На этот адрес придёт ссылка для подтверждения.</p>
-          <p class="small muted" style="margin:0">Контактное лицо, телефон и почта будут видны поставщикам вместе с тендером, чтобы они могли связаться с вами.</p>
-        </fieldset>
+      <div class="seg tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-tab="login" aria-selected="true">Вход</button>
+        <button type="button" class="tab" role="tab" data-tab="reg" aria-selected="false">Регистрация</button>
+      </div>
 
-        <fieldset><legend>Тендер</legend>
+      <form id="lf" novalidate>
+        <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
+        <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+          <button class="btn accent" type="submit">Войти</button>
+          <button type="button" class="linkbtn" id="forgot">Забыли пароль?</button>
+        </div>
+        <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+        <p class="small muted">Нет аккаунта? <button type="button" class="linkbtn" data-goto="reg">Зарегистрироваться</button></p>
+      </form>
+
+      <form id="rf" class="hidden" novalidate>
+        <div class="row2">
+          <label>Название организации<input type="text" name="company" required autocomplete="organization" maxlength="200"></label>
+          <label>ИНН (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
+        </div>
+        <div class="row2">
+          <label>Контактное лицо<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
+          <label>Телефон<input type="tel" name="phone" required autocomplete="tel-national"></label>
+        </div>
+        <div class="row2">
+          <label>Эл. почта<input type="email" name="email" required autocomplete="email"></label>
+          <label>Повторите почту<input type="email" name="email2" required autocomplete="off"></label>
+        </div>
+        <p class="small muted" id="emailHint" style="margin:0">На этот адрес придёт ссылка для подтверждения.</p>
+        <div class="row2">
+          <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+        </div>
+        <p class="small muted" style="margin:0">Контактное лицо, телефон и почта будут видны поставщикам вместе с вашими тендерами. ИНН проверяем по госреестру. Этот аккаунт — только для размещения тендеров; подписка на уведомления оформляется отдельно.</p>
+        <label class="chk"><input type="checkbox" name="agree"><span>Согласен с <a href="terms.html#buyers">условиями для заказчиков</a>.</span></label>
+        <div><button class="btn accent" type="submit" id="rgo">Зарегистрироваться</button></div>
+        <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <aside class="card how">
+      <h3>Как это работает</h3>
+      <ol class="hsteps">
+        <li><b>Регистрируетесь один раз</b> и подтверждаете почту.</li>
+        <li><b>Добавляете тендер:</b> только заголовок, отрасль, срок, описание и файлы.</li>
+        <li><b>Мы проверяем</b> файлы антивирусом, содержание вручную и переводим описание на три языка.</li>
+        <li><b>Рассылаем поставщикам</b> следующим утром, а вы видите, скольким он ушёл.</li>
+      </ol>
+      <p class="small muted">Поставщики подают заявки напрямую вам, в указанном вами порядке. GnumnerAI только распространяет объявление и не участвует в выборе.</p>
+    </aside>
+  </div>
+
+  <!-- signed in buyer -->
+  <div class="hidden" id="vBuyer">
+    <div class="buyerbar">
+      <div><b id="bCompany"></b> <span class="small muted" id="bTin"></span><br><span class="small" id="bContact"></span></div>
+      <div class="acts2">
+        <button type="button" class="btn alt sm" id="editProfile">Мои данные</button>
+        <button type="button" class="linkbtn" id="out">Выйти</button>
+      </div>
+    </div>
+    <form id="prf" class="formsheet hidden" novalidate style="margin-bottom:24px">
+      <div class="row2">
+        <label>Контактное лицо<input type="text" name="contact" required maxlength="120"></label>
+        <label>Телефон<input type="tel" name="phone" required></label>
+      </div>
+      <label style="max-width:320px">Язык писем<select name="lang"><option value="hy">Հայերեն</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+      <p class="small muted" style="margin:0">Чтобы изменить название, ИНН или почту, напишите нам: <a href="contact.html">Контакты</a></p>
+      <div><button class="btn" type="submit">Сохранить</button></div>
+      <div class="msg" id="prmsg" role="status"></div>
+    </form>
+
+    <div class="contact post">
+      <div class="formsheet">
+        <h2 style="font-size:clamp(24px,2.6vw,32px)">Новый тендер</h2>
+        <form id="pf" novalidate>
           <label>Что закупаете (заголовок)<input type="text" name="title" required maxlength="300" placeholder="Например: закупка 40 ноутбуков"></label>
           <div class="row2">
             <label>Отрасль<select name="category" id="cat" required></select></label>
             <label>Срок подачи заявок<input type="date" name="deadline" id="dl" required></label>
           </div>
-          <label>Описание<textarea name="description" rows="6" maxlength="6000" placeholder="Количество, требования, срок и место поставки, как подать заявку."></textarea></label>
-
+          <label>Описание<textarea name="description" rows="7" maxlength="6000" placeholder="Количество, требования, срок и место поставки, как подать заявку."></textarea>
+            <span class="small muted">Можно писать на армянском, русском или английском: мы переведём на другие языки и исправим опечатки, не меняя цифры и требования.</span></label>
           <div class="files">
             <span class="flabel">Файлы (необязательно)</span>
             <label class="drop" id="drop">
@@ -89,51 +147,59 @@
             <ul class="flist" id="flist"></ul>
             <p class="small muted">Архивы (ZIP, RAR) и файлы с макросами не принимаются. Поставщики получат файлы в формате PDF с небольшой отметкой GnumnerAI внизу страницы.</p>
           </div>
-        </fieldset>
-
-        <label class="chk"><input type="checkbox" name="agree"><span>Подтверждаю, что вправе опубликовать этот тендер, и согласен с <a href="terms.html#buyers">условиями для заказчиков</a>.</span></label>
-        <div><button class="btn accent" type="submit" id="go">Отправить тендер</button></div>
-        <div class="msg" id="msg" role="status" aria-live="polite"></div>
-      </form>
+          <div><button class="btn accent" type="submit" id="go">Отправить на проверку</button></div>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <aside class="card">
+        <h3 style="margin-bottom:12px">Мои тендеры</h3>
+        <ul class="mylist" id="mine"><li class="muted small">Загрузка…</li></ul>
+      </aside>
     </div>
-
-    <aside class="card how">
-      <h3>Как это работает</h3>
-      <ol class="hsteps">
-        <li><b>Вы отправляете тендер</b> и подтверждаете почту по ссылке из письма.</li>
-        <li><b>Мы проверяем</b> ИНН по госреестру, файлы антивирусом, содержание вручную. Обычно в течение рабочего дня.</li>
-        <li><b>Рассылаем поставщикам</b> вашей отрасли в утреннем уведомлении с пометкой «Частный».</li>
-        <li><b>Получаете отчёт</b> о том, скольким поставщикам отправлено.</li>
-      </ol>
-      <p class="small muted">Поставщики подают заявки напрямую вам, в указанном вами порядке. GnumnerAI только распространяет объявление и не участвует в выборе.</p>
-    </aside>
   </div>
 
-  <div class="formsheet hidden" id="doneView">
-    <div class="done-box" id="doneBox"></div>
+  <!-- signed in, but as a subscriber -->
+  <div class="formsheet hidden" id="vNotBuyer">
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">Это аккаунт подписчика</h2>
+    <p>Для размещения тендеров нужен отдельный аккаунт заказчика с другой почтой. Выйдите и зарегистрируйтесь как заказчик.</p>
+    <p><button type="button" class="btn" id="out2">Выйти</button> <a class="btn alt" href="account.html">Мой кабинет подписчика</a></p>
   </div>
+
+  <!-- messages: check your e-mail, new password, legacy confirmation link -->
+  <div class="formsheet hidden" id="vInfo"><div class="done-box" id="infoBox"></div></div>
+  <form class="formsheet hidden" id="vReset" novalidate>
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">Новый пароль</h2>
+    <div class="row2">
+      <label>Пароль (не менее 8 символов)<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+      <label>Повторите пароль<input type="password" name="password2" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <div><button class="btn accent" type="submit">Сохранить</button></div>
+    <div class="msg" id="rsmsg" role="status"></div>
+  </form>
 </div>
 <script>
-const f = document.getElementById("pf"), msg = document.getElementById("msg"), fi = document.getElementById("fi"), flist = document.getElementById("flist");
+const $ = id => document.getElementById(id);
+const VIEWS = ["vGuest", "vBuyer", "vNotBuyer", "vInfo", "vReset"];
+const view = id => VIEWS.forEach(v => $(v).classList.toggle("hidden", v !== id));
+const lf = $("lf"), rf = $("rf"), f = $("pf"), msg = $("msg"), fi = $("fi"), flist = $("flist");
 const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024;
 const TYPES = { pdf: "application/pdf", doc: "application/msword", xls: "application/vnd.ms-excel",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-let files = [];
+let files = [], me = null;
 
-document.getElementById("cat").innerHTML = `<option value="">Выберите отрасль</option>` +
-  APP.CATEGORIES.filter(c => c[0] !== "other").map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("") +
-  `<option value="other">${esc(catName("other"))}</option>`;
-phoneField(f.phone);
+function info(html) { $("infoBox").innerHTML = html; view("vInfo"); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
-// deadline: from tomorrow to 180 days ahead (Yerevan date)
-const yer = d => new Date(d.getTime() + (d.getTimezoneOffset() + 240) * 60000);
-const iso = d => d.toISOString().slice(0, 10);
-const today = yer(new Date());
-const dl = document.getElementById("dl");
-dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
+// ---------- tabs ----------
+function tab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  lf.classList.toggle("hidden", t !== "login"); rf.classList.toggle("hidden", t !== "reg");
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => tab(b.dataset.goto));
+phoneField(rf.phone);
 
-// common e-mail domain typos: suggest the right one
+// ---------- e-mail typos ----------
 const DOMAINS = ["gmail.com", "mail.ru", "yandex.ru", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "bk.ru", "list.ru", "inbox.ru", "rambler.ru"];
 const TYPO = { "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gamil.com": "gmail.com",
   "gnail.com": "gmail.com", "gmail.ru": "gmail.com", "gmail.am": "gmail.com", "gmaill.com": "gmail.com", "mail.r": "mail.ru", "mial.ru": "mail.ru", "yandex.r": "yandex.ru",
@@ -147,21 +213,126 @@ function suggest(email) {
   const fix = TYPO[dom] || DOMAINS.find(x => lev(dom, x) === 1);
   return fix ? m[1] + "@" + fix : "";
 }
-const hint = document.getElementById("emailHint"), hintText = hint.innerHTML;
-f.email.addEventListener("blur", () => {
-  const s2 = suggest(f.email.value);
+const hint = $("emailHint"), hintText = hint.innerHTML;
+rf.email.addEventListener("blur", () => {
+  const s2 = suggest(rf.email.value);
   hint.innerHTML = s2 ? `Возможно, вы имели в виду <button type="button" class="linkbtn" id="useSug">${esc(s2)}</button>?` : hintText;
-  const b = document.getElementById("useSug"); if (b) b.onclick = () => { f.email.value = s2; hint.innerHTML = hintText; };
+  const b = $("useSug"); if (b) b.onclick = () => { rf.email.value = s2; hint.innerHTML = hintText; };
+});
+const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((v || "").trim());
+
+// ---------- register ----------
+rf.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(rf)), m = $("rmsg");
+  if ((d.company || "").trim().length < 2) return say(m, "Укажите название организации.", "err");
+  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(m, "ИНН — 8 цифр.", "err");
+  if ((d.contact || "").trim().length < 2) return say(m, "Укажите контактное лицо.", "err");
+  if (!phoneValid(rf.phone)) return say(m, "Укажите номер телефона полностью.", "err");
+  if (!emailOk(d.email)) return say(m, "Неверный адрес почты.", "err");
+  if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(m, "Адреса почты не совпадают. Проверьте опечатки.", "err");
+  if ((d.password || "").length < 8) return say(m, "Пароль — не менее 8 символов.", "err");
+  if (d.password !== d.password2) return say(m, "Пароли не совпадают.", "err");
+  if (!d.agree) return say(m, "Подтвердите условия.", "err");
+  if (!sb) return say(m, notConfigured, "err");
+  $("rgo").disabled = true; say(m, "Регистрируем…");
+  const { error } = await sb.auth.signUp({ email: d.email.trim(), password: d.password, options: {
+    emailRedirectTo: new URL("post-tender.html", location.href).href,
+    data: { role: "buyer", company: d.company.trim(), tin: d.tin.trim(), contact_name: d.contact.trim(), phone: phoneValue(rf.phone), lang: LANG } } });
+  $("rgo").disabled = false;
+  if (error) return say(m, /registered|exists/i.test(error.message) ? "С этой почтой уже есть аккаунт. Войдите или используйте другой адрес." : "Не удалось зарегистрироваться: " + error.message, "err");
+  info(`<h2>Подтвердите почту</h2>
+    <p>Мы отправили письмо на <b>${esc(d.email.trim())}</b>. Нажмите ссылку в письме, и вы сможете размещать тендеры.</p>
+    <p class="small muted">Не нашли письмо? Проверьте «Спам».</p>
+    <p class="small">Ошиблись в адресе? <button type="button" class="linkbtn" id="fixMail">Зарегистрироваться с другим адресом</button></p>`);
+  $("fixMail").onclick = () => { view("vGuest"); tab("reg"); say(m, ""); rf.email.value = rf.email2.value = ""; rf.email.focus(); };
 });
 
+// ---------- log in, forgot, reset ----------
+lf.addEventListener("submit", async e => {
+  e.preventDefault(); const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const d = Object.fromEntries(new FormData(lf));
+  say(m, "Входим…");
+  const { error } = await sb.auth.signInWithPassword({ email: d.email.trim(), password: d.password });
+  if (error) return say(m, /confirm/i.test(error.message) ? "Сначала подтвердите почту по ссылке из письма." : "Неверная почта или пароль.", "err");
+  say(m, ""); load();
+});
+$("forgot").onclick = async () => {
+  const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const email = lf.email.value.trim();
+  if (!email) return say(m, "Сначала введите почту.", "err");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("post-tender.html", location.href).href });
+  say(m, error ? error.message : "Если адрес зарегистрирован, мы отправили ссылку для восстановления.", error ? "err" : "ok");
+};
+$("vReset").addEventListener("submit", async e => {
+  e.preventDefault(); const t = e.target, m = $("rsmsg");
+  if (t.password.value.length < 8) return say(m, "Не менее 8 символов.", "err");
+  if (t.password.value !== t.password2.value) return say(m, "Пароли не совпадают.", "err");
+  const { error } = await sb.auth.updateUser({ password: t.password.value });
+  if (error) return say(m, error.message, "err");
+  say(m, "Пароль изменён.", "ok"); setTimeout(load, 800);
+});
+const logout = async () => { await sb.auth.signOut(); location.replace("post-tender.html"); };
+$("out").onclick = logout; $("out2").onclick = logout;
+
+// ---------- buyer area ----------
+$("cat").innerHTML = `<option value="">Выберите отрасль</option>` +
+  APP.CATEGORIES.filter(c => c[0] !== "other").map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("") +
+  `<option value="other">${esc(catName("other"))}</option>`;
+const yer = d => new Date(d.getTime() + (d.getTimezoneOffset() + 240) * 60000);
+const iso = d => d.toISOString().slice(0, 10);
+const today = yer(new Date()), dl = $("dl");
+dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
+
+const ST = {
+  checking: ["На проверке", "var(--ink-2)"], review: ["На проверке", "var(--ink-2)"],
+  unconfirmed: ["Ожидает подтверждения", "var(--ink-2)"],
+  approved: ["Одобрен, уйдёт утром", "var(--ok)"],
+  rejected: ["Отклонён", "var(--flag)"], blocked: ["Файл не прошёл проверку", "var(--flag)"],
+  expired: ["Истёк", "var(--ink-2)"] };
+async function loadMine() {
+  const { data, error } = await sb.rpc("buyer_my_tenders");
+  if (error) { $("mine").innerHTML = `<li class="small" style="color:var(--flag)">${esc(error.message)}</li>`; return; }
+  $("mine").innerHTML = (data || []).map(t => {
+    let [label, col] = ST[t.status] || [t.status, "var(--ink-2)"];
+    if (t.status === "approved" && t.alert_day) { label = `Отправлен ${t.sent_count ?? 0} поставщикам, ${fmtDate(t.alert_day)}`; col = "var(--ok)"; }
+    return `<li><div class="t">${esc(t.title)}</div>
+      <div class="small muted">${esc(catName(t.category))} · до ${fmtDate(t.deadline)}${t.files ? ` · 📎 ${t.files}` : ""}</div>
+      <div class="small" style="color:${col};font-weight:700">${label}</div>
+      ${t.status === "rejected" && t.reject_reason ? `<div class="small">${esc(t.reject_reason)}</div>` : ""}</li>`;
+  }).join("") || `<li class="muted small">Тендеров пока нет. Добавьте первый в форме слева.</li>`;
+}
+function showMe() {
+  $("bCompany").textContent = me.company;
+  const tinSt = { ok: "✓", mismatch: "≠", notfound: "✗", pending: "…" }[me.tin_status] || "";
+  $("bTin").textContent = `ИНН ${me.tin} ${tinSt}`;
+  $("bContact").textContent = `${me.contact_name} · ${me.phone} · ${me.email}`;
+  $("ph").textContent = "Мои тендеры";
+  $("plede").textContent = "Добавьте новый тендер: после проверки он уйдёт поставщикам вашей отрасли следующим утром.";
+}
+const prf = $("prf");
+phoneField(prf.phone);
+$("editProfile").onclick = () => {
+  prf.classList.toggle("hidden");
+  prf.contact.value = me.contact_name; phoneSet(prf.phone, me.phone); prf.lang.value = me.lang || "hy";
+};
+prf.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (prf.contact.value.trim().length < 2 || !phoneValid(prf.phone)) return say($("prmsg"), "Проверьте имя и телефон.", "err");
+  const { error } = await sb.rpc("buyer_update_profile", { p_contact: prf.contact.value, p_phone: phoneValue(prf.phone), p_lang: prf.lang.value });
+  if (error) return say($("prmsg"), error.message, "err");
+  say($("prmsg"), "Сохранено.", "ok"); load();
+});
+
+// files
 const ext = n => (n.split(".").pop() || "").toLowerCase();
 const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(b / 1024)) + " КБ";
 function addFiles(list) {
   for (const x of list) {
     const e = ext(x.name);
-    if (!TYPES[e]) { say(msg, `${esc(x.name)}՝ разрешены только файлы PDF, Word и Excel.`, "err"); continue; }
-    if (x.size > MAX_SIZE) { say(msg, `${esc(x.name)}՝ файл больше 10 МБ.`, "err"); continue; }
-    if (x.size === 0) { say(msg, `${esc(x.name)}՝ файл пустой.`, "err"); continue; }
+    if (!TYPES[e]) { say(msg, `${x.name}՝ разрешены только файлы PDF, Word и Excel.`, "err"); continue; }
+    if (x.size > MAX_SIZE) { say(msg, `${x.name}՝ файл больше 10 МБ.`, "err"); continue; }
+    if (x.size === 0) { say(msg, `${x.name}՝ файл пустой.`, "err"); continue; }
     if (files.length >= MAX_FILES) { say(msg, "Не более 5 файлов.", "err"); break; }
     if (!files.some(y => y.name === x.name && y.size === x.size)) files.push(x);
   }
@@ -173,82 +344,67 @@ function draw() {
 }
 fi.addEventListener("change", () => { addFiles(fi.files); fi.value = ""; });
 flist.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { files.splice(+b.dataset.i, 1); draw(); } });
-const drop = document.getElementById("drop");
+const drop = $("drop");
 ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
 
-function done(html) {
-  document.getElementById("formView").classList.add("hidden");
-  document.getElementById("doneBox").innerHTML = html;
-  document.getElementById("doneView").classList.remove("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if ((d.company || "").trim().length < 2) return say(msg, "Укажите название организации.", "err");
-  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(msg, "ИНН — 8 цифр.", "err");
-  if ((d.contact || "").trim().length < 2) return say(msg, "Укажите контактное лицо.", "err");
-  if (!phoneValid(f.phone)) return say(msg, "Укажите номер телефона полностью.", "err");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((d.email || "").trim())) return say(msg, "Неверный адрес почты.", "err");
-  if ((d.email || "").trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "Адреса почты не совпадают. Проверьте опечатки.", "err");
-  if ((d.title || "").trim().length < 5) return say(msg, "Напишите, что закупаете.", "err");
+  if ((d.title || "").trim().length < 5) return say(msg, "Напишите, что закупаете (не менее 5 символов).", "err");
   if (!d.category) return say(msg, "Выберите отрасль.", "err");
   if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "Срок — от завтрашнего дня до 6 месяцев.", "err");
   if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Приложите файл или напишите подробное описание (не менее 30 символов).", "err");
-  if (!d.agree) return say(msg, "Подтвердите условия.", "err");
-  if (!sb) return say(msg, notConfigured, "err");
-
-  const btn = document.getElementById("go"); btn.disabled = true;
+  const btn = $("go"); btn.disabled = true;
   try {
-    say(msg, "Отправляем…", "");
-    const { data, error } = await sb.rpc("create_private_tender", {
-      p_company: d.company, p_tin: d.tin.trim(), p_contact: d.contact, p_phone: phoneValue(f.phone), p_email: d.email,
-      p_title: d.title, p_category: d.category, p_deadline: d.deadline, p_description: d.description || "", p_lang: LANG });
+    say(msg, "Отправляем…");
+    const { data, error } = await sb.rpc("buyer_create_tender", { p_title: d.title, p_category: d.category, p_deadline: d.deadline, p_description: d.description || "", p_lang: LANG });
     if (error) throw error;
     const { id, upload_token } = data[0];
     for (let i = 0; i < files.length; i++) {
       const x = files[i], e2 = ext(x.name);
       const slug = x.name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "file";
-      say(msg, `Загружаем файлы ${i + 1}/${files.length}…`, "");
+      say(msg, `Загружаем файлы ${i + 1}/${files.length}…`);
       const up = await sb.storage.from("private-tenders").upload(`${id}/${i + 1}-${slug}.${e2}`, x, { contentType: TYPES[e2], upsert: false });
       if (up.error) throw new Error("upload: " + up.error.message);
     }
     const fin = await sb.rpc("finish_private_tender", { p_id: id, p_token: upload_token });
     if (fin.error) throw fin.error;
-    done(`<h2>Остался один шаг: подтвердите почту</h2>
-      <p>Обычно в течение 10–30 минут <b>${esc(d.email)}</b> придёт письмо со ссылкой. Нажмите её, и мы начнём проверку.</p>
-      <p class="small muted">Не нашли письмо? Проверьте «Спам» или напишите нам: <a href="contact.html">Контакты</a></p>
-      <p class="small">Ошиблись в адресе? <button type="button" class="linkbtn" id="fixMail">Исправить и отправить заново</button></p>`);
-    document.getElementById("fixMail").onclick = () => {
-      document.getElementById("doneView").classList.add("hidden"); document.getElementById("formView").classList.remove("hidden");
-      say(msg, "", ""); f.email.focus(); f.email.select();
-    };
+    f.reset(); files = []; draw();
+    say(msg, "Отправлено на проверку. О результате сообщим письмом, обычно в течение рабочего дня.", "ok");
+    loadMine();
   } catch (err) {
     const m = String(err && err.message || err);
-    say(msg, /too many/.test(m) ? "Сегодня от этой организации или адреса уже отправлено 5 тендеров. Попробуйте завтра."
-      : /bad deadline/.test(m) ? "Срок — от завтрашнего дня до 6 месяцев."
-      : /upload/.test(m) ? "Не удалось загрузить файл. Проверьте, что это PDF, Word или Excel до 10 МБ, и попробуйте снова."
-      : /invalid/.test(m) ? "Проверьте поля: ИНН — 8 цифр, телефон — не менее 8 цифр, почта — в правильном формате, заголовок — не короче 5 символов."
-      : "Не удалось отправить. Попробуйте снова или напишите нам, указав код: " + (err && err.code ? err.code + " " : "") + m.slice(0, 140), "err");
     console.error("post-tender:", err);
+    say(msg, /too many/.test(m) ? "Сегодня вы уже отправили 5 тендеров. Попробуйте завтра."
+      : /bad deadline/.test(m) ? "Срок — от завтрашнего дня до 6 месяцев."
+      : /email not confirmed/.test(m) ? "Сначала подтвердите почту по ссылке из письма."
+      : /blocked/.test(m) ? "Ваш аккаунт приостановлен. Напишите нам."
+      : /upload/.test(m) ? "Не удалось загрузить файл. Проверьте, что это PDF, Word или Excel до 10 МБ, и попробуйте снова."
+      : "Не удалось отправить. Попробуйте снова или напишите нам, указав код: " + (err && err.code ? err.code + " " : "") + m.slice(0, 140), "err");
   } finally { btn.disabled = false; }
 });
 
-// e-mail link: post-tender.html?confirm=<token>
-(async () => {
-  const t = qs("confirm");
-  if (!t) return;
-  if (!sb) return done(`<p>${notConfigured}</p>`);
+// ---------- start ----------
+async function load() {
+  if (!sb) { view("vGuest"); return say($("lmsg"), notConfigured, "err"); }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { view("vGuest"); return; }
+  const { data } = await sb.from("buyers").select("*").eq("id", session.user.id).maybeSingle();
+  if (!data) { view("vNotBuyer"); return; }
+  me = data; showMe(); view("vBuyer"); loadMine();
+}
+// old links from the first version (e-mail confirmation of a single tender)
+async function legacyConfirm(t) {
   const { data, error } = await sb.rpc("confirm_private_tender", { p_token: t });
-  if (error) return done(`<h2>Ссылка не работает</h2>
-    <p>Возможно, она скопирована с ошибкой или устарела. Отправьте тендер заново или напишите нам.</p>
-    <p><a class="btn" href="post-tender.html">Отправить тендер</a></p>`);
-  done(`<h2>Спасибо, почта подтверждена</h2>
-    <p>«${esc(data)}» — проверяем. О результате сообщим письмом, обычно в течение рабочего дня. После одобрения тендер уйдёт поставщикам следующим утром.</p>`);
-})();
+  info(error ? `<h2>Ссылка не работает</h2><p>Войдите или зарегистрируйтесь и добавьте тендер заново.</p><p><a class="btn" href="post-tender.html">Продолжить</a></p>`
+    : `<h2>Спасибо, почта подтверждена</h2><p>«${esc(data)}» — проверяем. О результате сообщим письмом.</p><p class="small">Для следующих тендеров <a href="post-tender.html">зарегистрируйтесь</a>, чтобы не вводить данные заново.</p>`);
+}
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") view("vReset"); });
+if (qs("confirm") && sb) legacyConfirm(qs("confirm"));
+else if (/type=recovery/.test(location.hash)) view("vReset");
+else load();
 </script>
 
 </main>

@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=e278238c">
+<link rel="stylesheet" href="app.css?v=2872b2c6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -52,7 +52,10 @@ dialog::backdrop{background:#0006}
 .ptc.bad{border-left-color:var(--flag)}.ptc.done{opacity:.6}.ptc h3{font-size:20px}.ptc .meta{font-size:14px;color:var(--ink-2)}
 .ptc .flags{margin:0;padding-left:20px;font-size:14.5px}.ptc .flags li.r{color:var(--flag)}.ptc .flags li.w{color:var(--warn)}
 .ptc .rec{font-weight:700}.ptc .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ptc .acts label{min-width:220px}
-.ptc .files a{margin-right:12px;font-size:14px}.ptc details{font-size:14px}.ptc pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
+.ptc .files a{margin-right:12px;font-size:14px}
+.ptc .cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.ptc .cmp2{grid-template-columns:1fr}}
+.ptc .cmp2>div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:14px;background:#fff}.ptc .cmp2 h4{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.ptc .tr{font-size:13px;color:var(--ink-2)}.ptc .usebox{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.ptc details{font-size:14px}.ptc pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 #rows select{width:175px;padding:7px 8px;font-size:14px}#rows td:nth-child(3){min-width:140px;max-width:200px}#rows td{padding:10px 6px}
 #rows td:last-child{min-width:150px}#rows td:last-child .btn{display:block;width:100%;margin:0 0 6px;white-space:nowrap}</style>
 <div class="wrap">
@@ -141,6 +144,20 @@ async function signed(path) {
   const { data } = await sb.storage.from("private-tenders").createSignedUrl(path, 600);
   return data ? data.signedUrl : "";
 }
+// buyer's text vs the AI-corrected / translated one; the admin picks what subscribers get
+function textBlock(t) {
+  const ai = t.ai || {}, hasEdit = ai.title_hy || ai.desc_hy;
+  const orig = `<b>${esc(t.title)}</b>${t.description ? `<pre>${esc(t.description)}</pre>` : ""}`;
+  if (!hasEdit) return t.description ? `<details open><summary>Նկարագրություն</summary><pre>${esc(t.description)}</pre></details>` : "";
+  const ed = `<b>${esc(ai.title_hy || t.title)}</b>${ai.desc_hy ? `<pre>${esc(ai.desc_hy)}</pre>` : ""}`;
+  const tr = ["ru", "en"].filter(l => ai["title_" + l] || ai["desc_" + l]).map(l =>
+    `<details class="tr"><summary>${l === "ru" ? "Ռուսերեն" : "Անգլերեն"} թարգմանություն</summary><b>${esc(ai["title_" + l] || "")}</b>${ai["desc_" + l] ? `<pre>${esc(ai["desc_" + l])}</pre>` : ""}</details>`).join("");
+  const can = ["review", "approved", "rejected", "blocked"].includes(t.status) && !t.alert_day;
+  return `<div class="cmp2"><div><h4>Պատվիրատուի տեքստը (${esc(ai.lang || "?")})</h4>${orig}</div><div><h4>AI-ի ուղղված տարբերակը (հայերեն)</h4>${ed}${tr}</div></div>
+    ${can ? `<div class="usebox">Բաժանորդներին ուղարկել՝
+      <label class="chk"><input type="radio" name="use-${t.id}" value="1" ${t.status === "approved" && !t.use_edit ? "" : "checked"}><span>AI-ի տարբերակը (երեք լեզվով)</span></label>
+      <label class="chk"><input type="radio" name="use-${t.id}" value="0" ${t.status === "approved" && !t.use_edit ? "checked" : ""}><span>Պատվիրատուի բնօրինակը</span></label></div>` : ""}`;
+}
 async function loadPrivate() {
   const allOn = $("ptAll").checked;
   let q = sb.from("private_tenders").select("*").order("created_at", { ascending: false }).limit(60);
@@ -158,17 +175,18 @@ async function loadPrivate() {
     html.push(`<article class="ptc${t.status === "blocked" || ai.recommendation === "reject" ? " bad" : ""}${["approved", "rejected"].includes(t.status) ? " done" : ""}" data-id="${t.id}">
       <div class="meta">${fmtDate(t.created_at.slice(0, 10))} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
       <h3>${esc(t.title)}</h3>
-      <div><b>${esc(t.company)}</b> · ՀՎՀՀ ${esc(t.tin)} ${tinBadge(t)}${t.registry_name ? ` <span class="small muted">(ռեգիստրում՝ ${esc(t.registry_name)})</span>` : ""}<br>
+      <div>${t.buyer_id ? `<span class="small" style="color:var(--stamp);font-weight:700">👤 գրանցված պատվիրատու</span> · ` : ""}<b>${esc(t.company)}</b> · ՀՎՀՀ ${esc(t.tin)} ${tinBadge(t)}${t.registry_name ? ` <span class="small muted">(ռեգիստրում՝ ${esc(t.registry_name)})</span>` : ""}<br>
         <span class="small">${esc(t.contact_name)} · ${esc(t.phone)} · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · ${esc(t.lang)}</span></div>
       <div class="small">Ոլորտ՝ <b>${esc(catName(t.category))}</b>${ai.category && ai.category !== t.category ? ` · AI-ն առաջարկում է՝ <b>${esc(catName(ai.category))}</b>` : ""} · Վերջնաժամկետ՝ <b>${fmtDate(t.deadline)}</b></div>
       ${ai.summary ? `<div><b>Ինչ են գնում.</b> ${esc(ai.summary)}</div>` : ""}
       ${rec ? `<div class="rec" style="color:${rec[1]}">${rec[0]}${ai.reason ? ` — <span style="font-weight:400">${esc(ai.reason)}</span>` : ""}</div>` : ""}
       ${flags || probs ? `<ul class="flags">${probs}${flags}</ul>` : ""}
-      ${t.description ? `<details><summary>Նկարագրություն</summary><pre>${esc(t.description)}</pre></details>` : ""}
+      ${textBlock(t)}
       <div class="files" data-files='${esc(JSON.stringify({ o: t.files || [], p: t.pdfs || [] }))}'>${(t.files || []).length ? `<button class="linkbtn" data-open>📎 Բացել ֆայլերը (${(t.files || []).length})</button>` : `<span class="small muted">Ֆայլեր չկան</span>`}</div>
       ${can ? `<div class="acts">
         <label>Ոլորտ<select data-cat>${catOpts(ai.category || t.category)}</select></label>
         <label style="flex:1">Մերժման պատճառ (կգնա պատվիրատուին)<input type="text" data-reason value="${esc(t.reject_reason || "")}"></label>
+        ${t.buyer_id ? `<button class="linkbtn" data-block="${t.buyer_id}" title="Պատվիրատուն այլևս չի կարողանա մրցույթ տեղադրել">Արգելափակել պատվիրատուին</button>` : ""}
         <button class="btn accent" data-ok${t.status === "blocked" ? " disabled title=\"Վտանգավոր ֆայլ\"" : ""}>Հաստատել</button>
         <button class="btn alt" data-no>Մերժել</button></div>` : ""}
     </article>`);
@@ -186,12 +204,20 @@ $("pts").addEventListener("click", async e => {
     box.innerHTML = links.join("") + ` <span class="small muted">(հղումները գործում են 10 րոպե)</span>`;
     return;
   }
+  const blk = e.target.closest("[data-block]");
+  if (blk) {
+    if (!confirm("Արգելափակե՞լ այս պատվիրատուին։ Նա այլևս չի կարողանա մրցույթ տեղադրել։")) return;
+    const { error } = await sb.rpc("admin_block_buyer", { p_id: blk.dataset.block, p_blocked: true });
+    return say($("ptmsg"), error ? error.message : "Պատվիրատուն արգելափակված է։", error ? "err" : "ok");
+  }
   const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]");
   if (!ok && !no) return;
   const reason = card.querySelector("[data-reason]").value.trim();
   if (no && !reason && !confirm("Մերժե՞լ առանց պատճառի։ Պատվիրատուն կստանա ընդհանուր նամակ։")) return;
-  const { error } = await sb.rpc("admin_private_decide", { p_id: card.dataset.id, p_approve: !!ok, p_reason: reason, p_category: card.querySelector("[data-cat]").value });
-  say($("ptmsg"), error ? error.message : (ok ? "Հաստատված է։ Կգնա բաժանորդներին հաջորդ առավոտյան ծանուցման հետ։" : "Մերժված է։ Պատվիրատուն կստանա նամակ կես ժամվա ընթացքում։"), error ? "err" : "ok");
+  const use = card.querySelector(`input[name="use-${card.dataset.id}"]:checked`);
+  const { error } = await sb.rpc("admin_private_decide", { p_id: card.dataset.id, p_approve: !!ok, p_reason: reason, p_category: card.querySelector("[data-cat]").value,
+    p_use_edit: !!use && use.value === "1" });
+  say($("ptmsg"), error ? error.message : (ok ? "Հաստատված է։ Կգնա բաժանորդներին հաջորդ առավոտյան ծանուցման հետ։" : "Մերժված է։ Պատվիրատուն կստանա նամակ 10–30 րոպեում։"), error ? "err" : "ok");
   loadPrivate();
 });
 
