@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=e3f65e18">
+<link rel="stylesheet" href="app.css?v=9bbbb469">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f99b61b6"></script>
+<script src="app.js?v=53582c89"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -84,6 +84,8 @@
           <label class="chk"><input type="radio" name="plan" value="year"><span>Տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="consult_y"><span>Խորհրդատու, տարեկան — <b data-price="consult_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_y"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult_pro"><span>Խորհրդատու PRO — <b data-price="consult_pro"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro"></b></span></span></label>
+          <label class="chk"><input type="radio" name="plan" value="consult_pro_y"><span>Խորհրդատու PRO, տարեկան — <b data-price="consult_pro_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro_y"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch"><span>Մոնիտորինգ, անհատ — <b data-price="watch"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Մոնիտորինգ, կազմակերպություն — <b data-price="watch_org"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org"></b></span></span></label>
           <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Մոնիտորինգ, անհատ, տարեկան — <b data-price="watch_y"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_y"></b></span></span></label>
@@ -111,7 +113,7 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", []);
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult", "consult_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+const p = qs("plan"); if (["month", "year", "consult", "consult_y", "consult_pro", "consult_pro_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
 const person = () => f.entity.value === "person";
 function planUi() {   // everyone gives a full name, phone and e-mail; a company also its name and ՀՎՀՀ

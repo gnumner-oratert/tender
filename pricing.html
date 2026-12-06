@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=e3f65e18">
+<link rel="stylesheet" href="app.css?v=9bbbb469">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f99b61b6"></script>
+<script src="app.js?v=53582c89"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -59,7 +59,7 @@
     <button type="button" role="radio" aria-checked="true" data-bill="m">Ամսական</button>
     <button type="button" role="radio" aria-checked="false" data-bill="y">Տարեկան <span class="bill-save shine">3+ ամիս անվճար</span></button>
   </div>
-  <div class="plans plans2">
+  <div class="plans plans3">
     <div class="plan best" data-m="month" data-y="year"><h3>Մատակարար</h3>
       <div class="pm"><div class="price" data-price="month"></div><div class="per">ամսական</div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="month"></b></div></div>
       <div class="py"><div class="price" data-price="year"></div><div class="per">տարեկան՝ մեկ վճարումով<span class="save" data-save="month:year"></span></div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="year"></b></div></div>
@@ -68,8 +68,13 @@
     <div class="plan" data-m="consult" data-y="consult_y"><h3>Խորհրդատու</h3>
       <div class="pm"><div class="price" data-price="consult"></div><div class="per">ամսական</div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="consult"></b></div></div>
       <div class="py"><div class="price" data-price="consult_y"></div><div class="per">տարեկան՝ մեկ վճարումով<span class="save" data-save="consult:consult_y"></span></div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="consult_y"></b></div></div>
-      <ul><li>Մինչև <span data-clients>15</span> հաճախորդ ընկերություն</li><li>Յուրաքանչյուրի համար՝ իր ոլորտները</li><li>Մեկ ծանուցում՝ խմբավորված ըստ հաճախորդների</li><li>Ծանուցում անմիջապես հաճախորդին՝ ձեր անունով</li><li>Ամսական հաշվետվություն ըստ հաճախորդների</li></ul>
+      <ul><li>Մինչև <span data-clients>6</span> հաճախորդ ընկերություն</li><li>Յուրաքանչյուրի համար՝ իր ոլորտները</li><li>Մեկ ծանուցում՝ խմբավորված ըստ հաճախորդների</li><li>Ծանուցում անմիջապես հաճախորդին՝ ձեր անունով</li><li>Ամսական հաշվետվություն ըստ հաճախորդների</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult">Ընտրել</a></p></div>
+    <div class="plan" data-m="consult_pro" data-y="consult_pro_y"><h3>Խորհրդատու PRO</h3>
+      <div class="pm"><div class="price" data-price="consult_pro"></div><div class="per">ամսական</div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="consult_pro"></b></div></div>
+      <div class="py"><div class="price" data-price="consult_pro_y"></div><div class="per">տարեկան՝ մեկ վճարումով<span class="save" data-save="consult_pro:consult_pro_y"></span></div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="consult_pro_y"></b></div></div>
+      <ul><li>Մինչև <span data-clients="pro">15</span> հաճախորդ ընկերություն</li><li>Ամեն ինչ, ինչ կա «Խորհրդատու» փաթեթում</li><li>Ամենացածր գինը մեկ հաճախորդի համար</li></ul>
+      <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult_pro">Ընտրել</a></p></div>
   </div>
 
   <section aria-labelledby="watch-h" id="monitoring">

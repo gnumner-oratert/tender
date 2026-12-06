@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=e3f65e18">
+<link rel="stylesheet" href="app.css?v=9bbbb469">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f99b61b6"></script>
+<script src="app.js?v=53582c89"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -153,7 +153,7 @@ function draw() {
         ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
       <td>${s.full_name ? `<b>${esc(s.full_name)}</b><br>` : ""}${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
-      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","consult_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
+      <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","consult","consult_y","consult_pro","consult_pro_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span></td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
