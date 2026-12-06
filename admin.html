@@ -70,12 +70,20 @@ dialog::backdrop{background:#0006}
     </form>
   </section>
   <section id="panel" class="page hidden">
-    <div class="kpis" id="kpis"></div>
-    <h2 id="private" style="margin:8px 0 6px">Մասնավոր մրցույթներ <span class="small muted" id="ptN"></span></h2>
+    <div class="tabs" role="tablist" aria-label="Բաժիններ">
+      <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ</button>
+      <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span id="ptBadge"></span></button>
+      <button class="tab" role="tab" type="button" data-atab="messages" aria-selected="false">Հաղորդագրություններ</button>
+    </div>
+    <div data-apane="private" hidden>
+    <h2 id="private" style="margin:8px 0 6px;font-size:24px">Մասնավոր մրցույթներ <span class="small muted" id="ptN"></span></h2>
     <p class="small muted" style="margin:0 0 12px">Ֆայլերը բացեք բրաուզերում։ Word/Excel-ում «Enable content / մակրոներ» երբեք մի միացրեք։ AI-ի գնահատականը խորհուրդ է, վերջնական որոշումը ձերն է։
       <label class="chk" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="ptAll"><span>Ցույց տալ նաև որոշվածները</span></label></p>
     <div id="pts"></div>
     <div class="msg" id="ptmsg" role="status"></div>
+    </div>
+    <div data-apane="clients">
+    <div class="kpis" id="kpis"></div>
     <div class="tools">
       <label>Որոնում<input type="text" id="q" placeholder="Անվանում, ՀՎՀՀ, էլ. փոստ"></label>
       <label>Կարգավիճակ<select id="fs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="paused">Դադարեցված</option><option value="expired">Ժամկետն անցել է</option><option value="check">Ստուգման կարիք (ՀՎՀՀ, կրկնվող)</option></select></label>
@@ -86,8 +94,11 @@ dialog::backdrop{background:#0006}
       <tbody id="rows"></tbody>
     </table></div>
     <div class="msg" id="mmsg" role="status" style="margin-top:12px"></div>
-    <h2 style="margin-top:40px">Հաղորդագրություններ (Կապ էջից)</h2>
+    </div>
+    <div data-apane="messages" hidden>
+    <h2 style="margin-top:8px;font-size:24px">Հաղորդագրություններ (Կապ էջից)</h2>
     <div class="tablewrap"><table><thead><tr><th>Ամսաթիվ</th><th>Ումից</th><th>Թեմա</th><th>Հաղորդագրություն</th><th></th></tr></thead><tbody id="msgs"></tbody></table></div>
+    </div>
   </section>
 </div>
 
@@ -164,7 +175,9 @@ async function loadPrivate() {
   if (!allOn) q = q.in("status", ["review", "blocked", "checking", "unconfirmed"]);
   const { data, error } = await q;
   if (error) return say($("ptmsg"), error.message + " (գործարկե՞լ եք v7-private-tenders.sql-ը)", "err");
-  $("ptN").textContent = `· սպասում է ${(data || []).filter(t => t.status === "review").length}`;
+  const waiting = (data || []).filter(t => t.status === "review").length;
+  $("ptN").textContent = `· սպասում է ${waiting}`;
+  $("ptBadge").textContent = waiting ? `(${waiting})` : "";
   const catOpts = sel => A.CATEGORIES.map(c => `<option value="${c[0]}"${c[0] === sel ? " selected" : ""}>${esc(c[1])}</option>`).join("");
   const html = [];
   for (const t of data || []) {
@@ -315,6 +328,17 @@ $("lf").addEventListener("submit", async e => {
 });
 $("out").onclick = async () => { if (sb) await sb.auth.signOut(); show("login"); };
 load();
+
+// sections as separate tabs; the address keeps the tab (#clients, #private, #messages) so Telegram links open the right one
+function showTab(name) {
+  if (!document.querySelector(`[data-apane="${name}"]`)) name = "clients";
+  document.querySelectorAll("[data-apane]").forEach(p => p.hidden = p.dataset.apane !== name);
+  document.querySelectorAll("[data-atab]").forEach(b => b.setAttribute("aria-selected", b.dataset.atab === name));
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+}
+document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.atab)));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1) || "clients");
 </script>
 
 </main>
