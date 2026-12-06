@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Разместите свой тендер бесплатно | GnumnerAI</title>
+<meta name="description" content="Вы частная компания и закупаете товары или услуги? Разместите тендер — его получат поставщики вашей отрасли.">
+<meta property="og:title" content="Разместите свой тендер бесплатно | GnumnerAI">
+<meta property="og:description" content="Вы частная компания и закупаете товары или услуги? Разместите тендер — его получат поставщики вашей отрасли.">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="GnumnerAI"><meta property="og:url" content="https://gnumnerai.am/ru/post-tender.html"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="https://gnumnerai.am/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://gnumnerai.am/ru/post-tender.html"><link rel="alternate" hreflang="hy" href="https://gnumnerai.am/post-tender.html"><link rel="alternate" hreflang="ru" href="https://gnumnerai.am/ru/post-tender.html"><link rel="alternate" hreflang="en" href="https://gnumnerai.am/en/post-tender.html"><link rel="alternate" hreflang="x-default" href="https://gnumnerai.am/post-tender.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#4b3aa8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css?v=e278238c">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="app.js?v=9abe9ebd"></script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="promo" data-promo hidden><div class="wrap"><span aria-hidden="true">❄</span> <span data-promo-text></span> <a href="pricing.html">Смотреть цены</a><button type="button" class="promo-x" data-promo-close aria-label="Закрыть">×</button></div></div>
+<div class="topbar"><div class="wrap">
+  <header class="mast">
+    <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    <div class="navbox" id="nav">
+      <nav aria-label="Основное меню">
+        <a data-nav="features" href="features.html">Возможности</a>
+        <a data-nav="pricing" href="pricing.html">Цены</a>
+        <a data-nav="tools" href="tools.html">Чёрный список и цены</a>
+        <a data-nav="law" href="law-2027.html">Закон 2027</a>
+      </nav>
+      <div class="acts">
+        <div class="langs" aria-label="Язык"><a href="../post-tender.html" hreflang="hy" lang="hy">Հայ</a><a href="../ru/post-tender.html" hreflang="ru" lang="ru" aria-current="true">Рус</a><a href="../en/post-tender.html" hreflang="en" lang="en">Eng</a></div>
+        <a data-nav="account" class="login" href="account.html">Войти</a>
+        <a class="btn accent sm shine" href="signup.html">Попробовать бесплатно</a>
+      </div>
+    </div>
+  </header>
+</div></div>
+<main id="main">
+<div class="wrap">
+  <header class="phead">
+    <h1>Разместите свой тендер</h1>
+    <p class="lede">Закупаете товары, работы или услуги? Отправьте тендер — его получат поставщики вашей отрасли в утреннем уведомлении.</p>
+    <p class="launch-note"><b>Период запуска:</b> размещение бесплатно.</p>
+  </header>
+
+  <div class="contact post" id="formView">
+    <div class="formsheet">
+      <form id="pf" novalidate>
+        <fieldset><legend>Заказчик</legend>
+          <div class="row2">
+            <label>Название организации<input type="text" name="company" required autocomplete="organization" maxlength="200"></label>
+            <label>ИНН (ՀՎՀՀ)<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 цифр"></label>
+          </div>
+          <div class="row2">
+            <label>Контактное лицо<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
+            <label>Телефон<input type="tel" name="phone" required autocomplete="tel-national"></label>
+          </div>
+          <label>Эл. почта<input type="email" name="email" required autocomplete="email">
+            <span class="small muted">На этот адрес придёт ссылка для подтверждения.</span></label>
+          <p class="small muted" style="margin:0">Контактное лицо, телефон и почта будут видны поставщикам вместе с тендером, чтобы они могли связаться с вами.</p>
+        </fieldset>
+
+        <fieldset><legend>Тендер</legend>
+          <label>Что закупаете (заголовок)<input type="text" name="title" required maxlength="300" placeholder="Например: закупка 40 ноутбуков"></label>
+          <div class="row2">
+            <label>Отрасль<select name="category" id="cat" required></select></label>
+            <label>Срок подачи заявок<input type="date" name="deadline" id="dl" required></label>
+          </div>
+          <label>Описание<textarea name="description" rows="6" maxlength="6000" placeholder="Количество, требования, срок и место поставки, как подать заявку."></textarea></label>
+
+          <div class="files">
+            <span class="flabel">Файлы (необязательно)</span>
+            <label class="drop" id="drop">
+              <input type="file" id="fi" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+              <span><b>Выберите файлы</b> или перетащите сюда</span>
+              <span class="small muted">PDF, Word, Excel · до 5 файлов · каждый до 10 МБ</span>
+            </label>
+            <ul class="flist" id="flist"></ul>
+            <p class="small muted">Архивы (ZIP, RAR) и файлы с макросами не принимаются. Поставщики получат файлы в формате PDF с небольшой отметкой GnumnerAI внизу страницы.</p>
+          </div>
+        </fieldset>
+
+        <label class="chk"><input type="checkbox" name="agree"><span>Подтверждаю, что вправе опубликовать этот тендер, и согласен с <a href="terms.html#buyers">условиями для заказчиков</a>.</span></label>
+        <div><button class="btn accent" type="submit" id="go">Отправить тендер</button></div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <aside class="card how">
+      <h3>Как это работает</h3>
+      <ol class="hsteps">
+        <li><b>Вы отправляете тендер</b> и подтверждаете почту по ссылке из письма.</li>
+        <li><b>Мы проверяем</b> ИНН по госреестру, файлы антивирусом, содержание вручную. Обычно в течение рабочего дня.</li>
+        <li><b>Рассылаем поставщикам</b> вашей отрасли в утреннем уведомлении с пометкой «Частный».</li>
+        <li><b>Получаете отчёт</b> о том, скольким поставщикам отправлено.</li>
+      </ol>
+      <p class="small muted">Поставщики подают заявки напрямую вам, в указанном вами порядке. GnumnerAI только распространяет объявление и не участвует в выборе.</p>
+    </aside>
+  </div>
+
+  <div class="formsheet hidden" id="doneView">
+    <div class="done-box" id="doneBox"></div>
+  </div>
+</div>
+<script>
+const f = document.getElementById("pf"), msg = document.getElementById("msg"), fi = document.getElementById("fi"), flist = document.getElementById("flist");
+const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024;
+const TYPES = { pdf: "application/pdf", doc: "application/msword", xls: "application/vnd.ms-excel",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+let files = [];
+
+document.getElementById("cat").innerHTML = `<option value="">Выберите отрасль</option>` +
+  APP.CATEGORIES.filter(c => c[0] !== "other").map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("") +
+  `<option value="other">${esc(catName("other"))}</option>`;
+phoneField(f.phone);
+
+// deadline: from tomorrow to 180 days ahead (Yerevan date)
+const yer = d => new Date(d.getTime() + (d.getTimezoneOffset() + 240) * 60000);
+const iso = d => d.toISOString().slice(0, 10);
+const today = yer(new Date());
+const dl = document.getElementById("dl");
+dl.min = iso(new Date(today.getTime() + 864e5)); dl.max = iso(new Date(today.getTime() + 180 * 864e5));
+
+const ext = n => (n.split(".").pop() || "").toLowerCase();
+const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(b / 1024)) + " КБ";
+function addFiles(list) {
+  for (const x of list) {
+    const e = ext(x.name);
+    if (!TYPES[e]) { say(msg, `${esc(x.name)}՝ разрешены только файлы PDF, Word и Excel.`, "err"); continue; }
+    if (x.size > MAX_SIZE) { say(msg, `${esc(x.name)}՝ файл больше 10 МБ.`, "err"); continue; }
+    if (x.size === 0) { say(msg, `${esc(x.name)}՝ файл пустой.`, "err"); continue; }
+    if (files.length >= MAX_FILES) { say(msg, "Не более 5 файлов.", "err"); break; }
+    if (!files.some(y => y.name === x.name && y.size === x.size)) files.push(x);
+  }
+  draw();
+}
+function draw() {
+  flist.innerHTML = files.map((x, i) => `<li><span class="fn">${esc(x.name)}</span><span class="small muted">${size(x.size)}</span>
+    <button type="button" class="linkbtn" data-i="${i}" aria-label="Удалить ${esc(x.name)}">Удалить</button></li>`).join("");
+}
+fi.addEventListener("change", () => { addFiles(fi.files); fi.value = ""; });
+flist.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { files.splice(+b.dataset.i, 1); draw(); } });
+const drop = document.getElementById("drop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+function done(html) {
+  document.getElementById("formView").classList.add("hidden");
+  document.getElementById("doneBox").innerHTML = html;
+  document.getElementById("doneView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if ((d.company || "").trim().length < 2) return say(msg, "Укажите название организации.", "err");
+  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(msg, "ИНН — 8 цифр.", "err");
+  if ((d.contact || "").trim().length < 2) return say(msg, "Укажите контактное лицо.", "err");
+  if (!phoneValid(f.phone)) return say(msg, "Укажите номер телефона полностью.", "err");
+  if (!/^\S+@\S+\.\S+$/.test(d.email || "")) return say(msg, "Неверный адрес почты.", "err");
+  if ((d.title || "").trim().length < 5) return say(msg, "Напишите, что закупаете.", "err");
+  if (!d.category) return say(msg, "Выберите отрасль.", "err");
+  if (!d.deadline || d.deadline < dl.min || d.deadline > dl.max) return say(msg, "Срок — от завтрашнего дня до 6 месяцев.", "err");
+  if (!files.length && (d.description || "").trim().length < 30) return say(msg, "Приложите файл или напишите подробное описание (не менее 30 символов).", "err");
+  if (!d.agree) return say(msg, "Подтвердите условия.", "err");
+  if (!sb) return say(msg, notConfigured, "err");
+
+  const btn = document.getElementById("go"); btn.disabled = true;
+  try {
+    say(msg, "Отправляем…", "");
+    const { data, error } = await sb.rpc("create_private_tender", {
+      p_company: d.company, p_tin: d.tin.trim(), p_contact: d.contact, p_phone: phoneValue(f.phone), p_email: d.email,
+      p_title: d.title, p_category: d.category, p_deadline: d.deadline, p_description: d.description || "", p_lang: LANG });
+    if (error) throw error;
+    const { id, upload_token } = data[0];
+    for (let i = 0; i < files.length; i++) {
+      const x = files[i], e2 = ext(x.name);
+      const slug = x.name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "file";
+      say(msg, `Загружаем файлы ${i + 1}/${files.length}…`, "");
+      const up = await sb.storage.from("private-tenders").upload(`${id}/${i + 1}-${slug}.${e2}`, x, { contentType: TYPES[e2], upsert: false });
+      if (up.error) throw new Error("upload: " + up.error.message);
+    }
+    const fin = await sb.rpc("finish_private_tender", { p_id: id, p_token: upload_token });
+    if (fin.error) throw fin.error;
+    done(`<h2>Остался один шаг: подтвердите почту</h2>
+      <p>Примерно в течение часа <b>${esc(d.email)}</b> придёт письмо со ссылкой. Нажмите её, и мы начнём проверку.</p>
+      <p class="small muted">Не нашли письмо? Проверьте «Спам» или напишите нам: <a href="contact.html">Контакты</a></p>`);
+  } catch (err) {
+    const m = String(err && err.message || err);
+    say(msg, /too many/.test(m) ? "Сегодня от этой организации или адреса уже отправлено 5 тендеров. Попробуйте завтра."
+      : /bad deadline/.test(m) ? "Срок — от завтрашнего дня до 6 месяцев."
+      : /upload/.test(m) ? "Не удалось загрузить файл. Проверьте, что это PDF, Word или Excel до 10 МБ, и попробуйте снова."
+      : "Не удалось отправить. Проверьте данные и попробуйте снова.", "err");
+  } finally { btn.disabled = false; }
+});
+
+// e-mail link: post-tender.html?confirm=<token>
+(async () => {
+  const t = qs("confirm");
+  if (!t) return;
+  if (!sb) return done(`<p>${notConfigured}</p>`);
+  const { data, error } = await sb.rpc("confirm_private_tender", { p_token: t });
+  if (error) return done(`<h2>Ссылка не работает</h2>
+    <p>Возможно, она скопирована с ошибкой или устарела. Отправьте тендер заново или напишите нам.</p>
+    <p><a class="btn" href="post-tender.html">Отправить тендер</a></p>`);
+  done(`<h2>Спасибо, почта подтверждена</h2>
+    <p>«${esc(data)}» — проверяем. О результате сообщим письмом, обычно в течение рабочего дня. После одобрения тендер уйдёт поставщикам следующим утром.</p>`);
+})();
+</script>
+
+</main>
+<div class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="./"><img class="mark" src="../logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+        <p class="small">Уведомления о госзакупках Армении для поставщиков — по вашим отраслям, каждое утро.</p>
+        <p class="small indep">GnumnerAI — независимый частный сервис. Он не является госорганом и не связан с Министерством финансов РА или официальным сайтом gnumner.minfin.am.</p>
+        <div class="social">
+          <a href="https://www.linkedin.com/company/gnumnerai/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm7 0h3.8v1.5h.06c.53-1 1.83-1.75 3.4-1.75 3.64 0 4.24 2.2 4.24 5.06v6.19h-4v-5.49c0-1.31-.02-3-1.83-3s-2.1 1.43-2.1 2.9v5.59h-4z"/></svg></a>
+          <a href="https://www.instagram.com/gnumnerai/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.75a3.05 3.05 0 1 1 0-6.1 3.05 3.05 0 0 1 0 6.1zm4.9-8.95a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 3.6c2.73 0 3.06.01 4.14.06 2.77.13 4.07 1.44 4.2 4.2.05 1.08.06 1.41.06 4.14s-.01 3.06-.06 4.14c-.13 2.76-1.42 4.07-4.2 4.2-1.08.05-1.4.06-4.14.06s-3.06-.01-4.14-.06c-2.78-.13-4.07-1.45-4.2-4.2C3.61 15.06 3.6 14.73 3.6 12s.01-3.06.06-4.14c.13-2.77 1.43-4.07 4.2-4.2C8.94 3.61 9.27 3.6 12 3.6zM12 2c-2.72 0-3.06.01-4.13.06C4.2 2.23 2.24 4.18 2.06 7.87 2.01 8.94 2 9.28 2 12s.01 3.06.06 4.13c.17 3.67 2.12 5.64 5.81 5.81 1.07.05 1.41.06 4.13.06s3.06-.01 4.13-.06c3.67-.17 5.64-2.13 5.81-5.81.05-1.07.06-1.41.06-4.13s-.01-3.06-.06-4.13c-.17-3.67-2.13-5.64-5.81-5.81C15.06 2.01 14.72 2 12 2z"/></svg></a>
+          <a href="https://www.facebook.com/share/1Zxw7dCFMw/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.6 22.6 0 0 0 14.31 4c-2.45 0-4.13 1.5-4.13 4.24v2.36H7.4v3.2h2.78V22z"/></svg></a>
+        </div>
+      </div>
+      <div><h4>Сервис</h4>
+        <a href="features.html">Возможности</a><a href="pricing.html">Цены</a>
+        <a href="tools.html">Чёрный список и цены</a><a href="signup.html">Регистрация</a>
+        <a href="post-tender.html">Разместить тендер бесплатно</a></div>
+      <div><h4>Полезное</h4>
+        <a href="law-2027.html">Новый закон 2027</a><a href="faq.html">Вопросы и ответы</a>
+        <a href="about.html">О нас</a><a href="contact.html">Контакты</a></div>
+      <div><h4>Документы</h4>
+        <a href="terms.html">Условия использования</a><a href="terms.html#privacy">Конфиденциальность</a></div>
+    </div>
+    <footer></footer>
+  </div>
+</div>
+</body>
+</html>
