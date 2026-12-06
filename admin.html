@@ -44,7 +44,7 @@
   </header>
 </div></div>
 <main id="main">
-<style>html{zoom:1!important}.wrap{max-width:min(1680px,97vw)}#rows td:nth-child(2){max-width:230px;overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 20px}
+<style>html{zoom:1!important}.delbtn{display:block;margin-top:6px;color:#b42318;font-size:13px}.delbox{margin-top:8px;padding:10px;border:1px solid #f1c0bb;border-radius:8px;background:#fff6f5;display:grid;gap:6px;max-width:260px}.delbox input{width:100%}.btn.danger{background:#b42318;border-color:#b42318;color:#fff}.wrap{max-width:min(1680px,97vw)}#rows td:nth-child(2){max-width:230px;overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 20px}
 .kpis .card b{display:block;font-size:28px}#panel .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
 #panel .tools label{min-width:200px}td .btn{min-height:36px;padding:6px 12px;font-size:14px}dialog{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);max-width:460px;width:92vw}
 dialog::backdrop{background:#0006}
@@ -271,12 +271,30 @@ function draw() {
       <td class="small">${fmtDate(s.created_at.slice(0, 10))}</td>
       <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button>
         ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
-        ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}</td>
+        ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}
+        <button class="linkbtn delbtn" data-del="${s.id}">Հեռացնել</button>
+        <div class="delbox" data-delbox="${s.id}" hidden>
+          <span class="small">Հաշիվը կջնջվի ընդմիշտ։ Հաստատելու համար գրեք էլ. հասցեն՝ <b>${esc(s.email)}</b></span>
+          <input type="email" data-delmail="${s.id}" autocomplete="off" aria-label="Բաժանորդի էլ. հասցեն">
+          <button class="btn danger" data-delgo="${s.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-delno="${s.id}">Չեղարկել</button>
+        </div></td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" class="muted">Բաժանորդներ չկան</td></tr>`;
 }
 
 $("rows").addEventListener("click", async e => {
+  const d = e.target.dataset;
+  if (d.del || d.delno) { const box = document.querySelector(`[data-delbox="${d.del || d.delno}"]`); box.hidden = !!d.delno; if (d.del) box.querySelector("input").focus(); return; }
+  if (d.delgo) {
+    const s = all.find(x => x.id === d.delgo), typed = document.querySelector(`[data-delmail="${d.delgo}"]`).value.trim();
+    if (typed.toLowerCase() !== (s.email || "").toLowerCase()) return say($("mmsg"), "Էլ. հասցեն չի համընկնում։ Գրեք ճիշտ այնպես, ինչպես նշված է։", "err");
+    e.target.disabled = true;
+    const { error } = await sb.rpc("admin_delete_subscriber", { p_subscriber: s.id, p_email: typed });
+    e.target.disabled = false;
+    say($("mmsg"), error ? error.message : `${s.company || s.email} հաշիվը ջնջվեց։`, error ? "err" : "ok");
+    if (!error) load();
+    return;
+  }
   const pay = e.target.dataset.pay, tr = e.target.dataset.addtrial, tinok = e.target.dataset.tinok, grant = e.target.dataset.grant;
   if (tinok) { const { error } = await sb.rpc("admin_set_tin_status", { p_subscriber: tinok, p_status: "manual" }); say($("mmsg"), error ? error.message : "ՀՎՀՀ-ն հաստատված է։", error ? "err" : "ok"); return load(); }
   if (grant) { const { error } = await sb.rpc("admin_grant_trial", { p_subscriber: grant, p_days: 7 }); say($("mmsg"), error ? error.message : "Տրվեց 7 օր փորձաշրջան։", error ? "err" : "ok"); return load(); }
