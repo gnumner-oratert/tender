@@ -95,18 +95,34 @@
   window.statusLabel = s => ({ trial: "Пробный период", active: "Активна",
     paused: "Приостановлена", expired: "Срок истёк" }[s] || s);
 
+  // package name as on the pricing page, and the bank-transfer reference (always in Armenian: it goes to an Armenian bank)
+  window.pkgName = p => isConsultPro(p) ? "Խորհրդատու PRO" : isConsult(p) ? "Խորհրդատու" : isOrgWatch(p) ? "Մոնիտորինգ Կազմակերպություն" : isWatch(p) ? "Մոնիտորինգ Անհատ" : "Մատակարար";
+  window.payPurpose = sub => {
+    const head = `${sub.pay_code ?? ""}, «${pkgName(sub.plan)}» ${isYearly(sub.plan) ? "տարեկան" : "ամսական"} փաթեթ, `.replace(/^, /, "");
+    const tail = sub.tin ? `, ՀՎՀՀ ${sub.tin}` : "";
+    let who = ((sub.tin ? sub.company : (sub.full_name || sub.company)) || sub.email || "").trim();
+    const room = 140 - head.length - tail.length;          // banks cut long references; shorten only the name
+    if (who.length > room) who = who.slice(0, Math.max(room - 1, 8)).trim() + "…";
+    return head + who + tail;
+  };
   window.invoiceHtml = (sub) => {
-    const P = A.PAYEE;
+    const P = A.PAYEE, ref = payPurpose(sub), code = esc(sub.pay_code ?? "");
     return `<dl class="inv">
       <dt>Получатель</dt><dd>${esc(P.name)}</dd>
       <dt>ИНН (ՀՎՀՀ)</dt><dd>${esc(P.tin)}</dd>
       <dt>Банк</dt><dd>${esc(P.bank)}</dd>
-      <dt>Счёт</dt><dd>${esc(P.account)}</dd>
+      <dt>Счёт</dt><dd><span class="copyval">${esc(P.account)}</span> <button type="button" class="linkbtn copybtn" data-copy="${esc(P.account)}">Копировать</button></dd>
       <dt>Сумма</dt><dd>${planPrice(sub.plan, sub)}</dd>
-      <dt>Назначение</dt><dd>${sub.tin ? "Уведомления о закупках, ИНН " + esc(sub.tin) : "Уведомления о закупках, " + esc(sub.email)}</dd>
+      <dt>Назначение</dt><dd><b class="copyval">${esc(ref)}</b> <button type="button" class="linkbtn copybtn" data-copy="${esc(ref)}">Копировать</button>
+        <div class="small muted">Укажите именно так: по коду ${code} мы быстрее найдём платёж.</div></dd>
     </dl>
-    <p class="small muted">После перевода напишите на ${esc(P.contact)}, и мы активируем подписку в течение одного рабочего дня. Официальный счёт можем отправить по почте.</p>`;
+    <p class="small muted">После перевода нажмите «Я оплатил». Мы подтверждаем платежи в течение одного рабочего дня. Для официального счёта напишите на ${esc(P.contact)}</p>`;
   };
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".copybtn"); if (!b) return;
+    const done = () => { const t = b.textContent; b.textContent = "Скопировано ✓"; setTimeout(() => b.textContent = t, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); 
+  });
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
   window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
