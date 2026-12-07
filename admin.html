@@ -19,7 +19,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=8cb3d0d6"></script>
+<script src="app.js?v=af24b5cc"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -72,6 +72,7 @@ dialog::backdrop{background:#0006}
   <section id="panel" class="page hidden">
     <div class="tabs" role="tablist" aria-label="Բաժիններ">
       <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ <span class="tbadge" id="bClients" hidden></span></button>
+      <button class="tab" role="tab" type="button" data-atab="payments" aria-selected="false">Վճարումներ <span class="tbadge" id="bPays" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span class="tbadge" id="ptBadge" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="messages" aria-selected="false">Հաղորդագրություններ <span class="tbadge" id="bMsgs" hidden></span></button>
     </div>
@@ -95,6 +96,13 @@ dialog::backdrop{background:#0006}
     </table></div>
     <div class="msg" id="mmsg" role="status" style="margin-top:12px"></div>
     </div>
+    <div data-apane="payments" hidden>
+    <h2 style="margin:8px 0 6px;font-size:24px">«Վճարել եմ» հայտեր</h2>
+    <p class="small muted" style="margin:0 0 10px">Ստուգեք բանկի քաղվածքում նպատակը կամ գումարը։ «Հաստատել»-ը երկարաձգում է բաժանորդագրությունը (ամսական՝ 1 ամիս, տարեկան՝ 12) և գրանցում վճարումը։</p>
+    <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="clAll"><span>Ցույց տալ նաև որոշվածները</span></label>
+    <div id="claims"></div>
+    <div class="msg" id="clmsg" role="status"></div>
+    </div>
     <div data-apane="messages" hidden>
     <h2 style="margin-top:8px;font-size:24px">Հաղորդագրություններ (Կապ էջից)</h2>
     <div class="tablewrap"><table><thead><tr><th>Ամսաթիվ</th><th>Ումից</th><th>Թեմա</th><th>Հաղորդագրություն</th><th></th></tr></thead><tbody id="msgs"></tbody></table></div>
@@ -116,6 +124,43 @@ dialog::backdrop{background:#0006}
 const A = APP, $ = id => document.getElementById(id);
 let all = [], cur = null;
 const show = id => ["login", "panel"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+
+// "I have paid" claims
+const CL_ST = { pending: "Սպասում է", confirmed: "Հաստատված", rejected: "Մերժված" };
+async function loadClaims() {
+  let q = sb.from("payment_claims").select("*, subscribers(company,full_name,email,phone,tin,plan,pay_code,status,paid_until,trial_until,launch,launch_until)").order("created_at", { ascending: false }).limit(100);
+  if (!$("clAll").checked) q = q.eq("status", "pending");
+  const { data, error } = await q;
+  if (error) return say($("clmsg"), error.message, "err");
+  const rows = data || [];
+  badge("bPays", rows.filter(c => c.status === "pending").length);
+  $("claims").innerHTML = rows.map(c => {
+    const s = c.subscribers || {}, sub = { ...s, plan: c.plan || s.plan, pay_code: c.pay_code || s.pay_code };
+    const want = priceOf(sub.plan, sub), off = c.amount !== want;
+    return `<div class="card ptc" style="margin-bottom:12px${c.status !== "pending" ? ";opacity:.6" : ""}">
+      <div class="meta">${fmtDate(c.created_at.slice(0, 10))}, ${fmtTime(c.created_at)} · <b>${CL_ST[c.status] || c.status}</b>${c.reason ? " · " + esc(c.reason) : ""}</div>
+      <div style="font-size:17px;margin:4px 0"><b>${esc(s.company || s.full_name || s.email || "—")}</b> ${s.tin ? `<span class="small muted">ՀՎՀՀ ${esc(s.tin)}</span>` : ""}</div>
+      <div class="small">${esc(s.email || "")} · ${esc(s.phone || "")} · ${esc(planLabel(sub.plan))} · ${s.paid_until ? "վճարված մինչև " + fmtDate(s.paid_until) : "փորձաշրջան մինչև " + fmtDate(s.trial_until)}</div>
+      <div style="margin:8px 0">Գումար՝ <b>${amd(c.amount)}</b>${off ? ` <span class="newtag">սպասվում էր ${amd(want)}</span>` : ""} · Վճարման օր՝ <b>${fmtDate(c.paid_on)}</b>${c.note ? ` · «${esc(c.note)}»` : ""}</div>
+      <div class="small">Նպատակը քաղվածքում՝ <b>${esc(payPurpose(sub))}</b></div>
+      ${c.status === "pending" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+        <button class="btn" data-clok="${c.id}">✅ Հաստատել</button>
+        <input type="text" data-clwhy="${c.id}" placeholder="Պատճառ (եթե չի ստացվել)" style="max-width:260px">
+        <button class="btn alt" data-clno="${c.id}">Չի ստացվել</button></div>` : ""}
+    </div>`;
+  }).join("") || `<p class="muted">${$("clAll").checked ? "Հայտեր դեռ չկան" : "Սպասող հայտեր չկան"}</p>`;
+}
+$("clAll").addEventListener("change", loadClaims);
+$("claims").addEventListener("click", async e => {
+  const id = e.target.dataset.clok || e.target.dataset.clno; if (!id) return;
+  const ok = !!e.target.dataset.clok, why = (document.querySelector(`[data-clwhy="${id}"]`) || {}).value || "";
+  e.target.disabled = true;
+  const { data, error } = await sb.rpc("admin_payment_decide", { p_id: +id, p_confirm: ok, p_reason: why.trim() });
+  e.target.disabled = false;
+  if (error) return say($("clmsg"), error.message, "err");
+  say($("clmsg"), ok ? `Հաստատված է. բաժանորդագրությունը վճարված է մինչև ${fmtDate(data)}։ Հաճախորդը կստանա ծանուցում։` : "Մերժված է. հաճախորդը կստանա ծանուցում։", "ok");
+  load();
+});
 
 // Yerevan time of an ISO timestamp
 const fmtTime = iso => new Date(iso).toLocaleTimeString("hy-AM", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -150,7 +195,7 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
-  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate();
+  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted

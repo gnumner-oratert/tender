@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2872b2c6">
+<link rel="stylesheet" href="app.css?v=5dfaa716">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=8cb3d0d6"></script>
+<script src="app.js?v=af24b5cc"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -142,6 +142,19 @@
       <h2>Վճարում</h2>
       <p class="muted" id="payline"></p>
       <div class="card" id="inv"></div>
+      <div id="claimState" class="note hidden" role="status" style="margin-top:14px"></div>
+      <p style="margin-top:14px"><button class="btn" type="button" id="paidBtn">✅ Վճարել եմ</button></p>
+      <form id="claimF" class="card hidden" style="margin-top:10px" novalidate>
+        <h3 style="margin:0 0 8px">Տեղեկացրեք վճարման մասին</h3>
+        <div class="row2">
+          <label>Վճարման օրը<input type="date" name="paid_on" required></label>
+          <label>Գումար, դրամ<input type="number" name="amount" min="1" step="1" required inputmode="numeric"></label>
+        </div>
+        <label>Մեկնաբանություն (պարտադիր չէ)<input type="text" name="note" maxlength="300" placeholder="օրինակ՝ վճարել է «Սմարթ» ՍՊԸ-ն"></label>
+        <p class="small muted" style="margin:6px 0 10px">Վճարումը սովորաբար հաստատում ենք մեկ աշխատանքային օրվա ընթացքում, և դուք կստանաք ծանուցում։</p>
+        <button class="btn" type="submit">Ուղարկել</button> <button class="linkbtn" type="button" id="claimNo">Չեղարկել</button>
+        <div class="msg" id="claimMsg" role="status"></div>
+      </form>
       <h3 style="margin-top:20px">Վճարումների պատմություն</h3>
       <div class="tablewrap"><table><thead><tr><th>Ամսաթիվ</th><th>Գումար</th><th>Ժամկետ</th></tr></thead><tbody id="pays"></tbody></table></div>
     </section>
@@ -197,11 +210,14 @@ async function load() {
   }
   if (error || !data) { show("login"); return say($("lmsg"), T.notFound + " " + (error ? error.message : ""), "err"); }
   me = data; show("acc"); render();
+  // links from reminders: #paybox shows the payment details, #paid opens the "I have paid" form
+  if (location.hash === "#paid") setTimeout(openClaim, 300); else if (location.hash === "#paybox") setTimeout(() => $("paybox").scrollIntoView({ behavior: "smooth" }), 300);
   loadExtras();
   const [{ data: pays }, { data: sends }] = await Promise.all([
     sb.from("payments").select("*").eq("subscriber_id", me.id).order("paid_at", { ascending: false }),
     sb.from("sends").select("*").eq("subscriber_id", me.id).order("day", { ascending: false }).limit(14)
   ]);
+  loadClaim();
   $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(p.paid_at.slice(0, 10))}</td><td>${amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
   $("sends").innerHTML = (sends || []).map(s => `<tr><td>${fmtDate(s.day)}</td><td>${s.n}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">${T.noSends}</td></tr>`;
 }
@@ -233,6 +249,39 @@ function render() {
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
   checkboxes($("kinds"), A.KINDS, "kind", me.kinds || []);
 }
+
+// "I have paid": the subscriber reports a transfer; the admin confirms it in the admin page
+async function loadClaim() {
+  const { data } = await sb.from("payment_claims").select("status,amount,paid_on,reason,created_at,decided_at").eq("subscriber_id", me.id).order("created_at", { ascending: false }).limit(1);
+  const c = (data || [])[0], box = $("claimState");
+  const recent = c && (c.status === "pending" || (c.decided_at && Date.now() - new Date(c.decided_at) < 14 * 864e5));
+  box.classList.toggle("hidden", !recent);
+  if (!recent) return;
+  box.className = "note" + (c.status === "rejected" ? " bad" : "");
+  box.innerHTML = c.status === "pending"
+    ? `⏳ Ձեր վճարումը ստուգվում է (${amd(c.amount)}, ${fmtDate(c.paid_on)})։ Հաստատելուց հետո բաժանորդագրությունը կերկարաձգվի, և կստանաք ծանուցում։`
+    : c.status === "confirmed" ? `✅ Վճարումը հաստատված է (${amd(c.amount)})։ Շնորհակալություն։`
+    : `Վճարումը չգտանք (${amd(c.amount)}, ${fmtDate(c.paid_on)})${c.reason ? ": " + esc(c.reason) : ""}։ Ստուգեք փոխանցումը և նորից սեղմեք «Վճարել եմ» կամ գրեք մեզ։`;
+}
+function openClaim() {
+  const f = $("claimF"); f.classList.remove("hidden");
+  f.paid_on.value = new Date().toISOString().slice(0, 10); f.paid_on.max = f.paid_on.value;
+  f.amount.value = priceOf(me.plan, me); say($("claimMsg"), "");
+  f.scrollIntoView({ behavior: "smooth", block: "center" }); f.amount.focus();
+}
+$("paidBtn").addEventListener("click", openClaim);
+$("claimNo").addEventListener("click", () => $("claimF").classList.add("hidden"));
+$("claimF").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, amount = parseInt(f.amount.value, 10);
+  if (!(amount > 0)) return say($("claimMsg"), "Նշեք վճարված գումարը։", "err");
+  if (!f.paid_on.value) return say($("claimMsg"), "Նշեք վճարման օրը։", "err");
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+  const { error } = await sb.rpc("claim_payment", { p_amount: amount, p_paid_on: f.paid_on.value, p_note: f.note.value.trim() });
+  btn.disabled = false;
+  if (error) return say($("claimMsg"), /too many/.test(error.message) ? "Այսօր արդեն մի քանի անգամ եք ուղարկել։ Գրեք մեզ «Կապ» էջից։" : "Չստացվեց ուղարկել, փորձեք նորից։", "err");
+  f.classList.add("hidden"); f.note.value = ""; loadClaim();
+});
 
 $("lf").addEventListener("submit", async e => {
   e.preventDefault(); if (!sb) return say($("lmsg"), notConfigured, "err");

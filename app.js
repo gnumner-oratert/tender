@@ -95,18 +95,34 @@
   window.statusLabel = s => ({ trial: "Փորձաշրջան", active: "Ակտիվ",
     paused: "Դադարեցված", expired: "Ժամկետն անցել է" }[s] || s);
 
+  // package name as on the pricing page, and the bank-transfer reference (always in Armenian: it goes to an Armenian bank)
+  window.pkgName = p => isConsultPro(p) ? "Խորհրդատու PRO" : isConsult(p) ? "Խորհրդատու" : isOrgWatch(p) ? "Մոնիտորինգ Կազմակերպություն" : isWatch(p) ? "Մոնիտորինգ Անհատ" : "Մատակարար";
+  window.payPurpose = sub => {
+    const head = `${sub.pay_code ?? ""}, «${pkgName(sub.plan)}» ${isYearly(sub.plan) ? "տարեկան" : "ամսական"} փաթեթ, `.replace(/^, /, "");
+    const tail = sub.tin ? `, ՀՎՀՀ ${sub.tin}` : "";
+    let who = ((sub.tin ? sub.company : (sub.full_name || sub.company)) || sub.email || "").trim();
+    const room = 140 - head.length - tail.length;          // banks cut long references; shorten only the name
+    if (who.length > room) who = who.slice(0, Math.max(room - 1, 8)).trim() + "…";
+    return head + who + tail;
+  };
   window.invoiceHtml = (sub) => {
-    const P = A.PAYEE;
+    const P = A.PAYEE, ref = payPurpose(sub), code = esc(sub.pay_code ?? "");
     return `<dl class="inv">
       <dt>Ստացող</dt><dd>${esc(P.name)}</dd>
       <dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd>
       <dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
-      <dt>Հաշվեհամար</dt><dd>${esc(P.account)}</dd>
+      <dt>Հաշվեհամար</dt><dd><span class="copyval">${esc(P.account)}</span> <button type="button" class="linkbtn copybtn" data-copy="${esc(P.account)}">Պատճենել</button></dd>
       <dt>Գումար</dt><dd>${planPrice(sub.plan, sub)}</dd>
-      <dt>Նպատակ</dt><dd>${sub.tin ? "Գնումների ծանուցումներ, ՀՎՀՀ " + esc(sub.tin) : "Գնումների ծանուցումներ, " + esc(sub.email)}</dd>
+      <dt>Նպատակ</dt><dd><b class="copyval">${esc(ref)}</b> <button type="button" class="linkbtn copybtn" data-copy="${esc(ref)}">Պատճենել</button>
+        <div class="small muted">Գրեք ճիշտ այսպես. ձեր կոդով՝ ${code}, վճարումն ավելի արագ կգտնենք։</div></dd>
     </dl>
-    <p class="small muted">Փոխանցումից հետո գրեք ${esc(P.contact)}, և մեկ աշխատանքային օրվա ընթացքում կակտիվացնենք բաժանորդագրությունը։ Պաշտոնական հաշիվ-ապրանքագիր կարող ենք ուղարկել նաև էլ. փոստով։</p>`;
+    <p class="small muted">Փոխանցումից հետո սեղմեք «Վճարել եմ» կոճակը։ Վճարումը կհաստատենք մեկ աշխատանքային օրվա ընթացքում։ Պաշտոնական հաշիվ-ապրանքագրի համար գրեք ${esc(P.contact)}</p>`;
   };
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".copybtn"); if (!b) return;
+    const done = () => { const t = b.textContent; b.textContent = "Պատճենված է ✓"; setTimeout(() => b.textContent = t, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); 
+  });
 
   window.session = async () => sb ? (await sb.auth.getSession()).data.session : null;
   window.phoneOk = p => (p || "").replace(/\D/g, "").length >= 8;
