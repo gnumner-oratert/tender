@@ -190,8 +190,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.querySelector("footer");
-    const P = A.PAYEE || {}, owner = P.name && !/ԼՐԱՑՆԵԼ/.test(P.name) ? ` · ${esc(P.name)}${P.tin ? ", ՀՎՀՀ " + esc(P.tin) : ""}` : "";
-    if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}${owner} · <a href="terms.html">Պայմաններ</a></span>
+    if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Տվյալների աղբյուրը՝ gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
     const show = (e, p, v) => { if (promoOn(p)) e.innerHTML = `<s class="was">${amd(v)}</s>${amd(promo(p, v))}`; else e.textContent = amd(v); };
