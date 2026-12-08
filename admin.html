@@ -19,7 +19,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=af24b5cc"></script>
+<script src="app.js?v=f3663b94"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -82,6 +82,9 @@ dialog::backdrop{background:#0006}
       <label class="chk" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="ptAll"><span>Ցույց տալ նաև որոշվածները</span></label></p>
     <div id="pts"></div>
     <div class="msg" id="ptmsg" role="status"></div>
+    <h2 style="margin:28px 0 6px;font-size:24px">Պատվիրատուներ <span class="small muted" id="byN"></span></h2>
+    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
+    <div class="msg" id="bymsg" role="status"></div>
     </div>
     <div data-apane="clients">
     <div class="kpis" id="kpis"></div>
@@ -195,7 +198,7 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
-  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims();
+  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted
@@ -241,6 +244,48 @@ function textBlock(t) {
       <label class="chk"><input type="radio" name="use-${t.id}" value="1" ${t.status === "approved" && !t.use_edit ? "" : "checked"}><span>AI-ի տարբերակը (երեք լեզվով)</span></label>
       <label class="chk"><input type="radio" name="use-${t.id}" value="0" ${t.status === "approved" && !t.use_edit ? "checked" : ""}><span>Պատվիրատուի բնօրինակը</span></label></div>` : ""}`;
 }
+// buyer accounts: block / unblock / delete
+let buyersData = [];
+async function loadBuyers() {
+  const [{ data: b, error }, { data: t }] = await Promise.all([
+    sb.from("buyers").select("*").order("created_at", { ascending: false }),
+    sb.from("private_tenders").select("buyer_id,status").not("buyer_id", "is", null)]);
+  if (error) return say($("bymsg"), error.message, "err");
+  buyersData = b || [];
+  const cnt = {}; (t || []).forEach(x => { const c = cnt[x.buyer_id] ||= { all: 0, ok: 0 }; c.all++; if (x.status === "approved") c.ok++; });
+  $("byN").textContent = `· ${buyersData.length}`;
+  $("buyers").innerHTML = buyersData.map(b => `<tr>
+    <td><b>${esc(b.company)}</b><br><span class="small">ՀՎՀՀ ${esc(b.tin)} · ${b.tin_status === "ok" ? "✓ ռեգիստրում" : esc(b.tin_status)}</span>${b.blocked ? `<br><span class="newtag">Արգելափակված</span>` : ""}</td>
+    <td>${esc(b.contact_name)}<br><span class="small">${esc(b.email)}<br>${esc(b.phone)}</span></td>
+    <td class="small">${(cnt[b.id] || {}).all || 0} (հրապարակված՝ ${(cnt[b.id] || {}).ok || 0})</td>
+    <td class="small">${fmtDate(b.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(b.created_at)}</span></td>
+    <td><button class="linkbtn" data-bblock="${b.id}" data-v="${!b.blocked}">${b.blocked ? "Ապաարգելափակել" : "Արգելափակել"}</button>
+      <button class="linkbtn delbtn" data-bdel="${b.id}">Հեռացնել</button>
+      <div class="delbox" data-bdelbox="${b.id}" hidden>
+        <span class="small">Հաշիվը կջնջվի ընդմիշտ (նրա մրցույթները կմնան)։ Հաստատելու համար գրեք էլ. հասցեն՝ <b>${esc(b.email)}</b></span>
+        <input type="email" data-bdelmail="${b.id}" autocomplete="off" aria-label="Պատվիրատուի էլ. հասցեն">
+        <button class="btn danger" data-bdelgo="${b.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-bdelno="${b.id}">Չեղարկել</button>
+      </div></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Պատվիրատուներ դեռ չկան</td></tr>`;
+}
+$("buyers").addEventListener("click", async e => {
+  const d = e.target.dataset;
+  if (d.bdel || d.bdelno) { const box = document.querySelector(`[data-bdelbox="${d.bdel || d.bdelno}"]`); box.hidden = !!d.bdelno; if (d.bdel) box.querySelector("input").focus(); return; }
+  if (d.bblock) {
+    const { error } = await sb.rpc("admin_block_buyer", { p_id: d.bblock, p_blocked: d.v === "true" });
+    say($("bymsg"), error ? error.message : (d.v === "true" ? "Պատվիրատուն արգելափակված է։" : "Արգելափակումը հանված է։"), error ? "err" : "ok");
+    return loadBuyers();
+  }
+  if (d.bdelgo) {
+    const b = buyersData.find(x => x.id === d.bdelgo), typed = document.querySelector(`[data-bdelmail="${d.bdelgo}"]`).value.trim();
+    if (typed.toLowerCase() !== (b.email || "").toLowerCase()) return say($("bymsg"), "Էլ. հասցեն չի համընկնում։ Գրեք ճիշտ այնպես, ինչպես նշված է։", "err");
+    e.target.disabled = true;
+    const { error } = await sb.rpc("admin_delete_buyer", { p_buyer: b.id, p_email: typed });
+    e.target.disabled = false;
+    say($("bymsg"), error ? error.message : `${b.company} պատվիրատուի հաշիվը ջնջվեց։`, error ? "err" : "ok");
+    if (!error) loadBuyers();
+  }
+});
+
 async function loadPrivate() {
   const allOn = $("ptAll").checked;
   let q = sb.from("private_tenders").select("*").order("created_at", { ascending: false }).limit(60);
