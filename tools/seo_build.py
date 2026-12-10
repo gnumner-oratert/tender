@@ -26,6 +26,8 @@ DATA = os.path.join(OUT, "data")
 TPL = os.path.join(OUT, "_template.html")
 KEEP_DAYS = 400
 MIN_BUYER = 3
+SHOW_OPEN = 10        # industry pages list only the latest open notices; the rest are for subscribers
+DAY_DELAY = 2         # day pages appear two days later; today's and yesterday's notices are for subscribers
 NOW = dt.datetime.now(ZoneInfo("Asia/Yerevan"))
 NOWS = NOW.strftime("%Y-%m-%d %H:%M")
 e = html.escape
@@ -149,7 +151,7 @@ def page(path, title, desc, body, crumbs, cta_cat=""):
     return path
 
 
-def row(r, slugs, show_date=False):
+def row(r, slugs, show_date=False, hide_dl=False):
     flagged = r["v"] == "risk"
     op = is_open(r)
     cls = "nrow" + (" flagged" if flagged else "") + ("" if op or not DATED.match(r["dl"]) else " closed")
@@ -157,8 +159,11 @@ def row(r, slugs, show_date=False):
     bl = f'<a href="/gnumner/patvirator/{slugs[b]}.html">{e(b)}</a>' if b in slugs and BUYER_OK.get(b) else e(b)
     dl = (f'Վերջնաժամկետ՝ <b>{day(r["dl"])}</b>' if DATED.match(r["dl"]) else (f'Վերջնաժամկետ՝ <b>{e(r["dl"])}</b>' if r["dl"] else ""))
     if DATED.match(r["dl"]) and not op: dl += " · <span>ավարտված</span>"
+    if hide_dl and op: dl = 'Վերջնաժամկետ՝ <a href="signup.html">բաժանորդներին</a>'
+
     meta = [e(KIND.get(r["k"], "")), e(r["c"])]
-    if show_date: meta.append(f'Հրապարակվել է՝ <a href="/gnumner/{r["d"]}.html">{day(r["d"])}</a>')
+    if show_date:
+        meta.append(f'Հրապարակվել է՝ <a href="/gnumner/{r["d"]}.html">{day(r["d"])}</a>' if r["d"] in PUBLISHED else f'Հրապարակվել է՝ {day(r["d"])}')
     return (f'<article class="{cls}"><div class="nmeta">' + "".join(f"<span>{m}</span>" for m in meta if m) + '</div>'
             f'<h3>{e(r["s"][:160])}</h3><p class="ncust">{bl}</p>'
             f'<div class="nfoot"><span class="ndl">{dl}</span>'
@@ -191,6 +196,7 @@ def cat_chips(counts, skip=""):
 
 
 BUYER_OK = {}
+PUBLISHED = set()     # day pages that exist (old enough)
 
 
 def main():
@@ -204,6 +210,13 @@ def main():
     for b, rs in by_buyer.items(): BUYER_OK[b] = len(rs) >= MIN_BUYER
     days = sorted({r["d"] for r in recs})
     last = days[-1]
+    cutoff = str(NOW.date() - dt.timedelta(days=DAY_DELAY))
+    fresh = [d for d in days if d > cutoff]
+    days = [d for d in days if d <= cutoff]
+    PUBLISHED.update(days)
+    for d in fresh:   # a day page made before the delay rule (or by a clock skew) must not stay public
+        f = os.path.join(OUT, f"{d}.html")
+        if os.path.exists(f): os.remove(f)
     d30 = str((NOW - dt.timedelta(days=30)).date())
     recent = [r for r in recs if r["d"] >= d30]
     open_all = [r for r in recs if is_open(r)]
@@ -216,21 +229,23 @@ def main():
         mine = [r for r in recs if c in r["cats"]]
         op = sorted([r for r in mine if is_open(r)], key=lambda r: (r["dl"], r["key"]))
         rec30 = [r for r in mine if r["d"] >= d30]
-        week_end = (NOW + dt.timedelta(days=7)).strftime("%Y-%m-%d 23:59")
-        soon, later = [r for r in op if r["dl"] <= week_end], [r for r in op if r["dl"] > week_end]
         title = f"{gen} պետական գնումներ" if c != "other" else "Այլ պետական գնումներ"
         body = (f'<header class="phead" style="padding-top:8px"><h1>{e(title)}</h1>'
                 f'<p class="lede">Բաց գնանշման հարցումներ, մրցույթներ և էլեկտրոնային աճուրդներ՝ gnumner.minfin.am-ից և armeps.am-ից։ {upd}։</p>'
                 + stats([(len(op), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
                          (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>')
+        latest = sorted(op, key=lambda r: (r["d"], r["key"]), reverse=True)[:SHOW_OPEN]
         lst = ""
-        if soon: lst += f'<h2 class="grp">Վերջնաժամկետը մինչև 7 օր <small>{len(soon)}</small></h2>' + "".join(row(r, slugs, True) for r in soon[:40])
-        if later: lst += f'<h2 class="grp">Ավելի ուշ <small>{len(later)}</small></h2>' + "".join(row(r, slugs, True) for r in later[:40])
+        if latest:
+            lst += f'<h2 class="grp">Վերջին հրապարակված բաց հայտարարությունները <small>{len(latest)}՝ {len(op)}-ից</small></h2>' + "".join(row(r, slugs, True) for r in latest)
+        if len(op) > len(latest):
+            more = len(op) - len(latest)
+            lst += (f'<div class="cta-card" style="margin-top:18px"><h3>Եվս {more:,} բաց հայտարարություն այս ոլորտում</h3>'.replace(",", " ")
+                    + f'<p>Ամբողջական ցանկը, ամեն առավոտ նորերը, AI-ի վերլուծությունը և նախկին գները ստանում են բաժանորդները։</p>'
+                    f'<a class="btn" href="signup.html?cat={c}">Ստանալ բոլորը՝ 7 օր անվճար</a></div>')
         if not op:
             lst = ('<p class="lede" style="margin-top:28px">Այս պահին բաց հայտարարություն չկա։ Վերջին հրապարակվածները՝</p>'
-                   + "".join(row(r, slugs, True) for r in sorted(mine, key=lambda r: r["d"], reverse=True)[:20]))
-        elif len(op) > 80:
-            lst += f'<p class="muted" style="margin-top:14px">Ցույց է տրված 80-ը {len(op)}-ից։ Բոլորը՝ ձեր ոլորտներով զտված, ստացեք ամեն առավոտ։</p>'
+                   + "".join(row(r, slugs, True) for r in sorted(mine, key=lambda r: r["d"], reverse=True)[:SHOW_OPEN]))
         lst += f'<h2 class="grp" style="margin-top:44px">Այլ ոլորտներ</h2>{cat_chips(open_by, c)}'
         side = cta(f"Ստացեք «{name}» ոլորտի գնումներն ամեն առավոտ", c) + buyers_box(rec30, slugs)
         desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
@@ -276,7 +291,7 @@ def main():
                 + stats([(len(op), "բաց հիմա", False), (len(rs), "ընդհանուր", False), (sum(1 for r in rs if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)])
                 + '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/olort/{c}.html">{e(CATS[c][0])}<b>{n}</b></a>' for c, n in cc.most_common() if c in CATS) + '</div></header>')
         lst = ""
-        if op: lst += f'<h2 class="grp">Բաց հայտարարություններ <small>{len(op)}</small></h2>' + "".join(row(r, slugs, True) for r in op)
+        if op: lst += f'<h2 class="grp">Բաց հայտարարություններ <small>{len(op)}</small></h2>' + "".join(row(r, slugs, True, hide_dl=True) for r in op)
         if rest: lst += f'<h2 class="grp">Նախկին հայտարարություններ <small>{len(rest)}</small></h2>' + "".join(row(r, slugs, True) for r in rest[:50])
         side = cta("Ստացեք այս և այլ պատվիրատուների նոր մրցույթներն ամեն առավոտ", cc.most_common(1)[0][0] if cc else "")
         desc = f"{b}. պետական գնումներ՝ {len(op)} բաց հայտարարություն, {len(rs)} ընդհանուր։ Առարկաներ, վերջնաժամկետներ, ոլորտներ։"
@@ -306,7 +321,7 @@ def main():
             + stats([(len(open_all), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
                      (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>'
             f'<h2 class="grp">Ըստ ոլորտների</h2><div class="gcards">{cat_cards}</div>'
-            f'<h2 class="grp" style="margin-top:44px">Ըստ օրերի</h2>{day_chips}{arch}'
+            f'<h2 class="grp" style="margin-top:44px">Ըստ օրերի</h2><p class="muted">Վերջին երկու օրվա հայտարարությունները բաժանորդները ստանում են ամեն առավոտ. այստեղ դրանք հայտնվում են երկու օր անց։</p>{day_chips}{arch}'
             f'<h2 class="grp" style="margin-top:44px">Պատվիրատուներ</h2><p><a class="btn alt" href="/gnumner/patvirator/">Բոլոր {len(top)} պատվիրատուները</a></p>')
     side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rec30, slugs, "Ամենաշատ գնողները՝ 30 օրում", 10)
     pages.append((page("/gnumner/", "Պետական գնումներ Հայաստանում՝ ըստ ոլորտների, օրերի և պատվիրատուների | GnumnerAI",
