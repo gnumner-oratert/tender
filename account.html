@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=5a445bac">
+<link rel="stylesheet" href="app.css?v=8791b922">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=af24b5cc"></script>
+<script src="app.js?v=4150400a"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -160,6 +160,26 @@
       <div class="tablewrap"><table><thead><tr><th>Ամսաթիվ</th><th>Գումար</th><th>Ժամկետ</th></tr></thead><tbody id="pays"></tbody></table></div>
     </section>
 
+    <section class="page" id="refbox">
+      <h2>Հրավիրեք ընկերոջը</h2>
+      <p>Ուղարկեք ձեր հղումը այլ ընկերության։ Երբ նա գրանցվի այդ հղումով և կատարի առաջին վճարումը (ցանկացած փաթեթ), դուք կստանաք <b>2 000 դրամ</b> կամ <b>1 ամիս անվճար</b>՝ ձեր ընտրությամբ։ Հրավիրվողների թիվը սահմանափակված չէ։</p>
+      <div class="reflink"><input type="text" id="refUrl" readonly aria-label="Ձեր հրավերի հղումը"><button class="btn" type="button" id="refCopy">Պատճենել</button></div>
+      <p class="refshare small"><a id="refTg" target="_blank" rel="noopener">Telegram</a> <a id="refWa" target="_blank" rel="noopener">WhatsApp</a> <a id="refMail">Էլ. նամակ</a></p>
+      <div class="tablewrap hidden" id="refWrap"><table><thead><tr><th>Ընկերություն</th><th>Գրանցվել է</th><th>Վիճակ</th><th>Պարգև</th></tr></thead><tbody id="refRows"></tbody></table></div>
+      <div class="msg" id="refErr" role="status"></div>
+      <form id="refCash" class="card hidden" style="margin-top:12px" novalidate>
+        <h3 style="margin:0 0 8px">2 000 դրամ բանկային հաշվին</h3>
+        <div class="row2">
+          <label>Ստացողի անուն, ազգանուն կամ անվանում<input type="text" name="name" maxlength="120" required autocomplete="name"></label>
+          <label>Հաշվեհամար (16 նիշ)<input type="text" name="account" maxlength="40" required inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <p class="small muted" style="margin:6px 0 10px">Նշեք բանկային հաշվեհամար, ոչ թե քարտի համար։ Փոխանցումը կատարում ենք 5 աշխատանքային օրվա ընթացքում։</p>
+        <button class="btn" type="submit">Ուղարկել</button> <button class="linkbtn" type="button" id="refCashNo">Չեղարկել</button>
+        <div class="msg" id="refMsg" role="status"></div>
+      </form>
+      <p class="small muted" style="margin-top:10px">Պարգևը տրվում է, երբ հրավիրված ընկերության առաջին վճարումը հաստատվում է։ Չի գործում նույն ընկերության (ՀՎՀՀ) կամ կրկնակի գրանցումների համար։ Մանրամասները՝ <a href="terms.html#referral">պայմաններ</a></p>
+    </section>
+
     <section class="page">
       <h2>Կարգավորումներ</h2>
       <form id="pf">
@@ -197,6 +217,76 @@ const T = {
   oneKind: "Ընտրեք առնվազն մեկ տեսակ։"
 };
 
+// «Բեր ընկեր» — invitation link, invited companies and the reward choice
+const RT = {
+  trial: "Փորձաշրջանում", ended: "Փորձաշրջանն ավարտվել է", paid: "Վճարել է",
+  wait: "Կսպասենք վճարմանը", month: "1 ամիս անվճար", cash: "2 000 դրամ հաշվին",
+  applied: "Ավելացվել է 1 ամիս", requested: "Փոխանցումը սպասվում է", sent: "Փոխանցված է",
+  copied: "Պատճենված է",
+  msg: "Բարև։ Մենք օգտվում ենք GnumnerAI-ից. ամեն առավոտ ստանում ենք մեր ոլորտի նոր պետական գնումների հայտարարությունները։ 7 օր անվճար փորձեք այս հղումով՝"
+};
+let refList = [], refPick = null;
+async function loadRef(session) {
+  // the invited side: record who invited this account (once, soon after sign-up)
+  const code = (window.refCode && refCode()) || ((session.user.user_metadata || {}).ref || "");
+  if (code && !me.referred_by && Date.now() - new Date(me.created_at) < 3 * 864e5) {
+    const { data } = await sb.rpc("claim_referral", { p_code: code });
+    if (data && data !== "no-auth") try { localStorage.removeItem("gn-ref"); } catch (e) {}
+  }
+  if (!me.pay_code) { $("refbox").classList.add("hidden"); return; }
+  const url = new URL("./?ref=" + me.pay_code, location.href).href;
+  $("refUrl").value = url;
+  const text = RT.msg + " " + url;
+  $("refTg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(RT.msg);
+  $("refWa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  $("refMail").href = "mailto:?subject=" + encodeURIComponent("GnumnerAI") + "&body=" + encodeURIComponent(text);
+  const { data } = await sb.rpc("my_referrals");
+  refList = data || [];
+  $("refWrap").classList.toggle("hidden", !refList.length);
+  $("refRows").innerHTML = refList.map(r => {
+    let rw = RT.wait;
+    if (r.reward_id && r.reward_status === "earned") rw = `<button class="btn sm" type="button" data-rmonth="${r.reward_id}">${RT.month}</button> <button class="btn alt sm" type="button" data-rcash="${r.reward_id}">${RT.cash}</button>`;
+    else if (r.reward_status === "applied") rw = "✅ " + RT.applied;
+    else if (r.reward_status === "requested") rw = "⏳ " + RT.requested + ` <button class="linkbtn" type="button" data-rmonth="${r.reward_id}">${RT.month}</button>`;
+    else if (r.reward_status === "paid") rw = "✅ " + RT.sent;
+    return `<tr><td>${esc(r.company)}</td><td>${fmtDate(r.joined)}</td><td>${RT[r.stage] || ""}</td><td>${rw}</td></tr>`;
+  }).join("");
+}
+$("refCopy").addEventListener("click", async () => {
+  const i = $("refUrl"); i.select();
+  try { await navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); }
+  $("refCopy").textContent = "✓ " + RT.copied;
+});
+$("refRows").addEventListener("click", async e => {
+  const m = e.target.dataset.rmonth, c = e.target.dataset.rcash;
+  if (m) {
+    e.target.disabled = true;
+    const { error } = await sb.rpc("referral_choose", { p_id: +m, p_choice: "month", p_name: null, p_account: null });
+    if (error) { e.target.disabled = false; return alertBox(error.message); }
+    const { data } = await sb.from("subscribers").select("*").eq("id", me.id).maybeSingle();
+    if (data) { me = data; render(); }
+    const { data: { session } } = await sb.auth.getSession(); loadRef(session);
+  }
+  if (c) {
+    refPick = +c; const f = $("refCash"); f.classList.remove("hidden"); say($("refMsg"), "");
+    f.scrollIntoView({ behavior: "smooth", block: "center" }); f.name.focus();
+  }
+});
+function alertBox(t) { say($("refErr"), t, "err"); }
+$("refCashNo").addEventListener("click", () => $("refCash").classList.add("hidden"));
+$("refCash").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, digits = f.account.value.replace(/\D/g, "");
+  if (f.name.value.trim().length < 3) return say($("refMsg"), "Նշեք ստացողին։", "err");
+  if (digits.length < 11 || digits.length > 20) return say($("refMsg"), "Ստուգեք հաշվեհամարը (սովորաբար 16 նիշ)։", "err");
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+  const { error } = await sb.rpc("referral_choose", { p_id: refPick, p_choice: "cash", p_name: f.name.value.trim(), p_account: f.account.value.trim() });
+  btn.disabled = false;
+  if (error) return say($("refMsg"), T.fail + " " + error.message, "err");
+  f.reset(); f.classList.add("hidden");
+  const { data: { session } } = await sb.auth.getSession(); loadRef(session);
+});
+
 async function load() {
   if (!sb) { show("login"); return say($("lmsg"), notConfigured, "err"); }
   const { data: { session } } = await sb.auth.getSession();
@@ -214,6 +304,7 @@ async function load() {
   // links from reminders: #paybox shows the payment details, #paid opens the "I have paid" form
   if (location.hash === "#paid") setTimeout(openClaim, 300); else if (location.hash === "#paybox") setTimeout(() => $("paybox").scrollIntoView({ behavior: "smooth" }), 300);
   loadExtras();
+  loadRef(session);
   const [{ data: pays }, { data: sends }] = await Promise.all([
     sb.from("payments").select("*").eq("subscriber_id", me.id).order("paid_at", { ascending: false }),
     sb.from("sends").select("*").eq("subscriber_id", me.id).order("day", { ascending: false }).limit(14)

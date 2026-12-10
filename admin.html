@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=5a445bac">
+<link rel="stylesheet" href="app.css?v=8791b922">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=af24b5cc"></script>
+<script src="app.js?v=4150400a"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -75,6 +75,7 @@ dialog::backdrop{background:#0006}
       <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ <span class="tbadge" id="bClients" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="payments" aria-selected="false">Վճարումներ <span class="tbadge" id="bPays" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span class="tbadge" id="ptBadge" hidden></span></button>
+      <button class="tab" role="tab" type="button" data-atab="referrals" aria-selected="false">Ուղեգրումներ <span class="tbadge" id="bRefs" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="messages" aria-selected="false">Հաղորդագրություններ <span class="tbadge" id="bMsgs" hidden></span></button>
     </div>
     <div data-apane="private" hidden>
@@ -106,6 +107,12 @@ dialog::backdrop{background:#0006}
     <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="clAll"><span>Ցույց տալ նաև որոշվածները</span></label>
     <div id="claims"></div>
     <div class="msg" id="clmsg" role="status"></div>
+    </div>
+    <div data-apane="referrals" hidden>
+    <h2 style="margin:8px 0 6px;font-size:24px">«Բեր ընկեր» պարգևներ</h2>
+    <p class="small muted" style="margin:0 0 10px">Պարգևը ստեղծվում է, երբ հրավիրված ընկերության առաջին վճարումը հաստատվում է։ «1 ամիս»-ն ավտոմատ է ավելանում։ «2 000 դրամ»-ի դեպքում փոխանցեք նշված հաշվին և սեղմեք «Վճարված է»։</p>
+    <div class="tablewrap"><table><thead><tr><th>Ամսաթիվ</th><th>Հրավիրող</th><th>Հրավիրված</th><th>Ընտրություն</th><th>Վճարման տվյալներ</th><th>Վիճակ</th><th></th></tr></thead><tbody id="refs"></tbody></table></div>
+    <div class="msg" id="refmsg" role="status"></div>
     </div>
     <div data-apane="messages" hidden>
     <h2 style="margin-top:8px;font-size:24px">Հաղորդագրություններ (Կապ էջից)</h2>
@@ -166,6 +173,30 @@ $("claims").addEventListener("click", async e => {
   load();
 });
 
+// «Բեր ընկեր» rewards
+const RF_ST = { earned: "Սպասում է ընտրության", requested: "Պետք է փոխանցել", applied: "1 ամիս ավելացվել է", paid: "Փոխանցված է" };
+async function loadRefs() {
+  const { data, error } = await sb.rpc("admin_referrals");
+  if (error) return say($("refmsg"), error.message, "err");
+  const rows = data || [];
+  badge("bRefs", rows.filter(r => r.status === "requested").length);
+  $("refs").innerHTML = rows.map(r => `<tr${r.status === "requested" ? "" : ' style="opacity:.7"'}>
+    <td>${fmtDate(r.created_at.slice(0, 10))}</td><td>${esc(r.referrer)} <span class="small muted">${esc(r.referrer_code || "")}</span></td>
+    <td>${esc(r.referred)} <span class="small muted">${esc(r.referred_code || "")}</span></td>
+    <td>${r.choice === "cash" ? amd(r.amount) : r.choice === "month" ? "1 ամիս" : "—"}</td>
+    <td>${r.choice === "cash" ? esc(r.payout_name) + "<br><b>" + esc(r.payout_account) + "</b>" : ""}</td>
+    <td>${RF_ST[r.status] || r.status}${r.paid_at ? " · " + fmtDate(r.paid_at.slice(0, 10)) : ""}</td>
+    <td>${r.status === "requested" ? `<button class="btn sm" data-refpaid="${r.id}">Վճարված է</button>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="muted">Պարգևներ դեռ չկան</td></tr>`;
+}
+$("refs").addEventListener("click", async e => {
+  const id = e.target.dataset.refpaid; if (!id) return;
+  e.target.disabled = true;
+  const { error } = await sb.rpc("admin_referral_paid", { p_id: +id });
+  if (error) { e.target.disabled = false; return say($("refmsg"), error.message, "err"); }
+  say($("refmsg"), "Նշված է որպես փոխանցված։", "ok"); loadRefs();
+});
+
 // Yerevan time of an ISO timestamp
 const fmtTime = iso => new Date(iso).toLocaleTimeString("hy-AM", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit", hour12: false });
 // "not looked at yet": per tab, the time this browser last opened it; counts what arrived after that
@@ -199,11 +230,11 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
-  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers();
+  all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers(); loadRefs();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted
-const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն", rating: "⭐ Ծառայության գնահատական" };
+const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն", rating: "⭐ Ծառայության գնահատական", referral: "🎁 Ուղեգրման պարգև" };
 function gmailReply(m) {
   const hi = { ru: "Здравствуйте", en: "Hello" }[m.lang] || "Բարև Ձեզ";
   const sign = { ru: "С уважением,\nкоманда GnumnerAI", en: "Best regards,\nGnumnerAI team" }[m.lang] || "Հարգանքով՝\nGnumnerAI թիմ";
