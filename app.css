@@ -524,3 +524,9 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 .slip.locked .code{color:#c9d0e0}.slip.locked .cust{color:#c9d0e0}.slip.locked .subj{color:#fff}
 .slip.locked .dl a{color:#fff;font-weight:700}
 @media(max-width:900px){.ghero{grid-template-columns:1fr}.ghero .phead h1{font-size:clamp(26px,7.6vw,34px)}.gdeck .slip:nth-child(2),.gdeck .slip:nth-child(3){margin-left:0}}
+/* account: «Բեր ընկեր» */
+.reflink{display:flex;gap:8px;margin:12px 0 6px}.reflink input{flex:1;min-width:0;font-weight:600}
+.refshare a{display:inline-block;margin-right:14px;font-weight:600}
+#refRows .btn.sm{min-height:34px;padding:5px 10px;font-size:13.5px;margin:2px 0}
+@media (max-width:560px){.reflink{flex-direction:column}}
+@media (max-width:560px){#refbox th:nth-child(2),#refbox td:nth-child(2){display:none}#refRows .btn.sm{display:block;width:100%}}
