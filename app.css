@@ -65,7 +65,8 @@ section{padding:clamp(56px,8vw,104px) 0}
 .slips{position:relative;display:grid;gap:14px;padding:8px 0;margin:0}
 .slip{position:relative;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ink);border-radius:var(--r-sheet);padding:16px 18px 14px;
   box-shadow:0 1px 0 var(--rule),0 12px 28px -18px #14213d55}
-.slip:nth-child(2){margin-left:clamp(0px,4vw,36px);border-left-color:var(--flag)}
+.slip:nth-child(2){margin-left:clamp(0px,4vw,36px)}
+.slip.flagged{border-left-color:var(--flag)}
 .slip:nth-child(3){margin-left:clamp(0px,1.5vw,14px)}
 .slip .code{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .slip .subj{font-weight:700;font-size:17px;line-height:1.3;margin:3px 0 2px}
@@ -82,6 +83,34 @@ section{padding:clamp(56px,8vw,104px) 0}
   @keyframes press{from{opacity:0;transform:rotate(-7deg) scale(1.6)}to{opacity:1;transform:rotate(-7deg) scale(1)}}
 }
 .slips figcaption{font-size:13px;color:var(--ink-2);margin-top:4px}
+/* live feed: slips drop in like paper onto a desk; the stack leans toward the pointer */
+.slips{transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 0 #1d7a5266}
+@media(prefers-reduced-motion:no-preference){
+  .slips{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .slip{transition:margin-left .65s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+  .slip:hover{box-shadow:0 1px 0 var(--rule),0 22px 40px -22px #14213d88}
+  .slip.in{animation:drop .8s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 0}
+  .slip.in .stamp{animation-delay:.75s}
+  .slip.out{animation:leave .6s ease-in both;pointer-events:none;z-index:0}
+  @keyframes drop{from{opacity:0;transform:translateY(-34px) rotateX(-62deg) scale(.96)}60%{opacity:1}to{opacity:1;transform:none}}
+  @keyframes leave{to{opacity:0;transform:translateY(26px) rotateX(24deg) scale(.95)}}
+  .live{animation:live 2s ease-out infinite}
+  @keyframes live{0%{box-shadow:0 0 0 0 #1d7a5266}80%,100%{box-shadow:0 0 0 9px #1d7a5200}}
+}
+/* notices per day, under the figures */
+.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;height:150px;margin-top:46px;align-items:end;max-width:640px}
+.pulse .bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.pulse i{position:relative;display:block;width:min(34px,70%);margin:0 auto;height:var(--h);background:var(--ink);border-radius:3px 3px 0 0;transform-origin:bottom;transform:scaleY(0)}
+.pulse .last i{background:var(--stamp)}
+.pulse em{position:absolute;left:0;right:0;top:-22px;font-style:normal;font-size:13px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;opacity:0}
+.pulse span{display:block;margin-top:0;padding-top:8px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
+.pulse.go i{transform:none}.pulse.go em{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .pulse i{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.pulse em{transition:opacity .4s .7s}
+  .pulse .bar:nth-child(2) i{transition-delay:.06s}.pulse .bar:nth-child(3) i{transition-delay:.12s}.pulse .bar:nth-child(4) i{transition-delay:.18s}
+  .pulse .bar:nth-child(5) i{transition-delay:.24s}.pulse .bar:nth-child(6) i{transition-delay:.3s}.pulse .bar:nth-child(7) i{transition-delay:.36s}
+}
 
 /* day in numbers */
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}

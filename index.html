@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2872b2c6">
+<link rel="stylesheet" href="app.css?v=a24ca3c2">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=8cb3d0d6"></script>
+<script src="app.js?v=af24b5cc"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -87,12 +87,13 @@
   <section class="wrap" aria-labelledby="day">
     <h2 id="day">Պետական գնումների ամբողջ պատկերը՝ մեկ հարթակում</h2>
     <p class="subhead">Ավտոմատացված որոնում՝ ձեր բիզնեսի համար</p>
-    <p class="lede" id="wk">Անցած շաբաթվա տվյալներով։</p>
+    <p class="lede" id="wk">Վերջին 7 օրվա տվյալներով։</p>
     <div class="facts">
       <div><b id="f-total">460+</b><span id="f-total-l">նոր հայտարարություն gnumner.minfin.am-ում և eauction.armeps.am-ում</span></div>
       <div><b id="f-cats">19</b><span>ոլորտ, որոնցով դրանք բաժանում ենք</span></div>
       <div><b class="flag" id="f-flag">8</b><span>բնութագիր, որտեղ AI-ը գտել է կոնկրետ ապրանքանիշ առանց «կամ համարժեք»-ի</span></div>
     </div>
+    <div class="pulse hidden" id="pulse" aria-hidden="true"></div>
   </section>
 </div>
 
@@ -125,7 +126,7 @@
 <div class="wrap">
   <section id="cats" aria-labelledby="cats-h">
     <h2 id="cats-h">19 ոլորտ</h2>
-    <p class="lede" id="cats-l">Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում անցած շաբաթ։</p>
+    <p class="lede" id="cats-l">Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում վերջին 7 օրում։</p>
     <ul class="cats" id="catlist"></ul>
   </section>
 
@@ -194,39 +195,96 @@ drawCats(COUNTS);
 </script>
 
 <script>
-// weekly figures and real sample notices from the data site (refreshed every Monday by the daily job)
+// live figures and real, still-open sample notices from the data site (rebuilt by every digest run)
 (async function () {
   let H; try { H = await (await fetch(`${APP.DATA_URL}/home.json`, { cache: "no-cache" })).json(); } catch (e) { return; }
   if (!H || !H.total) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի",
                "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
+  const WD = ["Կիր", "Երկ", "Երք", "Չրք", "Հնգ", "Ուրբ", "Շբթ"];
   const day = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return "hy" === "hy" ? `${MON[m - 1]} ${d}` : `${d} ${MON[m - 1]}`; };
   const range = `${day(H.from)} – ${day(H.to)}`;
   const n = v => Number(v).toLocaleString("hy-AM");
-  document.getElementById("wk").textContent = `Անցած շաբաթվա տվյալներով՝ ${range}, օրական մոտ ${n(H.per_day)} հայտարարություն։`;
-  document.getElementById("f-total").textContent = n(H.total);
-  document.getElementById("f-cats").textContent = H.cats;
-  document.getElementById("f-flag").textContent = H.flagged;
-  if (H.per_cat && Object.keys(H.per_cat).length > 5) {   // industry counts of the same week
+  const rolling = !!H.series;   // new home.json: last 7 days; old one: last full week
+  document.getElementById("wk").textContent = (rolling ? `Վերջին 7 օրում՝ ` : `Անցած շաբաթվա տվյալներով՝ `) +
+    `${range}, օրական մոտ ${n(H.per_day)} հայտարարություն։`;
+
+  // figures count up once, when the band scrolls into view
+  const figs = [["f-total", H.total], ["f-cats", H.cats], ["f-flag", H.flagged]];
+  const count = () => figs.forEach(([id, v]) => {
+    const el = document.getElementById(id); if (calm) { el.textContent = n(v); return; }
+    const t0 = performance.now(), T = 1300;
+    const step = t => { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 4); el.textContent = n(Math.round(v * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  // notices per day: a small bar row under the figures
+  const pulse = document.getElementById("pulse");
+  if (H.series && H.series.length > 2) {
+    const mx = Math.max(...H.series.map(x => x.n), 1);
+    pulse.innerHTML = H.series.map((x, i) => { const [y, m, d] = x.d.split("-").map(Number), wd = WD[new Date(y, m - 1, d).getDay()];
+      return `<div class="bar${i === H.series.length - 1 ? " last" : ""}" title="${day(x.d)}: ${x.n}"><i style="--h:${Math.max(3, Math.round(x.n / mx * 100))}%"><em>${x.n}</em></i><span>${wd}</span></div>`; }).join("");
+    pulse.classList.remove("hidden");
+  }
+  const band = document.querySelector(".facts");
+  if ("IntersectionObserver" in window && !calm) {
+    figs.forEach(([id]) => document.getElementById(id).textContent = "0");
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); count(); pulse.classList.add("go"); } }, { threshold: .35 });
+    io.observe(band);
+  } else { count(); pulse.classList.add("go"); }
+
+  if (H.per_cat && Object.keys(H.per_cat).length > 5) {
     drawCats(H.per_cat);
     document.getElementById("cats-l").textContent = `Թվերը ցույց են տալիս, թե որքան հայտարարություն է եղել յուրաքանչյուր ոլորտում՝ ${range}։`;
   }
+
+  // hero: a feed of real notices; a new slip drops in on top every few seconds
   if (!H.slips || H.slips.length < 2) return;
   const kind = Object.fromEntries(APP.KINDS.map(([k, l]) => [k, l]));
   const one = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
   const pick = (o, k) => ("hy" !== "hy" && o[`${k}_hy`]) || o[k] || "";
   const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
   const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
-  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+  const card = t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
     (t.flagged ? `<span class="stamp">Խտրական<small>բնութագիր</small></span>` : "") +
     `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
      <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
      <div class="dl">Վերջնաժամկետ՝ <b>${dl(t.dl)}</b></div>` +
-    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 190))}</div>` : "") + `</article>`).join("");
-  const fig = document.getElementById("slips");
+    (t.flagged ? `<div class="why">${esc(cut(pick(t, "note"), 170))}</div>` : "") + `</article>`;
+  const fig = document.getElementById("slips"), cap = document.getElementById("slipcap");
   fig.querySelectorAll("article").forEach(a => a.remove());
-  fig.insertAdjacentHTML("afterbegin", html);
-  document.getElementById("slipcap").textContent = `Անցած շաբաթ հրապարակված իրական հայտարարություններ՝ ${range}`;
+  fig.insertAdjacentHTML("afterbegin", H.slips.slice(0, 3).map(card).join(""));
+  const upd = H.updated ? `${day(H.updated)}, ${H.updated.slice(11, 16)}` : range;
+  cap.innerHTML = H.series ? `<span class="live"></span>Իրական, դեռ բաց հայտարարություններ։ Թարմացվել է՝ ${esc(upd)}`
+    : `Անցած շաբաթ հրապարակված իրական հայտարարություններ՝ ${range}`;
+  if (calm || H.slips.length < 4) return;
+
+  // gentle 3D tilt of the stack toward the pointer
+  const hero = document.querySelector(".hero");
+  if (matchMedia("(hover: hover)").matches) {
+    hero.addEventListener("pointermove", e => { const r = fig.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      fig.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`); fig.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`); });
+    hero.addEventListener("pointerleave", () => { fig.style.setProperty("--ry", "0deg"); fig.style.setProperty("--rx", "0deg"); });
+  }
+  let next = 3, hold = false, timer = 0, seen = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => seen = es[0].isIntersecting, { threshold: .3 }).observe(fig);   // only while on screen
+  fig.addEventListener("pointerenter", () => hold = true); fig.addEventListener("pointerleave", () => hold = false);
+  fig.addEventListener("focusin", () => hold = true); fig.addEventListener("focusout", () => hold = false);
+  const tick = () => {
+    if (hold || !seen || document.hidden) return;
+    const old = [...fig.querySelectorAll("article:not(.out)")], top0 = old.map(a => a.getBoundingClientRect().top);
+    fig.style.minHeight = fig.offsetHeight + "px";   // the page below must not jump while slips swap
+    const last = old.pop(); top0.pop();
+    Object.assign(last.style, { position: "absolute", top: last.offsetTop + "px", left: last.offsetLeft + "px", width: last.offsetWidth + "px", margin: 0 });
+    last.classList.add("out"); last.addEventListener("animationend", () => last.remove(), { once: true });
+    fig.insertAdjacentHTML("afterbegin", card(H.slips[next++ % H.slips.length]));
+    fig.firstElementChild.classList.add("in");
+    old.forEach((a, i) => { const d = top0[i] - a.getBoundingClientRect().top;
+      a.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+  };
+  const start = () => { clearInterval(timer); timer = setInterval(tick, 4800); };
+  start(); document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
 })();
 </script>
 
