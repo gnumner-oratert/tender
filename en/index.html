@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=a24ca3c2">
+<link rel="stylesheet" href="../app.css?v=ff46343f">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -161,7 +161,7 @@
 const COUNTS = {medical:32,fuel_auto:14,food:13,works:12,design:10,events:10,equipment:7,it:7,household:7,engineering:5,office:5,other:4,materials:4,textile:4,security:3,transport:3,telecom:2,agro:2,services:2};
 function drawCats(C) {
   document.getElementById("catlist").innerHTML = APP.CATEGORIES.slice().sort((a, b) => (C[b[0]] || 0) - (C[a[0]] || 0))
-    .map(([id, name]) => `<li><span>${esc(name)}</span><span>${C[id] || 0}</span></li>`).join("");
+    .map(([id, name]) => `<li><a href="/gnumner/olort/${id}.html"><span>${esc(name)}</span><span>${C[id] || 0}</span></a></li>`).join("");
 }
 drawCats(COUNTS);
 </script>
@@ -307,7 +307,7 @@ drawCats(COUNTS);
         <a href="tools.html">Blacklist &amp; prices</a><a href="signup.html">Sign up</a>
         <a href="post-tender.html">Post a tender for free</a></div>
       <div><h4>Resources</h4>
-        <a href="law-2027.html">New law 2027</a><a href="faq.html">FAQ</a>
+        <a href="/gnumner/">Tenders by industry</a><a href="law-2027.html">New law 2027</a><a href="faq.html">FAQ</a>
         <a href="about.html">About</a><a href="contact.html">Contact</a></div>
       <div><h4>Legal</h4>
         <a href="terms.html">Terms of use</a><a href="terms.html#privacy">Privacy</a></div>
