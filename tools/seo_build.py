@@ -142,7 +142,7 @@ def page(path, title, desc, body, crumbs, cta_cat=""):
     cr = " / ".join(f'<a href="{u}">{e(n)}</a>' if u else e(n) for n, u in crumbs)
     t = t.replace("<!--SEO_BODY-->", bar + f'<div class="wrap"><p class="crumbs" style="margin-top:28px">{cr}</p>{body}</div>')
     t = t.replace("<body>", '<body class="has-mbar">', 1)
-    t = t.replace("</body>", MOTION + "</body>", 1)
+    t = t.replace("</body>", MOTION + UNLOCK + "</body>", 1)
     full = os.path.join(ROOT, path.lstrip("/"))
     if full.endswith("/"): full += "index.html"
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -262,6 +262,54 @@ MOTION = r"""<script>
   }, 4500);
 })();
 </script>"""
+# Subscribers (signed in, access not expired) see the full lists: the page loads gnumner/data/archive.json
+# and replaces the 3-notice preview. Visitors keep the preview.
+UNLOCK = r"""<script>
+(function () {
+  var box = document.getElementById("glist"); if (!box || !window.sb) return;
+  var KIND = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
+  var MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var day = function (s) { var p = s.slice(0, 10).split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + (s.length > 10 ? ", " + s.slice(11, 16) : ""); };
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var d0 = new Date(), now = d0.getFullYear() + "-" + pad(d0.getMonth() + 1) + "-" + pad(d0.getDate()) + " " + pad(d0.getHours()) + ":" + pad(d0.getMinutes());
+  var dated = function (v) { return /^\d{4}-\d{2}-\d{2}/.test(v || ""); };
+  var open = function (r) { return dated(r.dl) && r.dl > now; };
+  sb.auth.getSession().then(function (res) {
+    var s = res && res.data && res.data.session; if (!s) return null;
+    return sb.from("subscribers").select("status,paid_until,trial_until").eq("id", s.user.id).maybeSingle().then(function (q) {
+      var m = q && q.data;
+      var today = now.slice(0, 10);
+      if (m && ((m.paid_until && m.paid_until >= today) || (m.trial_until && m.trial_until >= today))) return m;
+      return sb.rpc("is_admin").then(function (a) { return a && a.data ? { admin: true } : null; });   // the team always sees everything
+    });
+  }).then(function (me) {
+    if (!me) return;
+    return Promise.all([fetch("/gnumner/data/archive.json").then(function (r) { return r.json(); }),
+                        fetch("/gnumner/data/slugs.json").then(function (r) { return r.json(); })]).then(function (x) { show(x[0], x[1]); });
+  }).catch(function () {});
+  function show(recs, slugs) {
+    var sc = box.dataset.scope || "", i = sc.indexOf(":"), kind = sc.slice(0, i), val = sc.slice(i + 1), list;
+    var cnt = {}; recs.forEach(function (r) { cnt[r.b] = (cnt[r.b] || 0) + 1; });
+    if (kind === "cat") list = recs.filter(function (r) { return (r.cats || []).indexOf(val) >= 0 && open(r); }).sort(function (a, b) { return a.dl < b.dl ? -1 : 1; });
+    else if (kind === "day") list = recs.filter(function (r) { return r.d === val; });
+    else if (kind === "buyer") list = recs.filter(function (r) { return r.b === val; }).sort(function (a, b) { return (open(b) - open(a)) || (a.d < b.d ? 1 : -1); });
+    else return;
+    var row = function (r) {
+      var f = r.v === "risk", op = open(r), b = r.b;
+      var bl = slugs[b] && cnt[b] >= 3 ? '<a href="/gnumner/patvirator/' + slugs[b] + '.html">' + esc(b) + "</a>" : esc(b);
+      var dl = dated(r.dl) ? "Վերջնաժամկետ՝ <b>" + day(r.dl) + "</b>" + (op ? "" : " · <span>ավարտված</span>") : (r.dl ? "Վերջնաժամկետ՝ <b>" + esc(r.dl) + "</b>" : "");
+      return '<article class="nrow' + (f ? " flagged" : "") + (op || !dated(r.dl) ? "" : " closed") + '"><div class="nmeta"><span>' + esc(KIND[r.k] || "") + "</span><span>" + esc(r.c) +
+        "</span><span>Հրապարակվել է՝ " + day(r.d) + "</span></div><h3>" + esc(r.s) + '</h3><p class="ncust">' + bl + '</p><div class="nfoot"><span class="ndl">' + dl + "</span>" +
+        (f ? '<span class="tag red">AI․ խտրական բնութագիր</span>' : "") + '<a class="nmore" href="/account.html">Մանրամասները՝ ձեր ծանուցումներում</a></div></article>';
+    };
+    var head = kind === "cat" ? "Բոլոր բաց հայտարարությունները" : "Բոլոր հայտարարությունները";
+    box.innerHTML = '<h2 class="grp">' + head + " <small>" + list.length + '</small></h2><p class="muted small">Դուք բաժանորդ եք, ուստի տեսնում եք ամբողջական ցանկը։</p>' + list.slice(0, 400).map(row).join("");
+    document.querySelectorAll(".gdeck .slip.locked, .mbar, .gside .cta-card").forEach(function (el) { el.remove(); });
+    document.body.classList.remove("has-mbar");
+  }
+})();
+</script>"""
 BUYER_OK = {}
 PUBLISHED = set()     # day pages that exist (old enough)
 
@@ -314,11 +362,11 @@ def main():
         if not op:
             lst = ('<p class="lede" style="margin-top:28px">Այս պահին բաց հայտարարություն չկա։ Վերջին հրապարակվածները՝</p>'
                    + "".join(row(r, slugs, True) for r in sorted(mine, key=lambda r: r["d"], reverse=True)[:SHOW_OPEN]))
-        lst += f'<h2 class="grp" style="margin-top:44px">Այլ ոլորտներ</h2>{cat_chips(open_by, c)}'
+        lst_main, lst_more = lst, f'<h2 class="grp" style="margin-top:44px">Այլ ոլորտներ</h2>{cat_chips(open_by, c)}'
         side = cta(f"Ստացեք «{name}» ոլորտի գնումներն ամեն առավոտ", c) + buyers_box(rec30, slugs)
         desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
         pages.append((page(f"/gnumner/olort/{c}.html", f"{title} — բաց մրցույթներ | GnumnerAI", desc,
-                           f'{body}<div class="gpage"><main id="main">{lst}</main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="cat:{c}">{lst_main}</div>{lst_more}</main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (name, "")], c), str(NOW.date())))
 
     # days
@@ -346,7 +394,7 @@ def main():
         side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rs, slugs, "Այդ օրվա պատվիրատուները", 10)
         desc = f"{title}. {len(rs)} հայտարարություն ըստ ոլորտների՝ պատվիրատու, առարկա, վերջնաժամկետ։ Ամբողջական ցանկ մեկ էջում։"
         pages.append((page(f"/gnumner/{d}.html", f"{title} ({len(rs)} հայտարարություն) | GnumnerAI", desc,
-                           f'{body}<div class="gpage"><main id="main">{lst}<div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="day:{d}">{lst}</div><div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (f"{MON[m - 1].capitalize()} {dd}", "")]), d))
 
     # buyers
@@ -370,7 +418,7 @@ def main():
         side = cta("Ստացեք այս և այլ պատվիրատուների նոր մրցույթներն ամեն առավոտ", cc.most_common(1)[0][0] if cc else "")
         desc = f"{b}. պետական գնումներ՝ {len(op)} բաց հայտարարություն, {len(rs)} ընդհանուր։ Առարկաներ, վերջնաժամկետներ, ոլորտներ։"
         pages.append((page(f"/gnumner/patvirator/{slugs[b]}.html", f"{title} — մրցույթներ և հայտարարություններ | GnumnerAI", desc,
-                           f'{body}<div class="gpage"><main id="main">{lst}</main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="buyer:{e(b)}">{lst}</div></main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), ("Պատվիրատուներ", "/gnumner/patvirator/"), (b[:60], "")]), rs[-1]["d"] if rs else last))
 
     # buyers index
