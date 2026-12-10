@@ -344,3 +344,18 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.sb) sb.auth.onAuthStateChange(() => setTimeout(authHeader, 0));
   window.addEventListener("storage", e => { if (/auth-token/.test(e.key || "")) authHeader(); });
 });
+
+// «Բեր ընկեր»: ?ref=GN-1234 on any page is kept for 30 days and sent with the sign-up / claimed in the account page
+(function () {
+  try {
+    const r = new URLSearchParams(location.search).get("ref");
+    if (r && /^GN-\d{3,6}$/i.test(r.trim())) localStorage.setItem("gn-ref", JSON.stringify({ c: r.trim().toUpperCase(), t: Date.now() }));
+  } catch (e) {}
+})();
+window.refCode = function () {
+  try {
+    const v = JSON.parse(localStorage.getItem("gn-ref") || "null");
+    if (v && Date.now() - v.t < 30 * 864e5) return v.c;
+  } catch (e) {}
+  return "";
+};
