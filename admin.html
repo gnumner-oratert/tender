@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=5dfaa716">
+<link rel="stylesheet" href="app.css?v=6abac5e2">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f3663b94"></script>
+<script src="app.js?v=af24b5cc"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -202,7 +202,7 @@ async function load() {
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
 // opens Gmail's compose window with the visitor's address, a subject and the original message quoted
-const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն" };
+const TOPICS = { general: "Ընդհանուր հարց", billing: "Վճարում և հաշիվ-ապրանքագիր", consult: "Խորհրդատուի փաթեթ", data: "Սխալ տվյալներում", partner: "Համագործակցություն", rating: "⭐ Ծառայության գնահատական" };
 function gmailReply(m) {
   const hi = { ru: "Здравствуйте", en: "Hello" }[m.lang] || "Բարև Ձեզ";
   const sign = { ru: "С уважением,\nкоманда GnumnerAI", en: "Best regards,\nGnumnerAI team" }[m.lang] || "Հարգանքով՝\nGnumnerAI թիմ";

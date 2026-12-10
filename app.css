@@ -467,3 +467,9 @@ main section,main .wrap>*{min-width:0}
 .mylist li{padding:0 0 12px;border-bottom:1px solid var(--rule)}
 .mylist li:last-child{border-bottom:0;padding-bottom:0}
 .mylist .t{font-weight:700;line-height:1.35}
+/* rate page */
+.stars{display:flex;gap:6px;margin:18px 0 6px}
+.stars button{all:unset;cursor:pointer;font-size:46px;line-height:1;color:var(--rule);padding:2px 4px;border-radius:8px}
+.stars button.on{color:#e0a100}
+.stars button:focus-visible{outline:3px solid var(--stamp)}
+@media(prefers-reduced-motion:no-preference){.stars button{transition:transform .15s,color .15s}.stars button:hover{transform:scale(1.15)}}
