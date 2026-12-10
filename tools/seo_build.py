@@ -142,6 +142,7 @@ def page(path, title, desc, body, crumbs, cta_cat=""):
     cr = " / ".join(f'<a href="{u}">{e(n)}</a>' if u else e(n) for n, u in crumbs)
     t = t.replace("<!--SEO_BODY-->", bar + f'<div class="wrap"><p class="crumbs" style="margin-top:28px">{cr}</p>{body}</div>')
     t = t.replace("<body>", '<body class="has-mbar">', 1)
+    t = t.replace("</body>", MOTION + "</body>", 1)
     full = os.path.join(ROOT, path.lstrip("/"))
     if full.endswith("/"): full += "index.html"
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -179,7 +180,32 @@ def cta(title, cat=""):
 
 
 def stats(items):
-    return '<div class="gstats">' + "".join(f'<div><b{" class=flag" if f else ""}>{n:,}</b><span>{e(l)}</span></div>'.replace(",", " ") for n, l, f in items) + "</div>"
+    return '<div class="gstats">' + "".join(f'<div><b{" class=flag" if f else ""} data-n="{n}">{n:,}</b><span>{e(l)}</span></div>'.replace(",", " ") for n, l, f in items) + "</div>"
+
+
+def deck_card(r, hide_dl=False):
+    """A notice slip for the moving stack at the top of a page (same look as the home page)."""
+    flagged = r["v"] == "risk"
+    dl = ""
+    if DATED.match(r["dl"]):
+        dl = ('Վերջնաժամկետ՝ <b>բաժանորդներին</b>' if hide_dl and is_open(r) else f'Վերջնաժամկետ՝ <b>{day(r["dl"])}</b>')
+    return (f'<article class="slip{" flagged" if flagged else ""}">'
+            + ('<span class="stamp">Խտրական<small>բնութագիր</small></span>' if flagged else "")
+            + f'<div class="code">{e(KIND.get(r["k"], ""))} · {e(r["c"])}</div><div class="subj">{e(r["s"][:110])}</div>'
+            f'<div class="cust">{e(r["b"][:90])}</div>' + (f'<div class="dl">{dl}</div>' if dl else "") + "</article>")
+
+
+def teaser_card(n, cat=""):
+    return (f'<article class="slip locked"><div class="code">Միայն բաժանորդներին</div>'
+            f'<div class="subj">Եվս {n:,} բաց հայտարարություն</div>'.replace(",", " ")
+            + f'<div class="cust">Ամեն առավոտ՝ էլ. փոստով կամ Telegram-ով</div>'
+            f'<div class="dl"><a href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար →</a></div></article>')
+
+
+def ghero(header, cards):
+    """Page top: title, text and figures on the left, a moving stack of real notices on the right."""
+    deck = f'<figure class="slips gdeck" aria-label="Հայտարարությունների օրինակներ">{"".join(cards)}</figure>' if cards else ""
+    return f'<section class="ghero{" nodeck" if not cards else ""}">{header}{deck}</section>'
 
 
 def buyers_box(recs, slugs, title="Ամենաշատ գնող պատվիրատուները", k=8):
@@ -195,6 +221,40 @@ def cat_chips(counts, skip=""):
                                            for c in CATS if c != skip) + "</div>"
 
 
+MOTION = r"""<script>
+(function () {
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+  // figures count up once
+  document.querySelectorAll(".gstats b[data-n]").forEach(function (el) {
+    var v = +el.dataset.n; if (calm || !v) return;
+    var t0 = performance.now(); el.textContent = "0";
+    var step = function (t) { var k = Math.min(1, (t - t0) / 1300), q = 1 - Math.pow(1 - k, 4); el.textContent = fmt(Math.round(v * q)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  // stack of notices: the bottom slip moves to the top every few seconds
+  var fig = document.querySelector(".gdeck");
+  if (!fig || calm || fig.children.length < 4) return;
+  var hold = false, seen = true;
+  fig.addEventListener("pointerenter", function () { hold = true; }); fig.addEventListener("pointerleave", function () { hold = false; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+  if (matchMedia("(hover: hover)").matches) {
+    var hero = fig.parentElement;
+    hero.addEventListener("pointermove", function (ev) { var r = fig.getBoundingClientRect();
+      fig.style.setProperty("--ry", ((ev.clientX - r.left) / r.width - .5) * 7 + "deg"); fig.style.setProperty("--rx", -((ev.clientY - r.top) / r.height - .5) * 5 + "deg"); });
+    hero.addEventListener("pointerleave", function () { fig.style.setProperty("--ry", "0deg"); fig.style.setProperty("--rx", "0deg"); });
+  }
+  setInterval(function () {
+    if (hold || !seen || document.hidden) return;
+    var vis = [].slice.call(fig.children, 0, 3), tops = vis.map(function (a) { return a.getBoundingClientRect().top; });
+    fig.style.minHeight = fig.offsetHeight + "px";
+    var next = fig.lastElementChild; next.classList.remove("in"); fig.insertBefore(next, fig.firstElementChild);
+    void next.offsetWidth; next.classList.add("in");
+    vis.slice(0, 2).forEach(function (a, i) { var d = tops[i] - a.getBoundingClientRect().top;
+      if (a.animate) a.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+  }, 4500);
+})();
+</script>"""
 BUYER_OK = {}
 PUBLISHED = set()     # day pages that exist (old enough)
 
@@ -235,6 +295,7 @@ def main():
                 + stats([(len(op), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
                          (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>')
         latest = sorted(op, key=lambda r: (r["d"], r["key"]), reverse=True)[:SHOW_OPEN]
+        body = ghero(body, [deck_card(r) for r in latest] + ([teaser_card(len(op) - len(latest), c)] if len(op) > len(latest) else []))
         lst = ""
         if latest:
             lst += f'<h2 class="grp">Վերջին հրապարակված բաց հայտարարությունները <small>{len(latest)}՝ {len(op)}-ից</small></h2>' + "".join(row(r, slugs, True) for r in latest)
@@ -250,7 +311,7 @@ def main():
         side = cta(f"Ստացեք «{name}» ոլորտի գնումներն ամեն առավոտ", c) + buyers_box(rec30, slugs)
         desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
         pages.append((page(f"/gnumner/olort/{c}.html", f"{title} — բաց մրցույթներ | GnumnerAI", desc,
-                           f'<div class="gpage"><main id="main">{body}{lst}</main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main">{lst}</main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (name, "")], c), str(NOW.date())))
 
     # days
@@ -268,6 +329,8 @@ def main():
                 f'<p class="lede">{y} թ. {MON[m - 1]} {dd}-ին ({wd}) gnumner.minfin.am-ում և armeps.am-ում հրապարակված գնանշման հարցումներ, մրցույթներ և աճուրդներ՝ ըստ ոլորտների։</p>'
                 + stats([(len(rs), "հայտարարություն", False), (len(groups), "ոլորտ", False), (sum(1 for r in rs if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)])
                 + '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/{d}.html#{c}">{e(CATS[c][0])}<b>{len(groups[c])}</b></a>' for c in order) + '</div></header>')
+        pick = sorted(rs, key=lambda r: (r["v"] != "risk", r["key"]))[:1] + sorted([r for r in rs if r["v"] != "risk"], key=lambda r: r["key"])[:4]
+        body = ghero(body, [deck_card(r) for r in pick])
         lst = "".join(f'<h2 class="grp" id="{c}"><a href="/gnumner/olort/{c}.html">{e(CATS[c][0])}</a> <small>{len(groups[c])}</small></h2>'
                       + "".join(row(r, slugs) for r in sorted(groups[c], key=lambda r: r["key"])) for c in order)
         prev = f'<a class="btn alt" href="/gnumner/{days[i - 1]}.html">← {day(days[i - 1])}</a>' if i else "<span></span>"
@@ -275,7 +338,7 @@ def main():
         side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rs, slugs, "Այդ օրվա պատվիրատուները", 10)
         desc = f"{title}. {len(rs)} հայտարարություն ըստ ոլորտների՝ պատվիրատու, առարկա, վերջնաժամկետ։ Ամբողջական ցանկ մեկ էջում։"
         pages.append((page(f"/gnumner/{d}.html", f"{title} ({len(rs)} հայտարարություն) | GnumnerAI", desc,
-                           f'<div class="gpage"><main id="main">{body}{lst}<div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main">{lst}<div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (f"{MON[m - 1].capitalize()} {dd}", "")]), d))
 
     # buyers
@@ -290,13 +353,14 @@ def main():
                 f'<p class="lede">Պատվիրատուի գնանշման հարցումները, մրցույթներն ու աճուրդները՝ gnumner.minfin.am-ից և armeps.am-ից։</p>'
                 + stats([(len(op), "բաց հիմա", False), (len(rs), "ընդհանուր", False), (sum(1 for r in rs if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)])
                 + '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/olort/{c}.html">{e(CATS[c][0])}<b>{n}</b></a>' for c, n in cc.most_common() if c in CATS) + '</div></header>')
+        body = ghero(body, [deck_card(r, hide_dl=True) for r in (op + rest)[:4]])
         lst = ""
         if op: lst += f'<h2 class="grp">Բաց հայտարարություններ <small>{len(op)}</small></h2>' + "".join(row(r, slugs, True, hide_dl=True) for r in op)
         if rest: lst += f'<h2 class="grp">Նախկին հայտարարություններ <small>{len(rest)}</small></h2>' + "".join(row(r, slugs, True) for r in rest[:50])
         side = cta("Ստացեք այս և այլ պատվիրատուների նոր մրցույթներն ամեն առավոտ", cc.most_common(1)[0][0] if cc else "")
         desc = f"{b}. պետական գնումներ՝ {len(op)} բաց հայտարարություն, {len(rs)} ընդհանուր։ Առարկաներ, վերջնաժամկետներ, ոլորտներ։"
         pages.append((page(f"/gnumner/patvirator/{slugs[b]}.html", f"{title} — մրցույթներ և հայտարարություններ | GnumnerAI", desc,
-                           f'<div class="gpage"><main id="main">{body}{lst}</main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main">{lst}</main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), ("Պատվիրատուներ", "/gnumner/patvirator/"), (b[:60], "")]), rs[-1]["d"] if rs else last))
 
     # buyers index
@@ -319,14 +383,16 @@ def main():
     body = (f'<header class="phead" style="padding-top:8px"><h1>Պետական գնումներ Հայաստանում</h1>'
             f'<p class="lede">Բոլոր գնանշման հարցումները, մրցույթներն ու աճուրդները՝ ըստ ոլորտների, օրերի և պատվիրատուների։ {upd}։</p>'
             + stats([(len(open_all), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
-                     (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>'
-            f'<h2 class="grp">Ըստ ոլորտների</h2><div class="gcards">{cat_cards}</div>'
+                     (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>')
+    hub_latest = sorted(open_all, key=lambda r: (r["d"], r["key"]), reverse=True)[:SHOW_OPEN]
+    hero_hub = ghero(body, [deck_card(r) for r in hub_latest] + [teaser_card(len(open_all) - len(hub_latest))])
+    body = (f'<h2 class="grp">Ըստ ոլորտների</h2><div class="gcards">{cat_cards}</div>'
             f'<h2 class="grp" style="margin-top:44px">Ըստ օրերի</h2><p class="muted">Վերջին երկու օրվա հայտարարությունները բաժանորդները ստանում են ամեն առավոտ. այստեղ դրանք հայտնվում են երկու օր անց։</p>{day_chips}{arch}'
             f'<h2 class="grp" style="margin-top:44px">Պատվիրատուներ</h2><p><a class="btn alt" href="/gnumner/patvirator/">Բոլոր {len(top)} պատվիրատուները</a></p>')
     side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rec30, slugs, "Ամենաշատ գնողները՝ 30 օրում", 10)
     pages.append((page("/gnumner/", "Պետական գնումներ Հայաստանում՝ ըստ ոլորտների, օրերի և պատվիրատուների | GnumnerAI",
                        f"{len(open_all)} բաց պետական գնում Հայաստանում՝ գնանշման հարցումներ, մրցույթներ, աճուրդներ։ Ըստ ոլորտների, օրերի և պատվիրատուների, ամեն օր թարմացվող։",
-                       f'<div class="gpage"><main id="main">{body}</main><aside class="gside">{side}</aside></div>',
+                       f'{hero_hub}<div class="gpage"><main id="main">{body}</main><aside class="gside">{side}</aside></div>',
                        [("Գլխավոր", "/"), ("Գնումներ", "")]), str(NOW.date())))
 
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
