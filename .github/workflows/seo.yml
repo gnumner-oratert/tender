@@ -1,0 +1,57 @@
+name: Public tender pages
+
+# Rebuilds gnumnerai.am/gnumner/ (by industry, by day, by buyer) from the daily digest data.
+# The digest runs at 07:35, ~19:45 and ~23:45 Yerevan; these runs come after each of them.
+on:
+  schedule:
+    - cron: "17 4 * * *"    # 08:17 Yerevan, after the morning digest
+    - cron: "47 6 * * *"    # 10:47 Yerevan, in case the morning digest was late
+    - cron: "17 17 * * *"   # 21:17 Yerevan
+    - cron: "37 21 * * *"   # 01:37 Yerevan, after the last pass of the day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: seo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Get the digest data
+        run: curl -fsSL --retry 4 --retry-delay 10 -o /tmp/days.json https://raw.githubusercontent.com/gnumner-oratert/gnumner-oratert.github.io/main/data/days.json
+
+      - name: Build pages
+        run: python3 tools/seo_build.py /tmp/days.json
+
+      - name: Commit
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add gnumner sitemap-gnumner.xml
+          if git diff --cached --quiet; then echo "no changes"; echo "CHANGED=0" >> "$GITHUB_ENV"; exit 0; fi
+          git commit -q -m "Public tender pages $(TZ=Asia/Yerevan date '+%F %H:%M')"
+          for i in 1 2 3 4; do
+            git push && { echo "CHANGED=1" >> "$GITHUB_ENV"; exit 0; }
+            sleep $((i * 5)); git pull --rebase origin main || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - name: Publish
+        # a push made by this workflow's token may not start the Pages build by itself
+        if: env.CHANGED == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
