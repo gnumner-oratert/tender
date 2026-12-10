@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /account.html
+Disallow: /gnumner/_template.html
 
 Sitemap: https://gnumnerai.am/sitemap.xml
+Sitemap: https://gnumnerai.am/sitemap-gnumner.xml

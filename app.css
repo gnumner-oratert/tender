@@ -473,3 +473,41 @@ main section,main .wrap>*{min-width:0}
 .stars button.on{color:#e0a100}
 .stars button:focus-visible{outline:3px solid var(--stamp)}
 @media(prefers-reduced-motion:no-preference){.stars button{transition:transform .15s,color .15s}.stars button:hover{transform:scale(1.15)}}
+/* public tender pages (/gnumner/): by industry, by day, by buyer */
+.gpage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(24px,4vw,56px);align-items:start;padding-bottom:64px}
+.gstats{display:flex;border-top:2px solid var(--ink);margin:26px 0 8px}
+.gstats div{padding:16px 26px 6px 0;margin-right:26px;border-right:1px solid var(--rule)}.gstats div:last-child{border:0}
+.gstats b{display:block;font-size:clamp(30px,3.6vw,44px);line-height:1;font-weight:800;font-variation-settings:var(--cond);font-variant-numeric:tabular-nums}
+.gstats b.flag{color:var(--flag)}.gstats span{font-size:14px;color:var(--ink-2)}
+.grp{max-width:none;margin:34px 0 12px;font-size:20px;display:flex;align-items:baseline;gap:10px;scroll-margin-top:90px}.grp small{font-size:14px;color:var(--ink-2);font-weight:400}
+.nrow{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ink);border-radius:var(--r-sheet);padding:14px 18px;margin-bottom:10px}
+.nrow.flagged{border-left-color:var(--flag)}.nrow.closed{opacity:.7;border-left-color:var(--rule)}
+.nmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2)}
+.nrow h3{font-size:17px;font-variation-settings:var(--norm);margin:4px 0 2px;line-height:1.35}
+.ncust{margin:0;font-size:14px}.ncust a{color:var(--ink-2)}
+.nfoot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px}
+.nmore{margin-left:auto;color:var(--stamp);font-size:13.5px}
+.nlock{margin:8px 0 0;font-size:13.5px;color:var(--flag);filter:blur(3.5px);user-select:none;pointer-events:none}
+.gside{position:sticky;top:90px;display:grid;gap:16px}
+.cta-card{background:var(--ink);color:#fff;border-radius:10px;padding:22px}
+.cta-card h3{color:#fff;font-size:22px}.cta-card p{color:#c9d0e0;font-size:15px}
+.cta-card .btn{background:#fff;color:var(--ink);border-color:#fff;width:100%}
+.gbox{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.gbox h3{font-size:17px;font-variation-settings:var(--norm)}
+.gbox ol,.gbox ul{margin:8px 0 0;padding-left:20px;font-size:14px}.gbox li{margin:5px 0}.gbox li span{color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:99px;text-decoration:none;background:var(--sheet)}
+.chip b{color:var(--ink-2);font-weight:600;margin-left:4px}
+a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
+.gpager{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.gcards a{display:block;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;text-decoration:none}
+.gcards a:hover{border-color:var(--stamp)}.gcards b{display:block;font-size:15.5px;line-height:1.3}.gcards span{font-size:13.5px;color:var(--ink-2)}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;line-height:1.3}
+.mbar span{flex:1;min-width:0}.mbar .btn{flex:none;min-height:40px;padding:8px 14px;background:#fff;color:var(--ink);border-color:#fff;font-size:14px;white-space:nowrap}
+@media(max-width:900px){.gpage{grid-template-columns:1fr}.gside{position:static}.nmore{margin-left:0}
+  .gstats{display:grid;grid-template-columns:repeat(3,1fr)}.gstats div{margin:0;padding:12px 10px 4px 0}.gstats div+div{padding-left:10px}.gstats b{font-size:28px}.gstats span{font-size:12.5px;display:block;line-height:1.3;margin-top:4px}
+  .mbar{display:flex}body.has-mbar{padding-bottom:62px}}
+.cats li>a{display:flex;justify-content:space-between;gap:12px;flex:1;text-decoration:none}
+.cats li>a:hover span:first-child{color:var(--stamp);text-decoration:underline}
+.cats li>a span:last-child{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
