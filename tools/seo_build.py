@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Public tender pages for search engines: gnumnerai.am/gnumner/...
+
+  /gnumner/                         hub: industries, recent days, main buyers
+  /gnumner/olort/<industry>.html    open notices of one industry (19 pages)
+  /gnumner/YYYY-MM-DD.html          all notices published that day, by industry
+  /gnumner/patvirator/<slug>.html   one buyer's notices (buyers with 3+ notices)
+  /sitemap-gnumner.xml
+
+Pages show what is public on gnumner.minfin.am / armeps.am anyway: subject, buyer, procedure, deadline,
+and whether the AI flagged the specification. The AI explanation, past prices and documents stay for subscribers.
+
+Notices accumulate in gnumner/data/archive.json (data/days.json of the digest only holds the last two weeks),
+so day and buyer pages keep their history. Buyer slugs are kept in gnumner/data/slugs.json so URLs never change.
+
+usage: python3 tools/seo_build.py days.json      (run from the site repo root; .github/workflows/seo.yml)
+"""
+import datetime as dt, html, json, os, re, sys
+from collections import Counter, defaultdict
+from zoneinfo import ZoneInfo
+
+ROOT = os.getcwd()
+SITE = "https://gnumnerai.am"
+OUT = os.path.join(ROOT, "gnumner")
+DATA = os.path.join(OUT, "data")
+TPL = os.path.join(OUT, "_template.html")
+KEEP_DAYS = 400
+MIN_BUYER = 3
+NOW = dt.datetime.now(ZoneInfo("Asia/Yerevan"))
+NOWS = NOW.strftime("%Y-%m-%d %H:%M")
+e = html.escape
+
+CATS = {
+    "food": ("Սննդամթերք և խմիչքներ", "Սննդամթերքի և խմիչքների"),
+    "medical": ("Դեղեր և բժշկական ապրանքներ", "Դեղերի և բժշկական ապրանքների"),
+    "it": ("Համակարգչային տեխնիկա և ծրագրեր", "Համակարգչային տեխնիկայի և ծրագրերի"),
+    "telecom": ("Կապ և ինտերնետ", "Կապի և ինտերնետ ծառայությունների"),
+    "works": ("Շինարարական և նորոգման աշխատանքներ", "Շինարարական և նորոգման աշխատանքների"),
+    "materials": ("Շինանյութեր, էլեկտրատեխնիկա, գործիքներ", "Շինանյութերի, էլեկտրատեխնիկայի և գործիքների"),
+    "design": ("Նախագծում, փորձաքննություն, տեխհսկողություն", "Նախագծման, փորձաքննության և տեխհսկողության"),
+    "fuel_auto": ("Վառելիք, ավտոմեքենաներ, պահեստամասեր", "Վառելիքի, ավտոմեքենաների և պահեստամասերի"),
+    "transport": ("Փոխադրում և տրանսպորտային ծառայություններ", "Փոխադրման և տրանսպորտային ծառայությունների"),
+    "office": ("Գրասենյակային ապրանքներ և կահույք", "Գրասենյակային ապրանքների և կահույքի"),
+    "household": ("Տնտեսական ապրանքներ և մաքրման ծառայություններ", "Տնտեսական ապրանքների և մաքրման ծառայությունների"),
+    "security": ("Պահնորդություն և անվտանգության համակարգեր", "Պահնորդության և անվտանգության համակարգերի"),
+    "engineering": ("Ջեռուցում, օդորակում, ինժեներական համակարգեր", "Ջեռուցման, օդորակման և ինժեներական համակարգերի"),
+    "equipment": ("Սարքավորումներ և կենցաղային տեխնիկա", "Սարքավորումների և կենցաղային տեխնիկայի"),
+    "events": ("Միջոցառումներ, գովազդ, տպագրություն", "Միջոցառումների, գովազդի և տպագրության"),
+    "textile": ("Հագուստ, համազգեստ, սպորտային գույք", "Հագուստի, համազգեստի և սպորտային գույքի"),
+    "services": ("Մասնագիտական ծառայություններ", "Մասնագիտական ծառայությունների"),
+    "agro": ("Գյուղատնտեսություն և կանաչապատում", "Գյուղատնտեսության և կանաչապատման"),
+    "other": ("Այլ (չդասակարգված)", "Այլ"),
+}
+KIND = {"gnanshum": "Գնանշման հարցում", "bac": "Բաց մրցույթ", "achurd": "Էլեկտրոնային աճուրդ"}
+MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"]
+MON_N = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"]
+WD = ["երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ", "կիրակի"]
+TR = dict(zip("աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ",
+              "a b g d e z e y t zh i l kh ts k h dz gh ch m y n sh o ch p j r s v t r ts v p q o f".split()))
+TR.update({"և": "ev", "ու": "u"})
+DATED = re.compile(r"^\d{4}-\d{2}-\d{2}")
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", (s or "").replace("", "«").replace("", "»")).strip()
+
+
+def day(s, year=False):
+    y, m, d = map(int, s[:10].split("-"))
+    out = f"{MON[m - 1]} {d}"
+    if year: out = f"{y} թ. {out}"
+    if len(s) > 10: out += f", {s[11:16]}"
+    return out
+
+
+def slugify(name):
+    s = clean(name).lower().replace("ու", "u")
+    s = "".join(TR.get(c, c) for c in s)
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s[:70].rstrip("-") or "buyer"
+
+
+def is_open(t):
+    return bool(DATED.match(t.get("dl") or "")) and t["dl"] > NOWS
+
+
+# ---------- data ----------
+def load_json(p, default):
+    try: return json.load(open(p, encoding="utf8"))
+    except Exception: return default
+
+
+def merge(days_file):
+    arch = {r["key"]: r for r in load_json(os.path.join(DATA, "archive.json"), [])}
+    for d in json.load(open(days_file, encoding="utf8"))["days"]:
+        for t in d["tenders"]:
+            code = clean(t.get("code"))
+            key = f"{t.get('kind', '')}:{code or t.get('url', '')}"
+            arch[key] = {"key": key, "d": d["date"], "k": t.get("kind", ""), "c": code, "s": clean(t.get("subj")),
+                         "b": clean(t.get("cust")), "dl": (t.get("dl") or "").strip(),
+                         "cats": t.get("cats") or ["other"], "v": t.get("v") or ""}
+    old = str((NOW - dt.timedelta(days=KEEP_DAYS)).date())
+    recs = sorted((r for r in arch.values() if r["d"] >= old and r["s"]), key=lambda r: (r["d"], r["key"]))
+    os.makedirs(DATA, exist_ok=True)
+    json.dump(recs, open(os.path.join(DATA, "archive.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    return recs
+
+
+def buyer_slugs(recs):
+    slugs = load_json(os.path.join(DATA, "slugs.json"), {})
+    used = set(slugs.values())
+    for b in sorted({r["b"] for r in recs if r["b"]}):
+        if b in slugs: continue
+        s, i = slugify(b), 2
+        base = s
+        while s in used: s, i = f"{base}-{i}", i + 1
+        slugs[b] = s; used.add(s)
+    json.dump(slugs, open(os.path.join(DATA, "slugs.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0, sort_keys=True)
+    return slugs
+
+
+# ---------- html ----------
+TEMPLATE = None
+
+
+def page(path, title, desc, body, crumbs, cta_cat=""):
+    """path: site path like /gnumner/olort/medical.html"""
+    t = TEMPLATE
+    url = SITE + path
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + (u or path)} for i, (n, u) in enumerate(crumbs)]}
+    head = (f'<base href="/"><link rel="canonical" href="{url}">'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+    t = t.replace('<meta name="robots" content="noindex">', head)
+    t = t.replace(f'content="{SITE}/_seo.html"', f'content="{url}"')
+    t = t.replace("%%TITLE%%", e(title)).replace("%%DESC%%", e(desc))
+    t = t.replace('href="#main"', f'href="{path}#main"')
+    signup = "signup.html" + (f"?cat={cta_cat}" if cta_cat else "")
+    bar = f'<div class="mbar"><span>Նոր մրցույթներն ամեն առավոտ</span><a class="btn" href="{signup}">7 օր անվճար</a></div>'
+    cr = " / ".join(f'<a href="{u}">{e(n)}</a>' if u else e(n) for n, u in crumbs)
+    t = t.replace("<!--SEO_BODY-->", bar + f'<div class="wrap"><p class="crumbs" style="margin-top:28px">{cr}</p>{body}</div>')
+    t = t.replace("<body>", '<body class="has-mbar">', 1)
+    full = os.path.join(ROOT, path.lstrip("/"))
+    if full.endswith("/"): full += "index.html"
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    old = open(full, encoding="utf8").read() if os.path.exists(full) else None
+    if old != t:
+        open(full, "w", encoding="utf8").write(t)
+    return path
+
+
+def row(r, slugs, show_date=False):
+    flagged = r["v"] == "risk"
+    op = is_open(r)
+    cls = "nrow" + (" flagged" if flagged else "") + ("" if op or not DATED.match(r["dl"]) else " closed")
+    b = r["b"]
+    bl = f'<a href="/gnumner/patvirator/{slugs[b]}.html">{e(b)}</a>' if b in slugs and BUYER_OK.get(b) else e(b)
+    dl = (f'Վերջնաժամկետ՝ <b>{day(r["dl"])}</b>' if DATED.match(r["dl"]) else (f'Վերջնաժամկետ՝ <b>{e(r["dl"])}</b>' if r["dl"] else ""))
+    if DATED.match(r["dl"]) and not op: dl += " · <span>ավարտված</span>"
+    meta = [e(KIND.get(r["k"], "")), e(r["c"])]
+    if show_date: meta.append(f'Հրապարակվել է՝ <a href="/gnumner/{r["d"]}.html">{day(r["d"])}</a>')
+    return (f'<article class="{cls}"><div class="nmeta">' + "".join(f"<span>{m}</span>" for m in meta if m) + '</div>'
+            f'<h3>{e(r["s"][:160])}</h3><p class="ncust">{bl}</p>'
+            f'<div class="nfoot"><span class="ndl">{dl}</span>'
+            + ('<span class="tag red">AI․ խտրական բնութագիր</span>' if flagged else "")
+            + f'<a class="nmore" href="signup.html?cat={r["cats"][0]}">Մանրամասներ ու նախկին գներ՝ բաժանորդներին</a></div>'
+            + ('<p class="nlock" aria-hidden="true">Բնութագրում նշված են կոնկրետ ապրանքանիշեր և մոդելներ առանց «կամ համարժեք»-ի, ինչը սահմանափակում է մրցակցությունը։</p>' if flagged else "")
+            + "</article>")
+
+
+def cta(title, cat=""):
+    return (f'<div class="cta-card"><h3>{e(title)}</h3><p>Էլ. փոստով կամ Telegram-ով՝ AI-ի վերլուծությամբ, նախկին հաղթող գներով և հիշեցումներով։ '
+            f'Միայն ձեր ոլորտները։</p><a class="btn" href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար</a></div>')
+
+
+def stats(items):
+    return '<div class="gstats">' + "".join(f'<div><b{" class=flag" if f else ""}>{n:,}</b><span>{e(l)}</span></div>'.replace(",", " ") for n, l, f in items) + "</div>"
+
+
+def buyers_box(recs, slugs, title="Ամենաշատ գնող պատվիրատուները", k=8):
+    top = Counter(r["b"] for r in recs if r["b"]).most_common(k)
+    if not top: return ""
+    li = "".join((f'<li><a href="/gnumner/patvirator/{slugs[b]}.html">{e(b[:70])}</a> <span>· {n}</span></li>' if BUYER_OK.get(b)
+                  else f'<li>{e(b[:70])} <span>· {n}</span></li>') for b, n in top)
+    return f'<div class="gbox"><h3>{e(title)}</h3><ol>{li}</ol></div>'
+
+
+def cat_chips(counts, skip=""):
+    return '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/olort/{c}.html">{e(CATS[c][0])}<b>{counts.get(c, 0)}</b></a>'
+                                           for c in CATS if c != skip) + "</div>"
+
+
+BUYER_OK = {}
+
+
+def main():
+    global TEMPLATE
+    if len(sys.argv) < 2: sys.exit(__doc__)
+    TEMPLATE = open(TPL, encoding="utf8").read()
+    recs = merge(sys.argv[1])
+    slugs = buyer_slugs(recs)
+    by_buyer = defaultdict(list)
+    for r in recs: by_buyer[r["b"]].append(r)
+    for b, rs in by_buyer.items(): BUYER_OK[b] = len(rs) >= MIN_BUYER
+    days = sorted({r["d"] for r in recs})
+    last = days[-1]
+    d30 = str((NOW - dt.timedelta(days=30)).date())
+    recent = [r for r in recs if r["d"] >= d30]
+    open_all = [r for r in recs if is_open(r)]
+    upd = f'<span class="live"></span>Թարմացվել է՝ {day(NOWS)}'
+    pages = []   # (path, lastmod)
+
+    # industries
+    open_by = Counter(c for r in open_all for c in r["cats"])
+    for c, (name, gen) in CATS.items():
+        mine = [r for r in recs if c in r["cats"]]
+        op = sorted([r for r in mine if is_open(r)], key=lambda r: (r["dl"], r["key"]))
+        rec30 = [r for r in mine if r["d"] >= d30]
+        week_end = (NOW + dt.timedelta(days=7)).strftime("%Y-%m-%d 23:59")
+        soon, later = [r for r in op if r["dl"] <= week_end], [r for r in op if r["dl"] > week_end]
+        title = f"{gen} պետական գնումներ" if c != "other" else "Այլ պետական գնումներ"
+        body = (f'<header class="phead" style="padding-top:8px"><h1>{e(title)}</h1>'
+                f'<p class="lede">Բաց գնանշման հարցումներ, մրցույթներ և էլեկտրոնային աճուրդներ՝ gnumner.minfin.am-ից և armeps.am-ից։ {upd}։</p>'
+                + stats([(len(op), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
+                         (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>')
+        lst = ""
+        if soon: lst += f'<h2 class="grp">Վերջնաժամկետը մինչև 7 օր <small>{len(soon)}</small></h2>' + "".join(row(r, slugs, True) for r in soon[:40])
+        if later: lst += f'<h2 class="grp">Ավելի ուշ <small>{len(later)}</small></h2>' + "".join(row(r, slugs, True) for r in later[:40])
+        if not op:
+            lst = ('<p class="lede" style="margin-top:28px">Այս պահին բաց հայտարարություն չկա։ Վերջին հրապարակվածները՝</p>'
+                   + "".join(row(r, slugs, True) for r in sorted(mine, key=lambda r: r["d"], reverse=True)[:20]))
+        elif len(op) > 80:
+            lst += f'<p class="muted" style="margin-top:14px">Ցույց է տրված 80-ը {len(op)}-ից։ Բոլորը՝ ձեր ոլորտներով զտված, ստացեք ամեն առավոտ։</p>'
+        lst += f'<h2 class="grp" style="margin-top:44px">Այլ ոլորտներ</h2>{cat_chips(open_by, c)}'
+        side = cta(f"Ստացեք «{name}» ոլորտի գնումներն ամեն առավոտ", c) + buyers_box(rec30, slugs)
+        desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
+        pages.append((page(f"/gnumner/olort/{c}.html", f"{title} — բաց մրցույթներ | GnumnerAI", desc,
+                           f'<div class="gpage"><main id="main">{body}{lst}</main><aside class="gside">{side}</aside></div>',
+                           [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (name, "")], c), str(NOW.date())))
+
+    # days
+    by_day = defaultdict(list)
+    for r in recs: by_day[r["d"]].append(r)
+    for i, d in enumerate(days):
+        rs = by_day[d]
+        y, m, dd = map(int, d.split("-"))
+        wd = WD[dt.date(y, m, dd).weekday()]
+        title = f"{MON[m - 1].capitalize()} {dd}-ի պետական գնումները"
+        groups = defaultdict(list)
+        for r in rs: groups[r["cats"][0] if r["cats"][0] in CATS else "other"].append(r)
+        order = sorted(groups, key=lambda c: -len(groups[c]))
+        body = (f'<header class="phead" style="padding-top:8px"><h1>{e(title)}</h1>'
+                f'<p class="lede">{y} թ. {MON[m - 1]} {dd}-ին ({wd}) gnumner.minfin.am-ում և armeps.am-ում հրապարակված գնանշման հարցումներ, մրցույթներ և աճուրդներ՝ ըստ ոլորտների։</p>'
+                + stats([(len(rs), "հայտարարություն", False), (len(groups), "ոլորտ", False), (sum(1 for r in rs if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)])
+                + '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/{d}.html#{c}">{e(CATS[c][0])}<b>{len(groups[c])}</b></a>' for c in order) + '</div></header>')
+        lst = "".join(f'<h2 class="grp" id="{c}"><a href="/gnumner/olort/{c}.html">{e(CATS[c][0])}</a> <small>{len(groups[c])}</small></h2>'
+                      + "".join(row(r, slugs) for r in sorted(groups[c], key=lambda r: r["key"])) for c in order)
+        prev = f'<a class="btn alt" href="/gnumner/{days[i - 1]}.html">← {day(days[i - 1])}</a>' if i else "<span></span>"
+        nxt = f'<a class="btn alt" href="/gnumner/{days[i + 1]}.html">{day(days[i + 1])} →</a>' if i + 1 < len(days) else "<span></span>"
+        side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rs, slugs, "Այդ օրվա պատվիրատուները", 10)
+        desc = f"{title}. {len(rs)} հայտարարություն ըստ ոլորտների՝ պատվիրատու, առարկա, վերջնաժամկետ։ Ամբողջական ցանկ մեկ էջում։"
+        pages.append((page(f"/gnumner/{d}.html", f"{title} ({len(rs)} հայտարարություն) | GnumnerAI", desc,
+                           f'<div class="gpage"><main id="main">{body}{lst}<div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
+                           [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (f"{MON[m - 1].capitalize()} {dd}", "")]), d))
+
+    # buyers
+    for b, rs in by_buyer.items():
+        if not BUYER_OK.get(b): continue
+        rs = sorted(rs, key=lambda r: (not is_open(r), r["dl"] if is_open(r) else "", r["d"]), reverse=False)
+        op = [r for r in rs if is_open(r)]
+        rest = sorted([r for r in rs if not is_open(r)], key=lambda r: r["d"], reverse=True)
+        cc = Counter(c for r in rs for c in r["cats"])
+        title = f"{b}՝ գնումներ"
+        body = (f'<header class="phead" style="padding-top:8px"><h1 style="max-width:24ch">{e(title)}</h1>'
+                f'<p class="lede">Պատվիրատուի գնանշման հարցումները, մրցույթներն ու աճուրդները՝ gnumner.minfin.am-ից և armeps.am-ից։</p>'
+                + stats([(len(op), "բաց հիմա", False), (len(rs), "ընդհանուր", False), (sum(1 for r in rs if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)])
+                + '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/olort/{c}.html">{e(CATS[c][0])}<b>{n}</b></a>' for c, n in cc.most_common() if c in CATS) + '</div></header>')
+        lst = ""
+        if op: lst += f'<h2 class="grp">Բաց հայտարարություններ <small>{len(op)}</small></h2>' + "".join(row(r, slugs, True) for r in op)
+        if rest: lst += f'<h2 class="grp">Նախկին հայտարարություններ <small>{len(rest)}</small></h2>' + "".join(row(r, slugs, True) for r in rest[:50])
+        side = cta("Ստացեք այս և այլ պատվիրատուների նոր մրցույթներն ամեն առավոտ", cc.most_common(1)[0][0] if cc else "")
+        desc = f"{b}. պետական գնումներ՝ {len(op)} բաց հայտարարություն, {len(rs)} ընդհանուր։ Առարկաներ, վերջնաժամկետներ, ոլորտներ։"
+        pages.append((page(f"/gnumner/patvirator/{slugs[b]}.html", f"{title} — մրցույթներ և հայտարարություններ | GnumnerAI", desc,
+                           f'<div class="gpage"><main id="main">{body}{lst}</main><aside class="gside">{side}</aside></div>',
+                           [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), ("Պատվիրատուներ", "/gnumner/patvirator/"), (b[:60], "")]), rs[-1]["d"] if rs else last))
+
+    # buyers index
+    top = sorted((b for b in by_buyer if BUYER_OK.get(b)), key=lambda b: (-len(by_buyer[b]), b))
+    cards = "".join(f'<a href="/gnumner/patvirator/{slugs[b]}.html"><b>{e(b[:90])}</b><span>{len(by_buyer[b])} հայտարարություն · բաց՝ {sum(1 for r in by_buyer[b] if is_open(r))}</span></a>' for b in top)
+    pages.append((page("/gnumner/patvirator/", "Պետական գնումների պատվիրատուներ | GnumnerAI",
+                       f"Հայաստանի պետական գնումների {len(top)} պատվիրատու՝ նախարարություններ, համայնքներ, հիվանդանոցներ, դպրոցներ։ Յուրաքանչյուրի բաց և նախկին հայտարարությունները։",
+                       f'<main id="main"><header class="phead" style="padding-top:8px"><h1>Պատվիրատուներ</h1><p class="lede">{len(top)} պատվիրատու՝ ըստ հայտարարությունների քանակի։</p></header><div class="gcards">{cards}</div></main>',
+                       [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), ("Պատվիրատուներ", "")]), str(NOW.date())))
+
+    # hub
+    rec30 = recent
+    cat_cards = "".join(f'<a href="/gnumner/olort/{c}.html"><b>{e(CATS[c][0])}</b><span>բաց՝ {open_by.get(c, 0)} · 30 օրում՝ {sum(1 for r in rec30 if c in r["cats"])}</span></a>' for c in CATS)
+    day_chips = '<div class="chips">' + "".join(f'<a class="chip" href="/gnumner/{d}.html">{day(d)}<b>{len(by_day[d])}</b></a>' for d in reversed(days[-30:])) + "</div>"
+    months = defaultdict(list)
+    for d in days[:-30]: months[d[:7]].append(d)
+    arch = "".join(f'<h3 style="margin-top:18px;font-size:17px">{MON_N[int(k[5:]) - 1]} {k[:4]}</h3><div class="chips">'
+                   + "".join(f'<a class="chip" href="/gnumner/{d}.html">{int(d[8:])}<b>{len(by_day[d])}</b></a>' for d in v) + "</div>"
+                   for k, v in sorted(months.items(), reverse=True))
+    body = (f'<header class="phead" style="padding-top:8px"><h1>Պետական գնումներ Հայաստանում</h1>'
+            f'<p class="lede">Բոլոր գնանշման հարցումները, մրցույթներն ու աճուրդները՝ ըստ ոլորտների, օրերի և պատվիրատուների։ {upd}։</p>'
+            + stats([(len(open_all), "բաց հայտարարություն հիմա", False), (len(rec30), "վերջին 30 օրում", False),
+                     (sum(1 for r in rec30 if r["v"] == "risk"), "խտրական բնութագրով (AI)", True)]) + '</header>'
+            f'<h2 class="grp">Ըստ ոլորտների</h2><div class="gcards">{cat_cards}</div>'
+            f'<h2 class="grp" style="margin-top:44px">Ըստ օրերի</h2>{day_chips}{arch}'
+            f'<h2 class="grp" style="margin-top:44px">Պատվիրատուներ</h2><p><a class="btn alt" href="/gnumner/patvirator/">Բոլոր {len(top)} պատվիրատուները</a></p>')
+    side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rec30, slugs, "Ամենաշատ գնողները՝ 30 օրում", 10)
+    pages.append((page("/gnumner/", "Պետական գնումներ Հայաստանում՝ ըստ ոլորտների, օրերի և պատվիրատուների | GnumnerAI",
+                       f"{len(open_all)} բաց պետական գնում Հայաստանում՝ գնանշման հարցումներ, մրցույթներ, աճուրդներ։ Ըստ ոլորտների, օրերի և պատվիրատուների, ամեն օր թարմացվող։",
+                       f'<div class="gpage"><main id="main">{body}</main><aside class="gside">{side}</aside></div>',
+                       [("Գլխավոր", "/"), ("Գնումներ", "")]), str(NOW.date())))
+
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{SITE}{p}</loc><lastmod>{lm}</lastmod></url>" for p, lm in pages]
+    sm.append("</urlset>")
+    open(os.path.join(ROOT, "sitemap-gnumner.xml"), "w", encoding="utf8").write("\n".join(sm) + "\n")
+    print(f"seo: {len(recs)} notices in archive, {len(pages)} pages ({len(CATS)} industries, {len(days)} days, {len(top)} buyers)")
+
+
+if __name__ == "__main__":
+    main()
