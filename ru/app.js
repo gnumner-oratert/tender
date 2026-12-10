@@ -318,7 +318,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // sticky header: a thin line and shadow once the page is scrolled
 document.addEventListener("DOMContentLoaded", () => { const t = document.querySelector(".topbar"); if (!t) return;
-  const f = () => t.classList.toggle("scrolled", window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); });
+  // the header gets ~16px lower when "scrolled": with one threshold the page jumps back and forth across it and the
+  // header shakes, so it turns on past 40px and off only near the very top (below 4px)
+  const f = () => { const y = window.scrollY, on = t.classList.contains("scrolled");
+    if (!on && y > 40) t.classList.add("scrolled"); else if (on && y < 4) t.classList.remove("scrolled"); };
+  f(); window.addEventListener("scroll", f, { passive: true }); });
 
 // header: after sign-in "Log in" becomes "My account" (subscribers -> account, buyers -> post-tender) and "Try free" hides
 function authHeader() {
