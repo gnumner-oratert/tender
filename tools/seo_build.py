@@ -22,7 +22,8 @@ from zoneinfo import ZoneInfo
 ROOT = os.getcwd()
 SITE = "https://gnumnerai.am"
 OUT = os.path.join(ROOT, "gnumner")
-DATA = os.path.join(OUT, "data")
+DATA = os.path.join(OUT, "_store")   # "_" folders are not published by GitHub Pages (Jekyll): the full archive stays off the site
+PUB = os.path.join(OUT, "data")      # public: only the buyer -> page map used by the subscribers' full lists
 TPL = os.path.join(OUT, "_template.html")
 KEEP_DAYS = 400
 MIN_BUYER = 3
@@ -93,7 +94,8 @@ def load_json(p, default):
 
 
 def merge(days_file):
-    arch = {r["key"]: r for r in load_json(os.path.join(DATA, "archive.json"), [])}
+    old_pub = os.path.join(PUB, "archive.json")   # before Dec 2026 the archive was published; move it once
+    arch = {r["key"]: r for r in load_json(os.path.join(DATA, "archive.json"), None) or load_json(old_pub, [])}
     for d in json.load(open(days_file, encoding="utf8"))["days"]:
         for t in d["tenders"]:
             code = clean(t.get("code"))
@@ -109,7 +111,7 @@ def merge(days_file):
 
 
 def buyer_slugs(recs):
-    slugs = load_json(os.path.join(DATA, "slugs.json"), {})
+    slugs = load_json(os.path.join(DATA, "slugs.json"), None) or load_json(os.path.join(PUB, "slugs.json"), {})
     used = set(slugs.values())
     for b in sorted({r["b"] for r in recs if r["b"]}):
         if b in slugs: continue
@@ -275,29 +277,30 @@ UNLOCK = r"""<script>
   var d0 = new Date(), now = d0.getFullYear() + "-" + pad(d0.getMonth() + 1) + "-" + pad(d0.getDate()) + " " + pad(d0.getHours()) + ":" + pad(d0.getMinutes());
   var dated = function (v) { return /^\d{4}-\d{2}-\d{2}/.test(v || ""); };
   var open = function (r) { return dated(r.dl) && r.dl > now; };
+  // the full list comes from Supabase (table notices): row-level security gives rows only to active subscribers and admins,
+  // so a visitor gets nothing and keeps the 3-notice preview
+  var sc = box.dataset.scope || "", ci = sc.indexOf(":"), kind = sc.slice(0, ci), val = sc.slice(ci + 1);
   sb.auth.getSession().then(function (res) {
-    var s = res && res.data && res.data.session; if (!s) return null;
-    return sb.from("subscribers").select("status,paid_until,trial_until").eq("id", s.user.id).maybeSingle().then(function (q) {
-      var m = q && q.data;
-      var today = now.slice(0, 10);
-      if (m && ((m.paid_until && m.paid_until >= today) || (m.trial_until && m.trial_until >= today))) return m;
-      return sb.rpc("is_admin").then(function (a) { return a && a.data ? { admin: true } : null; });   // the team always sees everything
-    });
-  }).then(function (me) {
-    if (!me) return;
-    return Promise.all([fetch("/gnumner/data/archive.json").then(function (r) { return r.json(); }),
-                        fetch("/gnumner/data/slugs.json").then(function (r) { return r.json(); })]).then(function (x) { show(x[0], x[1]); });
+    if (!(res && res.data && res.data.session)) return null;
+    var q = sb.from("notices").select("key,day,kind,code,subj,cust,dl,v,cats");
+    if (kind === "cat") q = q.contains("cats", [val]).gt("dl", now.slice(0, 10)).order("dl").limit(1000);
+    else if (kind === "day") q = q.eq("day", val).limit(1000);
+    else if (kind === "buyer") q = q.eq("cust", val).order("day", { ascending: false }).limit(500);
+    else return null;
+    return Promise.all([q, fetch("/gnumner/data/buyers.json").then(function (r) { return r.json(); }).catch(function () { return {}; })]);
+  }).then(function (x) {
+    if (!x || x[0].error || !x[0].data || !x[0].data.length) return;
+    show(x[0].data.map(function (n) { return { d: n.day, k: n.kind, c: n.code, s: n.subj, b: n.cust, dl: n.dl || "", v: n.v, cats: n.cats || [] }; }), x[1]);
   }).catch(function () {});
   function show(recs, slugs) {
-    var sc = box.dataset.scope || "", i = sc.indexOf(":"), kind = sc.slice(0, i), val = sc.slice(i + 1), list;
-    var cnt = {}; recs.forEach(function (r) { cnt[r.b] = (cnt[r.b] || 0) + 1; });
-    if (kind === "cat") list = recs.filter(function (r) { return (r.cats || []).indexOf(val) >= 0 && open(r); }).sort(function (a, b) { return a.dl < b.dl ? -1 : 1; });
-    else if (kind === "day") list = recs.filter(function (r) { return r.d === val; });
-    else if (kind === "buyer") list = recs.filter(function (r) { return r.b === val; }).sort(function (a, b) { return (open(b) - open(a)) || (a.d < b.d ? 1 : -1); });
-    else return;
+    var list;
+    if (kind === "cat") list = recs.filter(open);
+    else if (kind === "buyer") list = recs.slice().sort(function (a, b) { return (open(b) - open(a)) || (a.d < b.d ? 1 : -1); });
+    else list = recs;
+    if (!list.length) return;
     var row = function (r) {
       var f = r.v === "risk", op = open(r), b = r.b;
-      var bl = slugs[b] && cnt[b] >= 3 ? '<a href="/gnumner/patvirator/' + slugs[b] + '.html">' + esc(b) + "</a>" : esc(b);
+      var bl = slugs[b] ? '<a href="/gnumner/patvirator/' + slugs[b] + '.html">' + esc(b) + "</a>" : esc(b);
       var dl = dated(r.dl) ? "Վերջնաժամկետ՝ <b>" + day(r.dl) + "</b>" + (op ? "" : " · <span>ավարտված</span>") : (r.dl ? "Վերջնաժամկետ՝ <b>" + esc(r.dl) + "</b>" : "");
       return '<article class="nrow' + (f ? " flagged" : "") + (op || !dated(r.dl) ? "" : " closed") + '"><div class="nmeta"><span>' + esc(KIND[r.k] || "") + "</span><span>" + esc(r.c) +
         "</span><span>Հրապարակվել է՝ " + day(r.d) + "</span></div><h3>" + esc(r.s) + '</h3><p class="ncust">' + bl + '</p><div class="nfoot"><span class="ndl">' + dl + "</span>" +
@@ -323,6 +326,10 @@ def main():
     by_buyer = defaultdict(list)
     for r in recs: by_buyer[r["b"]].append(r)
     for b, rs in by_buyer.items(): BUYER_OK[b] = len(rs) >= MIN_BUYER
+    os.makedirs(PUB, exist_ok=True)
+    json.dump({b: slugs[b] for b in by_buyer if BUYER_OK.get(b)}, open(os.path.join(PUB, "buyers.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    for f in ("archive.json", "slugs.json"):
+        if os.path.exists(os.path.join(PUB, f)): os.remove(os.path.join(PUB, f))
     days = sorted({r["d"] for r in recs})
     last = days[-1]
     cutoff = str(NOW.date() - dt.timedelta(days=DAY_DELAY))
