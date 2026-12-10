@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=5a445bac">
+<link rel="stylesheet" href="../app.css?v=8791b922">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=243a66d2"></script>
+<script src="app.js?v=a18b3248"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -306,7 +306,7 @@
   const pick = (o, k) => ("en" !== "hy" && o[`${k}_en`]) || o[k] || "";
   const dl = v => /^\d{4}-\d{2}-\d{2}/.test(v || "") ? `${day(v)}${v.length > 10 ? ", " + v.slice(11, 16) : ""}` : esc(v || "—");
   const cut = (t, k) => t.length > k ? t.slice(0, k - 1).replace(/\s+\S*$/, "") + "…" : t;
-  const html = H.slips.map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
+  const html = H.slips.slice(0, 3).map(t => `<article class="slip${t.flagged ? " flagged" : ""}">` +
     (t.flagged ? `<span class="stamp">Biased<small>spec</small></span>` : "") +
     `<div class="code">${esc(one[t.kind] || kind[t.kind] || "")} · ${esc(t.code)}</div>
      <div class="subj">${esc(cut(pick(t, "subj"), 90))}</div><div class="cust">${esc(cut(t.cust, 80))}</div>
@@ -315,7 +315,7 @@
   const fig = document.getElementById("slips");
   fig.querySelectorAll("article").forEach(a => a.remove());
   fig.insertAdjacentHTML("afterbegin", html);
-  document.getElementById("slipcap").textContent = `Real notices published last week, ${range}; the flag is from the AI.`;
+  document.getElementById("slipcap").textContent = `Real notices from recent days, ${range}; the flag is from the AI.`;
 })();
 </script>
 
