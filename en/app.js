@@ -3,8 +3,8 @@
   const A = window.APP;
   // Monitoring plans (flagged notices only); defaults so an older config.js keeps working
   // yearly Monitoring plans (watch_y, watch_org_y): about 8.5 months' price, like the supplier yearly plan
-  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900, watch_y: 25500, watch_org_y: 84900, consult_y: 212900, consult_pro: 49800, consult_pro_y: 425900 }, A.PRICES);
-  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900, watch_y: 15900, watch_org_y: 54900, consult_y: 158900, consult_pro: 39800, consult_pro_y: 317900 }, A.LAUNCH_PRICES);
+  A.PRICES = Object.assign({ watch: 3000, watch_org: 9900, watch_y: 25500, watch_org_y: 84900, consult_y: 212900, consult_pro: 49800, consult_pro_y: 425900, acc: 4900, acc_y: 49000 }, A.PRICES);
+  A.LAUNCH_PRICES = A.LAUNCH_PRICES && Object.assign({ watch: 2000, watch_org: 6900, watch_y: 15900, watch_org_y: 54900, consult_y: 158900, consult_pro: 39800, consult_pro_y: 317900, acc: 3900, acc_y: 39000 }, A.LAUNCH_PRICES);
   A.CONSULT_CLIENTS = A.CONSULT_CLIENTS || 6;          // «Խորհրդատու»
   A.CONSULT_PRO_CLIENTS = A.CONSULT_PRO_CLIENTS || 15;  // «Խորհրդատու PRO»
   A.WATCH_CC = A.WATCH_CC || 5;
@@ -75,7 +75,9 @@
     watch_y: "Monitoring (individual, yearly)",
     watch_org_y: "Monitoring (organisation, yearly)",
     consult_y: "Consultant (yearly)",
-    consult_pro: "Consultant PRO", consult_pro_y: "Consultant PRO (yearly)" }[p] || p);
+    consult_pro: "Consultant PRO", consult_pro_y: "Consultant PRO (yearly)",
+    acc: "Accountant", acc_y: "Accountant (yearly)" }[p] || p);
+  window.isAcc = p => p === "acc" || p === "acc_y";
   window.isWatch = p => ["watch", "watch_org", "watch_y", "watch_org_y"].includes(p);
   window.isYearly = p => p === "year" || /_y$/.test(p || "");
   window.isOrgWatch = p => p === "watch_org" || p === "watch_org_y";
@@ -96,7 +98,7 @@
     paused: "Paused", expired: "Expired" }[s] || s);
 
   // package name as on the pricing page, and the bank-transfer reference (always in Armenian: it goes to an Armenian bank)
-  window.pkgName = p => isConsultPro(p) ? "Խորհրդատու PRO" : isConsult(p) ? "Խորհրդատու" : isOrgWatch(p) ? "Մոնիտորինգ Կազմակերպություն" : isWatch(p) ? "Մոնիտորինգ Անհատ" : "Մատակարար";
+  window.pkgName = p => isAcc(p) ? "Հաշվապահ" : isConsultPro(p) ? "Խորհրդատու PRO" : isConsult(p) ? "Խորհրդատու" : isOrgWatch(p) ? "Մոնիտորինգ Կազմակերպություն" : isWatch(p) ? "Մոնիտորինգ Անհատ" : "Մատակարար";
   window.payPurpose = sub => {
     const head = `${sub.pay_code ?? ""}, «${pkgName(sub.plan)}» ${isYearly(sub.plan) ? "տարեկան" : "ամսական"} փաթեթ, `.replace(/^, /, "");
     const tail = sub.tin ? `, ՀՎՀՀ ${sub.tin}` : "";

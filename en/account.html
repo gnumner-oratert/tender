@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=9a27db57">
+<link rel="stylesheet" href="../app.css?v=15e80be1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=a18b3248"></script>
+<script src="app.js?v=d6198707"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -200,7 +200,7 @@
           <label>Phone<input type="tel" name="phone" required></label>
         </div>
         <fieldset id="catsBox"><legend>Industries</legend><div class="chks" id="cats"></div></fieldset>
-        <fieldset><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
+        <fieldset id="kindsBox"><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
         <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Send only notices whose spec is flagged as biased or doubtful</span></label>
         <div><button class="btn" type="submit">Save</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
@@ -340,8 +340,9 @@ function render() {
     me.status === "trial" ? `Trial until ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Alerts are paused" : "Alerts stopped: the period has expired";
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
-  const w = isWatch(me.plan);
-  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w));
+  const w = isWatch(me.plan), ac = isAcc(me.plan);
+  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w || ac));
+  ["kindsBox", "flagged"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
   $("pause").textContent = me.status === "paused" ? "Resume alerts" : "Pause alerts";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "To continue, make a bank transfer using the details below." : "To extend, make a new transfer with the same details.";
@@ -420,7 +421,7 @@ $("rf").addEventListener("submit", async e => {
 $("pf").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
+  if (!cats.length && !isWatch(me.plan) && !isAcc(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
   if (!phoneValid(f.phone)) return say($("pmsg"), "Enter the full phone number: pick the country code and type the number (8 digits for Armenia).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
@@ -447,11 +448,17 @@ async function loadExtras() {
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Remove</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">None yet. Tap "I'm bidding" in an alert.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
+  ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
+  if (isAcc(me.plan)) {
+    $("legalBox").classList.remove("hidden");
+    $("legalFreq").textContent = "Every morning: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red.";
+    checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
+  }
   if (isConsult(me.plan)) {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
-      ? "Every morning in a separate e-mail: new e-draft.am drafts and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. You can also send them to your clients (see below)."
-      : "Every morning in a separate e-mail: new e-draft.am drafts and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. Sending them to clients is on Consultant PRO.";
+      ? "Every morning in a separate e-mail: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. You can also send them to your clients (see below)."
+      : "Every morning in a separate e-mail: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. Sending them to clients is on Consultant PRO.";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
