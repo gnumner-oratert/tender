@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Սև ցուցակ, գներ և մրցակիցներ — GnumnerAI</title>
+<title>Սև ցուցակ, գներ, մրցակիցներ և պատվիրատուներ — GnumnerAI</title>
 <meta name="description" content="Էլեկտրոնային աճուրդների հաղթող գներն ըստ ապրանքի, մասնակցի պատմությունը (հայտեր, հաղթանակներ, պատվիրատուներ, մրցակիցներ) և սև ցուցակի ստուգում։">
-<meta property="og:title" content="Սև ցուցակ, գներ և մրցակիցներ — GnumnerAI">
+<meta property="og:title" content="Սև ցուցակ, գներ, մրցակիցներ և պատվիրատուներ — GnumnerAI">
 <meta property="og:description" content="Էլեկտրոնային աճուրդների հաղթող գներն ըստ ապրանքի, մասնակցի պատմությունը (հայտեր, հաղթանակներ, պատվիրատուներ, մրցակիցներ) և սև ցուցակի ստուգում։">
 
 <meta property="og:type" content="website"><meta property="og:site_name" content="GnumnerAI"><meta property="og:url" content="https://gnumnerai.am/tools.html"><meta property="og:locale" content="hy_AM"><meta property="og:image" content="https://gnumnerai.am/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://gnumnerai.am/tools.html"><link rel="alternate" hreflang="hy" href="https://gnumnerai.am/tools.html"><link rel="alternate" hreflang="ru" href="https://gnumnerai.am/ru/tools.html"><link rel="alternate" hreflang="en" href="https://gnumnerai.am/en/tools.html"><link rel="alternate" hreflang="x-default" href="https://gnumnerai.am/tools.html">
@@ -83,6 +83,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button role="tab" aria-selected="true" aria-controls="p-bl" id="t-bl">Սև ցուցակի ստուգում</button>
     <button role="tab" aria-selected="false" aria-controls="p-prices" id="t-prices">Նախկին գներ</button>
     <button role="tab" aria-selected="false" aria-controls="p-rival" id="t-rival">Մրցակցի պատմություն</button>
+    <button role="tab" aria-selected="false" aria-controls="p-buyer" id="t-buyer">Պատվիրատուի պրոֆիլ</button>
   </div>
 
   <div id="p-bl" role="tabpanel" aria-labelledby="t-bl">
@@ -119,6 +120,17 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <p class="small muted" id="rsrc">Տվյալները էլեկտրոնային աճուրդների (eauction.armeps.am) պաշտոնական արդյունքներից են և թարմացվում են ամեն առավոտ։ Անվանումները համադրվում են ավտոմատ, ուստի նույն ընկերությունը երբեմն կարող է երևալ մի քանի անունով։ Եթե մասնակցի գինը նախահաշվից 3 անգամից ավելի է, այն չենք ցույց տալիս, քանի որ հավանաբար աղբյուրի սխալ է։</p>
   </div>
 
+  <div id="p-buyer" role="tabpanel" aria-labelledby="t-buyer" hidden>
+    <form id="yf" class="one" onsubmit="return false">
+      <input type="text" id="yq" aria-label="Պատվիրատուի անվանում" placeholder="Պատվիրատուի անվանումը, օրինակ՝ Գյումրու համայնքապետարան">
+      <button class="btn" type="submit">Որոնել</button>
+    </form>
+    <div class="msg" id="ymsg" role="status" aria-live="polite"></div>
+    <div class="qchips" id="ylist"></div>
+    <div id="yres"></div>
+    <p class="small muted">Պրոֆիլը կազմված է պատվիրատուի էլեկտրոնային աճուրդների (eauction.armeps.am) արդյունքներից և թարմացվում է ամեն առավոտ։ Այլ ընթացակարգերը (գնանշման հարցում, բաց մրցույթ) դեռ ներառված չեն։</p>
+  </div>
+
   <aside class="cta">
     <h2 style="margin-top:0;font-size:clamp(22px,3vw,28px)">Ստացեք սա ամեն առավոտ՝ ավտոմատ</h2>
     <p>GnumnerAI-ն ամեն առավոտ ուղարկում է ձեր ոլորտի նոր հայտերը, յուրաքանչյուրի մոտ՝ նախկին հաղթող գները, և տեղեկացնում է, եթե ձեր գործընկերը հայտնվի սև ցուցակում։</p>
@@ -136,7 +148,7 @@ const tab = id => {
   document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x.id === id));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== $(id).getAttribute("aria-controls"));
 };
-document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab(b.id); history.replaceState(null, "", b.id === "t-prices" ? "#prices" : b.id === "t-rival" ? "#rival" : "#bl"); });
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { tab(b.id); history.replaceState(null, "", "#" + ({ "t-prices": "prices", "t-rival": "rival", "t-buyer": "buyer" }[b.id] || "bl")); });
 if (location.hash === "#prices") tab("t-prices");
 
 // past prices: one field, every industry at once (the shards are small)
@@ -224,12 +236,12 @@ async function rShow(id) {
     `<div class="rgrid"><div><h3>Հիմնական մրցակիցները</h3><div class="tablewrap"><table><thead><tr><th>Մասնակից</th><th class="num">Հանդիպել են</th><th class="num">Հաղթել է նրան</th><th class="num">Պարտվել է նրան</th></tr></thead><tbody>` +
     (d.rivals.map(r => `<tr><td><button type="button" class="rbtn" data-id="${r[0]}">${esc(r[1])}</button></td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">—</td></tr>`) + `</tbody></table></div></div>` +
     `<div><h3>Հիմնական պատվիրատուները</h3><div class="tablewrap"><table><thead><tr><th>Պատվիրատու</th><th class="num">Հայտեր</th><th class="num">Հաղթանակներ</th></tr></thead><tbody>` +
-    d.buyers.map(b => `<tr><td class="small">${esc(b[0])}</td><td class="num">${b[1]}</td><td class="num">${b[2]}</td></tr>`).join("") + `</tbody></table></div></div></div>` +
+    d.buyers.map(b => `<tr><td class="small">${b[3] ? `<button type="button" class="rbtn" data-buyer="${b[3]}">${esc(b[0])}</button>` : esc(b[0])}</td><td class="num">${b[1]}</td><td class="num">${b[2]}</td></tr>`).join("") + `</tbody></table></div></div></div>` +
     `<h3>Վերջին մասնակցությունները</h3><div class="tablewrap"><table><thead><tr><th>Ապրանք և պատվիրատու</th><th>Ամսաթիվ</th><th class="num">Նախահաշիվ</th><th class="num">Իր գինը</th><th>Հաղթող</th><th class="num">Մասնակից</th></tr></thead><tbody>` +
     d.lots.map(lot).join("") + `</tbody></table></div></div>`;
   $("rres").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-$("rres").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) rShow(id); };
+$("rres").onclick = e => { const t = e.target.dataset || {}; if (t.id) rShow(t.id); else if (t.buyer) { tab("t-buyer"); yShow(t.buyer); } };
 $("rlist").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) rShow(id); };
 $("rf").addEventListener("submit", async () => {
   const raw = $("rq").value.trim(), q = rkey(raw);
@@ -246,6 +258,56 @@ $("rf").addEventListener("submit", async () => {
 });
 const rh = location.hash.match(/^#rival(?:=([0-9a-f]{10}))?$/);
 if (rh) { tab("t-rival"); if (rh[1]) rShow(rh[1]); }
+
+// buyer profile: index for search, details in 32 shards by id
+let YI = null; const YS = {};
+const ykey = s => (s || "").toUpperCase().replace(/[^\p{L}\p{N}]/gu, "");
+async function yShow(id) {
+  const sh = String(parseInt(id, 16) % 32).padStart(2, "0");
+  say($("ymsg"), "Բեռնում ենք…");
+  try { YS[sh] = YS[sh] || await (await fetch(`${A.DATA_URL}/buy/${sh}.json`, { cache: "no-cache" })).json(); }
+  catch (e) { return say($("ymsg"), "Տվյալները չբեռնվեցին։ Փորձեք մի փոքր ուշ։", "err"); }
+  const d = YS[sh][id]; if (!d) return say($("ymsg"), "Չգտնվեց։", "err");
+  say($("ymsg"), ""); $("ylist").innerHTML = "";
+  history.replaceState(null, "", "#buyer=" + id);
+  const sup = (sid, nm) => sid ? `<button type="button" class="rbtn" data-id="${sid}">${esc(nm)}</button>` : esc(nm || "—");
+  $("yres").innerHTML = `<div class="rres"><div class="rhead"><h2>${esc(d.n)}</h2><span class="small muted">${esc(fmtDate(d.first))} – ${esc(fmtDate(d.last))}</span></div>` +
+    `<div class="stats"><div>Չափաբաժիններ աճուրդներում<b>${fmt(d.lots)}</b></div>` +
+    `<div>Մասնակիցներ (մեդիան)<b>${d.bids ?? "—"}</b></div>` +
+    `<div>Մեկ մասնակցով չափաբաժիններ<b>${d.one == null ? "—" : Math.round(d.one * 100) + "%"}</b></div>` +
+    `<div>Սովորական զեղչ նախահաշվից<b>${d.disc == null ? "—" : Math.round(d.disc * 100) + "%"}</b></div>` +
+    `<div>Տարբեր հաղթողներ<b>${fmt(d.nw)}</b></div>` +
+    `<div>Ընդհանուր նախահաշիվ<b>${fmt(d.est)} դր.</b></div></div>` +
+    (d.cats.length ? `<p class="small" style="margin:0 0 6px">Ինչ է գնում՝ ${d.cats.map(([c, k]) => esc(catName[c] || c) + ` (${k})`).join(", ")}</p>` : "") +
+    `<h3>Ով է հաղթում նրա աճուրդներում</h3><div class="tablewrap"><table><thead><tr><th>Մատակարար</th><th class="num">Հաղթանակներ</th><th class="num">Բաժին</th></tr></thead><tbody>` +
+    (d.top.map(t => `<tr><td>${sup(t[0], t[1])}</td><td class="num">${t[2]}</td><td class="num">${pct(t[2], d.lots)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">—</td></tr>`) + `</tbody></table></div>` +
+    `<h3>Վերջին չափաբաժինները</h3><div class="tablewrap"><table><thead><tr><th>Ապրանք</th><th>Ամսաթիվ</th><th class="num">Նախահաշիվ</th><th>Հաղթող</th><th class="num">Հաղթող գին</th><th class="num">Մասնակից</th></tr></thead><tbody>` +
+    d.recent.map(r => `<tr><td>${esc(r[2])}</td><td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[0]}/" target="_blank" rel="noopener">${esc(fmtDate(r[1]))}</a></td>
+      <td class="num">${fmt(r[3])}</td><td class="small">${sup(r[7], r[4])}</td><td class="num">${fmt(r[5])}</td><td class="num">${r[6] || "—"}</td></tr>`).join("") + `</tbody></table></div></div>`;
+  $("yres").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("yres").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) { tab("t-rival"); rShow(id); } };
+$("ylist").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) yShow(id); };
+async function yFind(raw) {
+  const q = ykey(raw);
+  if (q.length < 3) return say($("ymsg"), "Գրեք անվանման առնվազն 3 տառ։", "err");
+  if (!/[\u0531-\u0587]/.test(raw)) return say($("ymsg"), "Գրեք հայերեն, ինչպես աճուրդներում է։", "err");
+  say($("ymsg"), "Բեռնում ենք…"); $("yres").innerHTML = "";
+  try { YI = YI || await (await fetch(`${A.DATA_URL}/buy/index.json`, { cache: "no-cache" })).json(); }
+  catch (e) { return say($("ymsg"), "Տվյալները չբեռնվեցին։ Փորձեք մի փոքր ուշ։", "err"); }
+  const words = raw.toUpperCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2).map(w => w.slice(0, 6));
+  let hits = YI.rows.filter(r => ykey(r[1]).includes(q));
+  if (!hits.length && words.length) hits = YI.rows.filter(r => words.every(w => r[1].toUpperCase().includes(w)));   // word stems, any order
+  hits.sort((a, b) => (ykey(b[1]) === q) - (ykey(a[1]) === q) || b[2] - a[2]);
+  if (!hits.length) { $("ylist").innerHTML = ""; return say($("ymsg"), "Չգտնվեց։ Գրեք ավելի կարճ, օրինակ՝ միայն քաղաքի կամ հաստատության անունը։", "err"); }
+  if (hits.length === 1) return yShow(hits[0][0]);
+  say($("ymsg"), `${hits.length} արդյունք. ընտրեք պատվիրատուին` + (hits.length > 20 ? " (առաջին 20-ը)" : ""));
+  $("ylist").innerHTML = hits.slice(0, 20).map(r => `<button type="button" data-id="${r[0]}">${esc(r[1])} · ${r[2]}</button>`).join("");
+}
+$("yf").addEventListener("submit", () => yFind($("yq").value.trim()));
+const yh = location.hash.match(/^#buyer(?:=([0-9a-f]{10}))?$/);
+if (yh) { tab("t-buyer"); if (yh[1]) yShow(yh[1]); }
+if (qs("buyer")) { tab("t-buyer"); $("yq").value = qs("buyer"); yFind(qs("buyer")); }
 </script>
 
 </main>
