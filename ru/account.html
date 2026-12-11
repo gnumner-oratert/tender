@@ -451,7 +451,7 @@ async function loadExtras() {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
       ? "Каждое утро отдельным письмом — новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
-      : "Каждый понедельник утром отдельным письмом — итоги недели: новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров. Ежедневно и с отправкой клиентам — в тарифе «Консультант PRO».";
+      : "Каждое утро отдельным письмом — новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Отправка клиентам — в тарифе «Консультант PRO».";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
