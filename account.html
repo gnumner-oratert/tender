@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9a27db57">
+<link rel="stylesheet" href="app.css?v=15e80be1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=4150400a"></script>
+<script src="app.js?v=c39febf4"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -200,7 +200,7 @@
           <label>Հեռախոս<input type="tel" name="phone" required></label>
         </div>
         <fieldset id="catsBox"><legend>Ոլորտներ</legend><div class="chks" id="cats"></div></fieldset>
-        <fieldset><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
+        <fieldset id="kindsBox"><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
         <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Ուղարկել միայն այն հայտարարությունները, որոնց բնութագիրը նշված է որպես խտրական կամ կասկածելի</span></label>
         <div><button class="btn" type="submit">Պահպանել</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
@@ -340,8 +340,9 @@ function render() {
     me.status === "trial" ? `Փորձաշրջանը տևում է մինչև ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Ծանուցումները դադարեցված են" : "Ծանուցումները չեն ուղարկվում, քանի որ ժամկետն անցել է";
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
-  const w = isWatch(me.plan);
-  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w));
+  const w = isWatch(me.plan), ac = isAcc(me.plan);
+  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w || ac));
+  ["kindsBox", "flagged"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
   $("pause").textContent = me.status === "paused" ? "Վերսկսել ծանուցումները" : "Դադարեցնել ծանուցումները";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Շարունակելու համար կատարեք բանկային փոխանցում ստորև նշված տվյալներով։" : "Ժամկետը երկարացնելու համար կատարեք նոր փոխանցում նույն տվյալներով։";
@@ -420,7 +421,7 @@ $("rf").addEventListener("submit", async e => {
 $("pf").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
+  if (!cats.length && !isWatch(me.plan) && !isAcc(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
   if (!phoneValid(f.phone)) return say($("pmsg"), "Նշեք հեռախոսահամարը ամբողջությամբ. ընտրեք երկրի կոդը և գրեք համարը (Հայաստանի համար՝ 8 թիվ)։", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
@@ -447,11 +448,17 @@ async function loadExtras() {
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Հեռացնել</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">Դեռ չկան։ Ծանուցման մեջ սեղմեք «Մասնակցում եմ»։</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
+  ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
+  if (isAcc(me.plan)) {
+    $("legalBox").classList.remove("hidden");
+    $("legalFreq").textContent = "Ամեն առավոտ՝ e-draft.am-ի նոր նախագծերը, arlis.am-ում հրապարակված ընդունված ակտերը և ՊԵԿ-ի հրապարակումները, որոնք վերաբերում են հաշվապահներին, կարճ ամփոփումով։ Կարևորները նշված են կարմիրով։";
+    checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
+  }
   if (isConsult(me.plan)) {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
-      ? "Ամեն առավոտ առանձին նամակով՝ e-draft.am-ի նոր նախագծերը և ՊԵԿ-ի հրապարակումները, որոնք վերաբերում են հաշվապահներին, կարճ ամփոփումով։ Կարևորները նշված են կարմիրով։ Կարող եք դրանք ուղարկել նաև ձեր հաճախորդներին (տես ստորև)։"
-      : "Ամեն առավոտ առանձին նամակով՝ e-draft.am-ի նոր նախագծերը և ՊԵԿ-ի հրապարակումները, որոնք վերաբերում են հաշվապահներին, կարճ ամփոփումով։ Կարևորները նշված են կարմիրով։ Հաճախորդներին ուղարկելու համար՝ Խորհրդատու PRO։";
+      ? "Ամեն առավոտ առանձին նամակով՝ e-draft.am-ի նոր նախագծերը, arlis.am-ում հրապարակված ընդունված ակտերը և ՊԵԿ-ի հրապարակումները, որոնք վերաբերում են հաշվապահներին, կարճ ամփոփումով։ Կարևորները նշված են կարմիրով։ Կարող եք դրանք ուղարկել նաև ձեր հաճախորդներին (տես ստորև)։"
+      : "Ամեն առավոտ առանձին նամակով՝ e-draft.am-ի նոր նախագծերը, arlis.am-ում հրապարակված ընդունված ակտերը և ՊԵԿ-ի հրապարակումները, որոնք վերաբերում են հաշվապահներին, կարճ ամփոփումով։ Կարևորները նշված են կարմիրով։ Հաճախորդներին ուղարկելու համար՝ Խորհրդատու PRO։";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
