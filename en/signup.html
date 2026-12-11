@@ -83,11 +83,6 @@
         <label>Password (at least 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Repeat the password<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
       </div>
-      <fieldset id="catsBox"><legend>Industries</legend>
-        <p class="small muted" style="margin:0 0 6px">Choose one or more. <button type="button" class="linkbtn" id="all">Select all</button></p>
-        <div class="chks" id="cats-f"></div>
-      </fieldset>
-      <fieldset id="kindsBox"><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Plan</legend>
         <div class="chks">
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Supplier, monthly — <b data-price="month"></b><span data-launch-box> · launch: <b data-launch="month"></b></span></span></label>
@@ -105,6 +100,11 @@
         </div>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Monitoring: only flagged notices (possibly restrictive requirements) from every industry. <a href="pricing.html#monitoring">Details</a></p>
       </fieldset>
+      <fieldset id="catsBox"><legend>Industries</legend>
+        <p class="small muted" style="margin:0 0 6px">Choose one or more. <button type="button" class="linkbtn" id="all">Select all</button></p>
+        <div class="chks" id="cats-f"></div>
+      </fieldset>
+      <fieldset id="kindsBox"><legend>Procedure types</legend><div class="chks" id="kinds"></div></fieldset>
       <p class="small muted" style="margin:0">Each phone number, e-mail address and tax ID can be registered only once. We check the tax ID in the state register (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="terms.html">terms of use</a> and to my data being used only to send alerts and issue invoices.</span></label>
       <div><button class="btn accent" type="submit" id="go">Sign up and start the trial</button></div>
