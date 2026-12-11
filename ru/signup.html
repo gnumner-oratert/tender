@@ -83,11 +83,6 @@
         <label>Пароль (не менее 8 символов)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
       </div>
-      <fieldset id="catsBox"><legend>Отрасли</legend>
-        <p class="small muted" style="margin:0 0 6px">Выберите одну или несколько. <button type="button" class="linkbtn" id="all">Выбрать все</button></p>
-        <div class="chks" id="cats-f"></div>
-      </fieldset>
-      <fieldset id="kindsBox"><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Тариф</legend>
         <div class="chks">
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Поставщик, месячный — <b data-price="month"></b><span data-launch-box> · стартовая: <b data-launch="month"></b></span></span></label>
@@ -105,6 +100,11 @@
         </div>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">«Мониторинг»: только отмеченные объявления (возможно ограничивающее требование) всех отраслей. <a href="pricing.html#monitoring">Подробнее</a></p>
       </fieldset>
+      <fieldset id="catsBox"><legend>Отрасли</legend>
+        <p class="small muted" style="margin:0 0 6px">Выберите одну или несколько. <button type="button" class="linkbtn" id="all">Выбрать все</button></p>
+        <div class="chks" id="cats-f"></div>
+      </fieldset>
+      <fieldset id="kindsBox"><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
       <p class="small muted" style="margin:0">Один номер телефона, адрес почты и ИНН можно зарегистрировать только один раз. ИНН проверяем по госреестру (e-register.moj.am).</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Я согласен с <a href="terms.html">условиями использования</a> и с тем, что мои данные используются только для уведомлений и выставления счёта.</span></label>
       <div><button class="btn accent" type="submit" id="go">Зарегистрироваться и начать пробный период</button></div>
