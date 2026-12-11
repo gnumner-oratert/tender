@@ -70,13 +70,18 @@
   window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
-  window.planLabel = p => ({ month: "Месячный", year: "Годовой", consult: "Консультант",
-    watch: "Мониторинг (частное лицо)", watch_org: "Мониторинг (организация)",
-    watch_y: "Мониторинг (частное лицо, годовой)",
-    watch_org_y: "Мониторинг (организация, годовой)",
-    consult_y: "Консультант (годовой)",
-    consult_pro: "Консультант PRO", consult_pro_y: "Консультант PRO (годовой)",
-    acc: "Бухгалтер", acc_y: "Бухгалтер (годовой)" }[p] || p);
+  window.planLabel = p => ({ month: "Поставщик, месячный",
+    year: "Поставщик, годовой",
+    consult: "Консультант, месячный",
+    consult_y: "Консультант, годовой",
+    consult_pro: "Консультант PRO, месячный",
+    consult_pro_y: "Консультант PRO, годовой",
+    acc: "Бухгалтер, месячный",
+    acc_y: "Бухгалтер, годовой",
+    watch: "Мониторинг, частное лицо, месячный",
+    watch_org: "Мониторинг, организация, месячный",
+    watch_y: "Мониторинг, частное лицо, годовой",
+    watch_org_y: "Мониторинг, организация, годовой" }[p] || p);
   window.isAcc = p => p === "acc" || p === "acc_y";
   window.isWatch = p => ["watch", "watch_org", "watch_y", "watch_org_y"].includes(p);
   window.isYearly = p => p === "year" || /_y$/.test(p || "");
