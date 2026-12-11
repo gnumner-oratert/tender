@@ -172,7 +172,8 @@ function calLine(n) {
 function render(n) {
   document.title = n.subj + " — GnumnerAI";
   $("kind").textContent = KIND[n.kind] || ""; $("code").textContent = n.code || "";
-  $("subj").textContent = L(n, "subj"); $("cust").textContent = n.cust;
+  $("subj").textContent = L(n, "subj");
+  $("cust").innerHTML = esc(n.cust) + (n.cust ? ` · <a class="small" href="tools.html?${new URLSearchParams({ buyer: n.cust })}">Buyer profile</a>` : "");
   calLine(n);
   $("facts").innerHTML = `<div>Bid deadline<b>${esc(n.dl || "—")}</b></div>` +
     (n.price ? `<div>Estimated price<b>${amd(n.price)}</b></div>` : "") +
