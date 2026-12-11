@@ -260,6 +260,9 @@ footer a{color:#fff}
 .cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center}
 .cmp .y{color:var(--ok);font-weight:800}.cmp .n{color:var(--ink-2)}
 .cmp tbody th{font-weight:400;color:var(--ink);font-size:14.5px}
+.cmp .p{font-size:13.5px;color:var(--ink);font-weight:600}
+.cmp tr.sect th{text-align:left!important;font-weight:800;font-size:15px;padding-top:22px;color:var(--ink)}
+.cmp thead th:not(:first-child){width:15%}
 
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,5vw,56px);align-items:start}
