@@ -82,6 +82,8 @@
 .qa .q{font-weight:700;margin:14px 0 4px}
 .qa .a{white-space:pre-wrap;line-height:1.55}
 .muted-note{font-size:13px;color:var(--ink-2);margin-top:10px}
+.cal{font-size:14px;color:var(--ink-2);margin:-6px 0 14px}.cal a{font-weight:600}
+.top{margin:10px 0 0;font-size:15px}.lots a,.top a{color:var(--stamp)}
 </style>
 <div class="wrap nt">
   <a class="back" href="monitor.html" id="back">← Back</a>
@@ -91,6 +93,7 @@
     <h1 id="subj"></h1>
     <div class="cust" id="cust"></div>
     <div class="facts" id="facts"></div>
+    <div class="cal hidden" id="cal"></div>
     <div class="acts" id="acts"></div>
     <div id="blocks"></div>
 
@@ -146,10 +149,31 @@ function checklist() {
   upd();
 }
 
+const who = (id, name) => id ? `<a href="tools.html#rival=${id}">${esc(name)}</a>` : esc(name);
+
+// "add to calendar": Google Calendar link and an .ics file (iPhone, Outlook), one hour ending at the deadline (Yerevan time)
+function calLine(n) {
+  const m = (n.dl || "").match(/^(\d{4})-(\d\d)-(\d\d)\s+(\d\d):(\d\d)/);
+  if (!m) return;
+  const end = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 4, +m[5]), start = end - 3600e3;   // Asia/Yerevan is UTC+4 all year
+  const z = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const title = "Bid deadline: " + (L(n, "subj") || "").slice(0, 100);
+  const det = [n.code, n.cust, n.url].filter(Boolean).join("\n");
+  const g = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${z(start)}/${z(end)}`, details: det });
+  const icsEsc = x => String(x).replace(/\\/g, "\\\\").replace(/[,;]/g, c => "\\" + c).replace(/\n/g, "\\n");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GnumnerAI//notice//HY", "BEGIN:VEVENT", `UID:${encodeURIComponent(n.key)}@gnumnerai.am`, `DTSTAMP:${z(Date.now())}`,
+    `DTSTART:${z(start)}`, `DTEND:${z(end)}`, `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(det)}`, n.url ? `URL:${n.url}` : "",
+    "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);   // a data link opens the "add event" sheet on iPhone
+  $("cal").innerHTML = `📅 Add to calendar: <a href="${g}" target="_blank" rel="noopener">Google</a> · <a href="${href}" download="gnumnerai-${(n.code || "deadline").replace(/[^\w-]+/g, "_")}.ics">iPhone / Outlook</a>`;
+  $("cal").classList.remove("hidden");
+}
+
 function render(n) {
   document.title = n.subj + " — GnumnerAI";
   $("kind").textContent = KIND[n.kind] || ""; $("code").textContent = n.code || "";
   $("subj").textContent = L(n, "subj"); $("cust").textContent = n.cust;
+  calLine(n);
   $("facts").innerHTML = `<div>Bid deadline<b>${esc(n.dl || "—")}</b></div>` +
     (n.price ? `<div>Estimated price<b>${amd(n.price)}</b></div>` : "") +
     `<div>Published<b>${fmtDate(n.day)}</b></div>`;
@@ -171,7 +195,8 @@ function render(n) {
       s += `<p style="margin:0 0 8px">In <b>${h.nd}</b> similar auctions the winning price was on average <b>${Math.round(h.med * 100)}%</b> below the estimate${h.bids ? `, usually <b>${h.bids}</b> bidders` : ""}.</p>`;
       if (h.range) s += `<p style="margin:0 0 8px">For this notice: roughly <b>${amd(h.range[0])} – ${amd(h.range[1])}</b>.</p>`;
     }
-    s += `<ul class="lots">${(h.lots || []).map(x => `<li>«${esc(x.name)}» — <b>${esc(x.win || "—")}</b>, ${amd(x.wp)}${x.est ? ` (estimate: ${amd(x.est)})` : ""}, ${esc(x.buyer)}, ${esc((x.d || "").slice(0, 7))}${x.n ? `, ${x.n} bidders` : ""}${x.same ? ` · <b style="color:var(--stamp)">this buyer</b>` : ""}</li>`).join("")}</ul>`;
+    s += `<ul class="lots">${(h.lots || []).map(x => `<li>«${esc(x.name)}» — <b>${who(x.sid, x.win || "—")}</b>, ${amd(x.wp)}${x.est ? ` (estimate: ${amd(x.est)})` : ""}, ${esc(x.buyer)}, ${esc((x.d || "").slice(0, 7))}${x.n ? `, ${x.n} bidders` : ""}${x.same ? ` · <b style="color:var(--stamp)">this buyer</b>` : ""}</li>`).join("")}</ul>`;
+    if ((h.top || []).length) s += `<p class="top">🏆 Most frequent winners of similar auctions: ${h.top.map(([i, nm, w]) => `<b>${who(i, nm)}</b> (${"N wins".replace("N", w)})`).join(", ")}. <span class="small muted">Click a name to see the competitor's history.</span></p>`;
     B.push(`<section class="blk" id="past"><h2>📊 Similar past auctions</h2>${s}<p class="muted-note">Statistics from e-auctions, not a guarantee.</p></section>`);
   }
   $("blocks").innerHTML = B.join("");
