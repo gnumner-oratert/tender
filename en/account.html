@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=8791b922">
+<link rel="stylesheet" href="../app.css?v=9a27db57">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -121,6 +121,14 @@
       </form>
     </section>
 
+    <section class="page hidden" id="legalBox">
+      <h2>⚖️ Legal and tax changes</h2>
+      <p class="muted" id="legalFreq"></p>
+      <form id="lgf"><fieldset><legend>Topics</legend><div class="chks" id="lgtopics"></div></fieldset>
+        <button class="btn" type="submit">Save topics</button>
+        <div class="msg" id="lgmsg" role="status" aria-live="polite"></div></form>
+    </section>
+
     <section class="page hidden" id="clientsBox">
       <h2>Clients</h2>
       <p class="muted">Consultant plan: choose industries for each client. Alerts are grouped by client. Maximum: <span id="climit"></span>.</p>
@@ -133,6 +141,9 @@
           <label class="chk" style="align-self:end"><input type="checkbox" name="send_copy"><span><b>Also send the alerts to the client — from your company</b><small style="display:block;color:var(--ink-2);margin-top:3px">The client receives by e-mail only the notices that concern them, on the days there are any. Their replies come to you.</small></span></label></div>
         <fieldset><legend>Industries</legend><div class="chks" id="ccats"></div></fieldset>
         <fieldset><legend>Procedure types</legend><div class="chks" id="ckinds"></div></fieldset>
+        <fieldset class="hidden" id="clegal"><legend>⚖️ Legal changes to the client (PRO)</legend>
+          <label class="chk"><input type="checkbox" name="legal_copy"><span><b>Send the client changes on the chosen topics — from your company</b></span></label>
+          <div class="chks" id="clgtopics"></div></fieldset>
         <label>Client's partners' tax IDs (for blacklist alerts, one per line)<textarea name="partners" rows="3"></textarea></label>
         <div><button class="btn" type="submit">Save client</button> <button class="btn alt" type="button" id="cnew">Clear</button></div>
         <div class="msg" id="cmsg" role="status" aria-live="polite"></div>
@@ -216,6 +227,13 @@ const T = {
   oneCat: "Choose at least one industry.",
   oneKind: "Choose at least one type."
 };
+
+// legal-change topics (Խորհրդատու plans); keys match legal.py / clean_legal_topics()
+const LEGAL_TOPICS = [["tax", "Taxes"], ["labor", "Labour"], ["social", "Social contributions"],
+  ["accounting", "Accounting and reporting"], ["customs", "Customs"],
+  ["procurement", "Procurement"], ["business", "Business and licences"]];
+const LEGAL_NAME = Object.fromEntries(LEGAL_TOPICS);
+const isPro = p => p === "consult_pro" || p === "consult_pro_y";
 
 // «Բեր ընկեր» — invitation link, invited companies and the reward choice
 const RT = {
@@ -430,6 +448,12 @@ async function loadExtras() {
     || `<tr><td colspan="4" class="muted">None yet. Tap "I'm bidding" in an alert.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
   if (isConsult(me.plan)) {
+    $("legalBox").classList.remove("hidden");
+    $("legalFreq").textContent = isPro(me.plan)
+      ? "Every morning in your alert: new e-draft.am drafts and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. You can also send them to your clients (see below)."
+      : "Every Monday morning: a weekly recap of new e-draft.am drafts and State Revenue Committee news that matter to accountants. Daily, and with copies to clients, on Consultant PRO.";
+    checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
+    $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
     checkboxes($("ccats"), A.CATEGORIES, "ccat", []); checkboxes($("ckinds"), A.KINDS, "ckind", A.KINDS.map(k => k[0]));
     const { data: cl } = await sb.from("clients").select("*").eq("owner", me.id).order("created_at");
@@ -437,7 +461,7 @@ async function loadExtras() {
     const left = Math.max(0, clientLimit(me) - CLIENTS.length);
     $("climit").innerHTML = `${clientLimit(me)} <b>(added ${CLIENTS.length}, left ${left})</b>`;
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Client</th><th>Industries</th><th></th></tr></thead><tbody>` +
-      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}</td>
+      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}${c.legal_copy && c.email ? `<br>⚖️ ${(c.legal_topics || []).map(t => esc(LEGAL_NAME[t] || t)).join(", ")}` : ""}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Edit</button> · <button class="linkbtn" data-cdel="${c.id}">Delete</button></td></tr>`).join("") + "</tbody></table></div>"
       : `<p class="muted">No clients yet.</p>`;
   }
@@ -483,9 +507,17 @@ function clientForm(c) {
   cf.id.value = c ? c.id : ""; cf.company.value = c ? c.company : ""; cf.tin.value = c ? c.tin : "";
   cf.email.value = c ? (c.email || "") : ""; cf.send_copy.checked = !!(c && c.send_copy); cf.partners.value = c ? (c.partners || []).join("\n") : "";
   checkboxes($("ccats"), A.CATEGORIES, "ccat", c ? c.categories : []); checkboxes($("ckinds"), A.KINDS, "ckind", c ? c.kinds : A.KINDS.map(k => k[0]));
+  cf.legal_copy.checked = !!(c && c.legal_copy); checkboxes($("clgtopics"), LEGAL_TOPICS, "clgt", c && c.legal_topics && c.legal_topics.length ? c.legal_topics : ["tax", "labor", "accounting"]);
   $("cfTitle").textContent = c ? "Edit: " + c.company : "New client";
 }
 $("cnew").onclick = () => clientForm(null);
+$("lgf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = checked($("lgf"), "lgt");
+  const { error } = await sb.rpc("set_legal_topics", { p_topics: t });
+  say($("lgmsg"), error ? T.fail + " " + error.message : t.length ? T.saved : "Saved: you will not get legal changes.", error ? "err" : "ok");
+  if (!error) me.legal_topics = t;
+});
 $("clist").addEventListener("click", async e => {
   if (e.target.dataset.cedit) { clientForm(CLIENTS.find(c => c.id == e.target.dataset.cedit)); cf.scrollIntoView({ behavior: "smooth" }); }
   if (e.target.dataset.cdel) { await sb.rpc("delete_client", { p_id: +e.target.dataset.cdel }); loadExtras(); }
@@ -495,13 +527,19 @@ cf.addEventListener("submit", async e => {
   const cats = checked(cf, "ccat"), kinds = checked(cf, "ckind");
   if (!cf.company.value.trim()) return say($("cmsg"), "Enter the name.", "err");
   if (!cats.length) return say($("cmsg"), T.oneCat, "err");
-  if (cf.send_copy.checked && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Enter the client's e-mail.", "err");
+  const lgOn = isPro(me.plan) && cf.legal_copy.checked, lgT = checked(cf, "clgt");
+  if (lgOn && !lgT.length) return say($("cmsg"), "Choose at least one topic.", "err");
+  if ((cf.send_copy.checked || lgOn) && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Enter the client's e-mail.", "err");
   const partners = cf.partners.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
   const badP = partners.filter(t => !/^\d{8}$/.test(t));
   if (badP.length) return say($("cmsg"), "Check the tax IDs (8 digits): " + badP.join(", "), "err");
-  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
+  const { data: cid, error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
     p_email: cf.email.value.trim(), p_send_copy: cf.send_copy.checked, p_partners: partners });
   if (error) return say($("cmsg"), /limit/.test(error.message) ? "You've reached the client limit." : error.message, "err");
+  if (isPro(me.plan) && cid) {
+    const { error: le } = await sb.rpc("set_client_legal", { p_id: cid, p_on: lgOn, p_topics: lgT });
+    if (le) return say($("cmsg"), T.fail + " " + le.message, "err");
+  }
   say($("cmsg"), T.saved, "ok"); clientForm(null); loadExtras();
 });
 
