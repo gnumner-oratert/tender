@@ -361,3 +361,12 @@ window.refCode = function () {
   } catch (e) {}
   return "";
 };
+
+// install as an app: service worker + the browser's own install prompt (Android / desktop Chrome); iPhone gets instructions
+(function () {
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+  window.isAppMode = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  window.isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.pwaPrompt = e; document.dispatchEvent(new Event("pwa-ready")); });
+  window.addEventListener("appinstalled", () => { window.pwaPrompt = null; document.dispatchEvent(new Event("pwa-installed")); });
+})();

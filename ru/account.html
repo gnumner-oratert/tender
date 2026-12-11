@@ -12,14 +12,19 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GnumnerAI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=15e80be1">
+<link rel="stylesheet" href="../app.css?v=129817d1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=6d253e6a"></script>
+<script src="app.js?v=1a44966b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -95,6 +100,17 @@
         <p class="muted" id="tgline"></p>
         <p><a class="btn accent" id="tgbtn" target="_blank" rel="noopener">Подключить Telegram</a> <button class="btn alt hidden" id="tgoff">Отключить</button></p>
         <p class="small muted">Нажмите кнопку, затем «Start» в Telegram — бот подтвердит подключение в течение 30 минут.</p>
+      </div>
+      <div class="card hidden" id="appBox" style="margin-top:12px">
+        <h3>📱 GnumnerAI как приложение</h3>
+        <p class="muted">Добавьте GnumnerAI на главный экран телефона: он откроется как приложение, без адресной строки, сразу в личном кабинете.</p>
+        <p id="appBtnP" class="hidden"><button class="btn accent" type="button" id="appBtn">Установить приложение</button></p>
+        <ol id="appIos" class="hidden small" style="margin:0;padding-left:20px;line-height:1.8">
+          <li>Откройте эту страницу в Safari</li>
+          <li>Нажмите кнопку «Поделиться» <span aria-hidden="true">⬆️</span></li>
+          <li>Выберите «На экран «Домой»»</li>
+        </ol>
+        <p id="appOther" class="hidden small muted">Откройте эту страницу в Chrome или Safari на телефоне и выберите в меню «Установить» или «На экран «Домой»».</p>
       </div>
       <div class="msg" id="chmsg" role="status" aria-live="polite"></div>
     </section>
@@ -553,6 +569,24 @@ cf.addEventListener("submit", async e => {
 const recovering = /type=recovery/.test(location.hash);
 if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") show("reset"); });
 if (recovering) show("reset"); else load();
+</script>
+
+<script>
+// «GnumnerAI as an app»: hidden inside the installed app; the browser's install button where it exists, else instructions
+(function () {
+  const box = document.getElementById("appBox"); if (!box || window.isAppMode && isAppMode()) return;
+  const show = () => {
+    box.classList.remove("hidden");
+    const can = !!window.pwaPrompt, ios = window.isIOS && isIOS();
+    document.getElementById("appBtnP").classList.toggle("hidden", !can);
+    document.getElementById("appIos").classList.toggle("hidden", can || !ios);
+    document.getElementById("appOther").classList.toggle("hidden", can || ios);
+  };
+  document.getElementById("appBtn").onclick = async () => { const p = window.pwaPrompt; if (!p) return; p.prompt(); try { await p.userChoice; } catch (e) {} window.pwaPrompt = null; show(); };
+  document.addEventListener("pwa-ready", show);
+  document.addEventListener("pwa-installed", () => box.classList.add("hidden"));
+  show();
+})();
 </script>
 
 </main>
