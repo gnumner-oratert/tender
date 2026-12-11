@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=8791b922">
+<link rel="stylesheet" href="../app.css?v=9a27db57">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -121,6 +121,14 @@
       </form>
     </section>
 
+    <section class="page hidden" id="legalBox">
+      <h2>⚖️ Изменения законодательства</h2>
+      <p class="muted" id="legalFreq"></p>
+      <form id="lgf"><fieldset><legend>Темы</legend><div class="chks" id="lgtopics"></div></fieldset>
+        <button class="btn" type="submit">Сохранить темы</button>
+        <div class="msg" id="lgmsg" role="status" aria-live="polite"></div></form>
+    </section>
+
     <section class="page hidden" id="clientsBox">
       <h2>Клиенты</h2>
       <p class="muted">Тариф «Консультант»: для каждого клиента выберите его отрасли. В уведомлении объявления будут сгруппированы по клиентам. Максимум: <span id="climit"></span>.</p>
@@ -133,6 +141,9 @@
           <label class="chk" style="align-self:end"><input type="checkbox" name="send_copy"><span><b>Отправлять уведомления и клиенту — от имени вашей компании</b><small style="display:block;color:var(--ink-2);margin-top:3px">Клиент получит по электронной почте только относящиеся к нему объявления — в те дни, когда они есть. Его ответы придут вам.</small></span></label></div>
         <fieldset><legend>Отрасли</legend><div class="chks" id="ccats"></div></fieldset>
         <fieldset><legend>Типы процедур</legend><div class="chks" id="ckinds"></div></fieldset>
+        <fieldset class="hidden" id="clegal"><legend>⚖️ Изменения законодательства клиенту (PRO)</legend>
+          <label class="chk"><input type="checkbox" name="legal_copy"><span><b>Отправлять клиенту изменения по выбранным темам — от имени вашей компании</b></span></label>
+          <div class="chks" id="clgtopics"></div></fieldset>
         <label>ИНН партнёров клиента (для сигналов чёрного списка, каждый с новой строки)<textarea name="partners" rows="3"></textarea></label>
         <div><button class="btn" type="submit">Сохранить клиента</button> <button class="btn alt" type="button" id="cnew">Очистить</button></div>
         <div class="msg" id="cmsg" role="status" aria-live="polite"></div>
@@ -216,6 +227,13 @@ const T = {
   oneCat: "Выберите хотя бы одну отрасль.",
   oneKind: "Выберите хотя бы один тип."
 };
+
+// legal-change topics (Խորհրդատու plans); keys match legal.py / clean_legal_topics()
+const LEGAL_TOPICS = [["tax", "Налоги"], ["labor", "Трудовое право"], ["social", "Соцплатежи"],
+  ["accounting", "Бухучёт и отчётность"], ["customs", "Таможня"],
+  ["procurement", "Закупки"], ["business", "Бизнес и лицензии"]];
+const LEGAL_NAME = Object.fromEntries(LEGAL_TOPICS);
+const isPro = p => p === "consult_pro" || p === "consult_pro_y";
 
 // «Բեր ընկեր» — invitation link, invited companies and the reward choice
 const RT = {
@@ -430,6 +448,12 @@ async function loadExtras() {
     || `<tr><td colspan="4" class="muted">Пока нет. Нажмите «Участвую» в уведомлении.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
   if (isConsult(me.plan)) {
+    $("legalBox").classList.remove("hidden");
+    $("legalFreq").textContent = isPro(me.plan)
+      ? "Каждое утро в вашем уведомлении — новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
+      : "Каждый понедельник утром — итоги недели: новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров. Ежедневно и с отправкой клиентам — в тарифе «Консультант PRO».";
+    checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
+    $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
     checkboxes($("ccats"), A.CATEGORIES, "ccat", []); checkboxes($("ckinds"), A.KINDS, "ckind", A.KINDS.map(k => k[0]));
     const { data: cl } = await sb.from("clients").select("*").eq("owner", me.id).order("created_at");
@@ -437,7 +461,7 @@ async function loadExtras() {
     const left = Math.max(0, clientLimit(me) - CLIENTS.length);
     $("climit").innerHTML = `${clientLimit(me)} <b>(добавлено ${CLIENTS.length}, осталось ${left})</b>`;
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Клиент</th><th>Отрасли</th><th></th></tr></thead><tbody>` +
-      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}</td>
+      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}${c.legal_copy && c.email ? `<br>⚖️ ${(c.legal_topics || []).map(t => esc(LEGAL_NAME[t] || t)).join(", ")}` : ""}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Изменить</button> · <button class="linkbtn" data-cdel="${c.id}">Удалить</button></td></tr>`).join("") + "</tbody></table></div>"
       : `<p class="muted">Клиентов пока нет.</p>`;
   }
@@ -483,9 +507,17 @@ function clientForm(c) {
   cf.id.value = c ? c.id : ""; cf.company.value = c ? c.company : ""; cf.tin.value = c ? c.tin : "";
   cf.email.value = c ? (c.email || "") : ""; cf.send_copy.checked = !!(c && c.send_copy); cf.partners.value = c ? (c.partners || []).join("\n") : "";
   checkboxes($("ccats"), A.CATEGORIES, "ccat", c ? c.categories : []); checkboxes($("ckinds"), A.KINDS, "ckind", c ? c.kinds : A.KINDS.map(k => k[0]));
+  cf.legal_copy.checked = !!(c && c.legal_copy); checkboxes($("clgtopics"), LEGAL_TOPICS, "clgt", c && c.legal_topics && c.legal_topics.length ? c.legal_topics : ["tax", "labor", "accounting"]);
   $("cfTitle").textContent = c ? "Изменить: " + c.company : "Новый клиент";
 }
 $("cnew").onclick = () => clientForm(null);
+$("lgf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = checked($("lgf"), "lgt");
+  const { error } = await sb.rpc("set_legal_topics", { p_topics: t });
+  say($("lgmsg"), error ? T.fail + " " + error.message : t.length ? T.saved : "Сохранено: изменения законодательства приходить не будут.", error ? "err" : "ok");
+  if (!error) me.legal_topics = t;
+});
 $("clist").addEventListener("click", async e => {
   if (e.target.dataset.cedit) { clientForm(CLIENTS.find(c => c.id == e.target.dataset.cedit)); cf.scrollIntoView({ behavior: "smooth" }); }
   if (e.target.dataset.cdel) { await sb.rpc("delete_client", { p_id: +e.target.dataset.cdel }); loadExtras(); }
@@ -495,13 +527,19 @@ cf.addEventListener("submit", async e => {
   const cats = checked(cf, "ccat"), kinds = checked(cf, "ckind");
   if (!cf.company.value.trim()) return say($("cmsg"), "Укажите название.", "err");
   if (!cats.length) return say($("cmsg"), T.oneCat, "err");
-  if (cf.send_copy.checked && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Укажите почту клиента.", "err");
+  const lgOn = isPro(me.plan) && cf.legal_copy.checked, lgT = checked(cf, "clgt");
+  if (lgOn && !lgT.length) return say($("cmsg"), "Выберите хотя бы одну тему.", "err");
+  if ((cf.send_copy.checked || lgOn) && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Укажите почту клиента.", "err");
   const partners = cf.partners.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
   const badP = partners.filter(t => !/^\d{8}$/.test(t));
   if (badP.length) return say($("cmsg"), "Проверьте ИНН (8 цифр): " + badP.join(", "), "err");
-  const { error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
+  const { data: cid, error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
     p_email: cf.email.value.trim(), p_send_copy: cf.send_copy.checked, p_partners: partners });
   if (error) return say($("cmsg"), /limit/.test(error.message) ? "Достигнут лимит клиентов." : error.message, "err");
+  if (isPro(me.plan) && cid) {
+    const { error: le } = await sb.rpc("set_client_legal", { p_id: cid, p_on: lgOn, p_topics: lgT });
+    if (le) return say($("cmsg"), T.fail + " " + le.message, "err");
+  }
   say($("cmsg"), T.saved, "ok"); clientForm(null); loadExtras();
 });
 
