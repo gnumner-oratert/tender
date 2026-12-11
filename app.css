@@ -538,3 +538,15 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 .plans.plans4 .plan .price{font-size:clamp(26px,2.3vw,34px)}
 @media(min-width:1180px){.plans.plans4{grid-template-columns:repeat(4,minmax(0,1fr))}.plans.plans4 .plan .price{font-size:clamp(24px,1.9vw,30px)}}
 @media(max-width:700px){.plans.plans4{grid-template-columns:1fr}}
+/* phone / tablet menu: links as large tap-friendly rows */
+@media(max-width:1180px){
+  .topbar .mast nav{width:100%;gap:8px;font-size:16.5px}
+  .topbar .mast nav a{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:13px 16px;
+    background:var(--sheet);border:1px solid var(--rule);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none;white-space:normal}
+  .topbar .mast nav a::after{content:"›";font-size:22px;line-height:1;color:var(--ink-2);margin-left:12px}
+  .topbar .mast nav a:hover,.topbar .mast nav a:focus-visible{border-color:var(--stamp);text-decoration:none}
+  .topbar .mast nav a[aria-current]{background:var(--stamp-soft);border-color:var(--stamp);color:var(--stamp);text-decoration:none}
+  .topbar .mast nav a[aria-current]::after{color:var(--stamp)}
+  .topbar .navbox{gap:14px}
+  .topbar .acts{width:100%;justify-content:space-between;gap:10px}
+}
