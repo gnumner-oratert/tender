@@ -83,11 +83,6 @@
         <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Կրկնեք գաղտնաբառը<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
       </div>
-      <fieldset id="catsBox"><legend>Ոլորտներ</legend>
-        <p class="small muted" style="margin:0 0 6px">Ընտրեք մեկ կամ մի քանիսը։ <button type="button" class="linkbtn" id="all">Ընտրել բոլորը</button></p>
-        <div class="chks" id="cats-f"></div>
-      </fieldset>
-      <fieldset id="kindsBox"><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
       <fieldset><legend>Փաթեթ</legend>
         <div class="chks">
           <label class="chk"><input type="radio" name="plan" value="month" checked><span>Մատակարար, ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
@@ -105,6 +100,11 @@
         </div>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Մոնիտորինգ. բոլոր ոլորտների միայն նշված (հնարավոր սահմանափակող պահանջով) հայտարարությունները։<a href="pricing.html#monitoring">Մանրամասն</a></p>
       </fieldset>
+      <fieldset id="catsBox"><legend>Ոլորտներ</legend>
+        <p class="small muted" style="margin:0 0 6px">Ընտրեք մեկ կամ մի քանիսը։ <button type="button" class="linkbtn" id="all">Ընտրել բոլորը</button></p>
+        <div class="chks" id="cats-f"></div>
+      </fieldset>
+      <fieldset id="kindsBox"><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
       <p class="small muted" style="margin:0">Մեկ հեռախոսահամարով, էլ. հասցեով և ՀՎՀՀ-ով կարելի է գրանցվել միայն մեկ անգամ։ ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում (e-register.moj.am)։</p>
       <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html">օգտագործման պայմաններին</a>, և որ իմ տվյալներն օգտագործվեն միայն ծանուցումներ ուղարկելու և հաշիվ-ապրանքագիր տրամադրելու համար։</span></label>
       <div><button class="btn accent" type="submit" id="go">Գրանցվել և սկսել փորձաշրջանը</button></div>
