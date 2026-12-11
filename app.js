@@ -70,13 +70,18 @@
   window.checked = (form, name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
   window.say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
 
-  window.planLabel = p => ({ month: "Ամսական", year: "Տարեկան", consult: "Խորհրդատու",
-    watch: "Մոնիտորինգ (անհատ)", watch_org: "Մոնիտորինգ (կազմակերպություն)",
-    watch_y: "Մոնիտորինգ (անհատ, տարեկան)",
-    watch_org_y: "Մոնիտորինգ (կազմակերպություն, տարեկան)",
-    consult_y: "Խորհրդատու (տարեկան)",
-    consult_pro: "Խորհրդատու PRO", consult_pro_y: "Խորհրդատու PRO (տարեկան)",
-    acc: "Հաշվապահ", acc_y: "Հաշվապահ (տարեկան)" }[p] || p);
+  window.planLabel = p => ({ month: "Մատակարար, ամսական",
+    year: "Մատակարար, տարեկան",
+    consult: "Խորհրդատու, ամսական",
+    consult_y: "Խորհրդատու, տարեկան",
+    consult_pro: "Խորհրդատու PRO, ամսական",
+    consult_pro_y: "Խորհրդատու PRO, տարեկան",
+    acc: "Հաշվապահ, ամսական",
+    acc_y: "Հաշվապահ, տարեկան",
+    watch: "Մոնիտորինգ, անհատ, ամսական",
+    watch_org: "Մոնիտորինգ, կազմակերպություն, ամսական",
+    watch_y: "Մոնիտորինգ, անհատ, տարեկան",
+    watch_org_y: "Մոնիտորինգ, կազմակերպություն, տարեկան" }[p] || p);
   window.isAcc = p => p === "acc" || p === "acc_y";
   window.isWatch = p => ["watch", "watch_org", "watch_y", "watch_org_y"].includes(p);
   window.isYearly = p => p === "year" || /_y$/.test(p || "");
