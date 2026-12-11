@@ -15,11 +15,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=9a27db57">
+<link rel="stylesheet" href="../app.css?v=15e80be1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=8f3b461c"></script>
+<script src="app.js?v=6d253e6a"></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -200,7 +200,7 @@
           <label>Телефон<input type="tel" name="phone" required></label>
         </div>
         <fieldset id="catsBox"><legend>Отрасли</legend><div class="chks" id="cats"></div></fieldset>
-        <fieldset><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
+        <fieldset id="kindsBox"><legend>Типы процедур</legend><div class="chks" id="kinds"></div></fieldset>
         <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Присылать только объявления с дискриминационным или сомнительным ТЗ</span></label>
         <div><button class="btn" type="submit">Сохранить</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
@@ -340,8 +340,9 @@ function render() {
     me.status === "trial" ? `Пробный период до ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Уведомления приостановлены" : "Уведомления не отправляются: срок истёк";
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
-  const w = isWatch(me.plan);
-  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w));
+  const w = isWatch(me.plan), ac = isAcc(me.plan);
+  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w || ac));
+  ["kindsBox", "flagged"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
   $("pause").textContent = me.status === "paused" ? "Возобновить уведомления" : "Приостановить уведомления";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Чтобы продолжить, сделайте банковский перевод по реквизитам ниже." : "Чтобы продлить, сделайте новый перевод по тем же реквизитам.";
@@ -420,7 +421,7 @@ $("rf").addEventListener("submit", async e => {
 $("pf").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
-  if (!cats.length && !isWatch(me.plan)) return say($("pmsg"), T.oneCat, "err");
+  if (!cats.length && !isWatch(me.plan) && !isAcc(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
   if (!phoneValid(f.phone)) return say($("pmsg"), "Укажите номер телефона полностью: выберите код страны и введите номер (для Армении — 8 цифр).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
@@ -447,11 +448,17 @@ async function loadExtras() {
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Убрать</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">Пока нет. Нажмите «Участвую» в уведомлении.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
+  ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
+  if (isAcc(me.plan)) {
+    $("legalBox").classList.remove("hidden");
+    $("legalFreq").textContent = "Каждое утро — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным.";
+    checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
+  }
   if (isConsult(me.plan)) {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
-      ? "Каждое утро отдельным письмом — новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
-      : "Каждое утро отдельным письмом — новые проекты с e-draft.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Отправка клиентам — в тарифе «Консультант PRO».";
+      ? "Каждое утро отдельным письмом — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
+      : "Каждое утро отдельным письмом — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Отправка клиентам — в тарифе «Консультант PRO».";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
