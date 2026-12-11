@@ -227,7 +227,7 @@ async function rShow(id) {
     <td class="small"><a href="https://eauction.armeps.am/hy/public/tender_details/by_title/2/tid/${r[0]}/" target="_blank" rel="noopener">${esc(fmtDate(r[1]))}</a></td>
     <td class="num">${fmt(r[4])}</td><td class="num">${r[4] && r[5] > 3 * r[4] ? "—" : fmt(r[5])}</td>
     <td class="small">${r[9] ? '<span class="won">Победил</span>' : esc(r[6] || "—") + (r[7] ? `<div class="num">${fmt(r[7])}</div>` : "")}</td><td class="num">${r[8]}</td></tr>`;
-  $("rres").innerHTML = `<div class="rres"><div class="rhead"><h2>${esc(d.n)}</h2><span class="small muted">${esc(fmtDate(d.first))} – ${esc(fmtDate(d.last))}</span></div>` +
+  $("rres").innerHTML = `<div class="rres"><div class="rhead"><h2>${esc(d.n)}</h2><span class="small muted">${esc(fmtDate(d.first))} – ${esc(fmtDate(d.last))}</span><button type="button" class="btn sm alt" id="fbtn" data-follow="${id}">🔔 Следить</button></div><div class="msg" id="fmsg" role="status" aria-live="polite"></div>` +
     (d.aka.length ? `<p class="small muted" style="margin:0">Также: ${d.aka.map(esc).join(", ")}</p>` : "") +
     `<div class="stats"><div>Заявок<b>${fmt(d.bids)}</b></div><div>Побед<b>${fmt(d.wins)}</b></div>` +
     `<div>Доля побед<b>${pct(d.wins, d.bids)}</b></div><div>Заказчиков<b>${fmt(d.nb)}</b></div>` +
@@ -240,8 +240,32 @@ async function rShow(id) {
     `<h3>Последние участия</h3><div class="tablewrap"><table><thead><tr><th>Товар и заказчик</th><th>Дата</th><th class="num">Смета</th><th class="num">Его цена</th><th>Победитель</th><th class="num">Участн.</th></tr></thead><tbody>` +
     d.lots.map(lot).join("") + `</tbody></table></div></div>`;
   $("rres").scrollIntoView({ behavior: "smooth", block: "start" });
+  followState(id, d.n);
 }
-$("rres").onclick = e => { const t = e.target.dataset || {}; if (t.id) rShow(t.id); else if (t.buyer) { tab("t-buyer"); yShow(t.buyer); } };
+// follow a competitor: needs a signed-in subscriber; alerts come with the morning e-mail run
+let FN = "";
+async function followState(id, name) {
+  FN = name;
+  if (!window.sb) return;
+  const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+  const { data } = await sb.from("follows").select("sid").eq("subscriber_id", session.user.id).eq("sid", id);
+  if (data && data.length) { $("fbtn").textContent = "✓ Вы следите"; $("fbtn").dataset.on = "1"; }
+}
+async function followClick(b) {
+  const id = b.dataset.follow;
+  if (!window.sb) return say($("fmsg"), notConfigured, "err");
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { say($("fmsg"), "", "err"); $("fmsg").innerHTML = `Чтобы следить, войдите в кабинет или зарегистрируйтесь (7 дней бесплатно). <a href="account.html">Войти</a> · <a href="signup.html">Регистрация</a>`; return; }
+  b.disabled = true;
+  const on = b.dataset.on === "1";
+  const { error } = on ? await sb.rpc("unfollow_sup", { p_sid: id }) : await sb.rpc("follow_sup", { p_sid: id, p_name: FN });
+  b.disabled = false;
+  if (error) return say($("fmsg"), /too many/.test(error.message) ? "Можно следить не более чем за 30 конкурентами." : /no subscription/.test(error.message) ? "Слежение доступно подписчикам." : error.message, "err");
+  b.dataset.on = on ? "" : "1";
+  b.textContent = on ? "🔔 Следить" : "✓ Вы следите";
+  say($("fmsg"), on ? "" : "Готово. Когда он примет участие в новом аукционе, утром придёт письмо. Список — в личном кабинете.", "ok");
+}
+$("rres").onclick = e => { const t = e.target.dataset || {}; if (t.follow) followClick(e.target); else if (t.id) rShow(t.id); else if (t.buyer) { tab("t-buyer"); yShow(t.buyer); } };
 $("rlist").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) rShow(id); };
 $("rf").addEventListener("submit", async () => {
   const raw = $("rq").value.trim(), q = rkey(raw);

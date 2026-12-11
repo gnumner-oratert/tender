@@ -127,6 +127,13 @@
       <div class="tablewrap"><table><thead><tr><th>Процедура</th><th>Заказчик</th><th>Срок</th><th></th></tr></thead><tbody id="trows"></tbody></table></div>
     </section>
 
+    <section class="page" id="followBox">
+      <h2>Конкуренты, за которыми я слежу</h2>
+      <p class="muted">Когда они участвуют в электронном аукционе, утром придёт короткое письмо: кто победил, по какой цене и что предложил конкурент. Добавить конкурента можно на странице «История конкурента».</p>
+      <div class="tablewrap"><table><tbody id="frows"></tbody></table></div>
+      <p><a class="btn alt" href="tools.html#rival">Найти конкурента</a></p>
+    </section>
+
     <section class="page" id="partnersBox">
       <h2>Партнёры и субподрядчики</h2>
       <p class="muted">Укажите их ИНН (каждый с новой строки). Если кто-то попадёт в чёрный список или список аффилированных лиц, сообщим в утреннем уведомлении.</p>
@@ -357,7 +364,7 @@ function render() {
     me.status === "paused" ? "Уведомления приостановлены" : "Уведомления не отправляются: срок истёк";
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
   const w = isWatch(me.plan), ac = isAcc(me.plan);
-  ["catsBox", "onlyFl", "partnersBox", "tracked"].forEach(id => $(id).classList.toggle("hidden", w || ac));
+  ["catsBox", "onlyFl", "partnersBox", "tracked", "followBox"].forEach(id => $(id).classList.toggle("hidden", w || ac));
   ["kindsBox", "flagged"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
   $("pause").textContent = me.status === "paused" ? "Возобновить уведомления" : "Приостановить уведомления";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
@@ -463,6 +470,9 @@ async function loadExtras() {
   $("trows").innerHTML = (tr || []).map(t => `<tr><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.subj)}</a><br><span class="small muted">${esc(t.code)}</span></td>
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Убрать</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">Пока нет. Нажмите «Участвую» в уведомлении.</td></tr>`;
+  const { data: fo } = await sb.from("follows").select("sid,name,created_at").eq("subscriber_id", me.id).order("created_at", { ascending: true });
+  $("frows").innerHTML = (fo || []).map(f => `<tr><td><a href="tools.html#rival=${esc(f.sid)}">${esc(f.name || f.sid)}</a></td><td class="small muted">слежу с ${esc(fmtDate(f.created_at.slice(0, 10)))}</td><td><button class="linkbtn" data-unfollow="${esc(f.sid)}">Не следить</button></td></tr>`).join("")
+    || `<tr><td class="muted">Пока нет.</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
   ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
   if (isAcc(me.plan)) {
@@ -516,6 +526,7 @@ $("ccf").addEventListener("submit", async e => {
   say($("chmsg"), error ? T.fail + " " + error.message : `${T.saved} (${data})`, error ? "err" : "ok");
 });
 $("tgoff").onclick = async () => { await sb.rpc("unlink_telegram"); load(); };
+$("frows").addEventListener("click", async e => { const id = e.target.dataset.unfollow; if (id) { await sb.rpc("unfollow_sup", { p_sid: id }); loadExtras(); } });
 $("trows").addEventListener("click", async e => { const id = e.target.dataset.untrack; if (id) { await sb.rpc("untrack_notice", { p_id: +id }); loadExtras(); } });
 $("parf").addEventListener("submit", async e => {
   e.preventDefault();
