@@ -127,6 +127,13 @@
       <div class="tablewrap"><table><thead><tr><th>Ընթացակարգ</th><th>Պատվիրատու</th><th>Վերջնաժամկետ</th><th></th></tr></thead><tbody id="trows"></tbody></table></div>
     </section>
 
+    <section class="page hidden" id="lawBox">
+      <h2>Նախագծեր, որոնց հետևում եմ</h2>
+      <div class="msg" id="lawMsg" role="status" aria-live="polite"></div>
+      <p class="muted">Երբ նախագիծը անցնի նոր փուլ՝ ներկայացվի Ազգային ժողով, ընդգրկվի օրակարգում, ընդունվի կամ հրապարակվի, կստանաք կարճ նամակ։ Նախագիծն ավելացնում եք օրենսդրական փոփոխությունների նամակից՝ «🔔 Հետևել նախագծի ընթացքին» հղումով։</p>
+      <div class="tablewrap"><table><tbody id="lawRows"></tbody></table></div>
+    </section>
+
     <section class="page" id="followBox">
       <h2>Մրցակիցներ, որոնց հետևում եմ</h2>
       <p class="muted">Երբ նրանք մասնակցեն էլեկտրոնային աճուրդի, առավոտյան կստանաք կարճ նամակ՝ ով հաղթեց, ինչ գնով և ինչ գին էր առաջարկել մրցակիցը։ Մրցակցին ավելացնում եք «Մրցակցի պատմություն» էջից։</p>
@@ -470,6 +477,17 @@ async function loadExtras() {
   $("trows").innerHTML = (tr || []).map(t => `<tr><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.subj)}</a><br><span class="small muted">${esc(t.code)}</span></td>
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Հեռացնել</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">Դեռ չկան։ Ծանուցման մեջ սեղմեք «Մասնակցում եմ»։</td></tr>`;
+  const law = parseInt(qs("law"), 10);
+  if (law > 0) {   // "follow this draft" link from the legal-changes e-mail
+    const { data: t, error } = await sb.rpc("follow_legal", { p_item: law });
+    history.replaceState(null, "", location.pathname);
+    $("lawBox").classList.remove("hidden");
+    if (error) say($("lawMsg"), /too many/.test(error.message) ? "Կարելի է հետևել առավելագույնը 50 նախագծի։" : /not found/.test(error.message) ? "Նախագիծը չգտնվեց։" : error.message, "err");
+    else { say($("lawMsg"), "Պատրաստ է։ Երբ նախագիծը անցնի նոր փուլ, կստանաք նամակ։", "ok"); $("lawBox").scrollIntoView({ block: "start" }); }
+  }
+  const { data: lf } = await sb.rpc("my_legal_follows");
+  if ((lf || []).length) $("lawBox").classList.remove("hidden");
+  $("lawRows").innerHTML = (lf || []).map(f => `<tr><td><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title.slice(0, 160))}</a><div class="small muted">${f.source === "parl" ? "Ազգային ժողով" : "e-draft.am"} · ${esc(f.stage)}${f.changed ? " · " + esc(fmtDate(f.changed)) : ""}</div></td><td><button class="linkbtn" data-unlaw="${f.item_id}">Չհետևել</button></td></tr>`).join("");
   const { data: fo } = await sb.from("follows").select("sid,name,created_at").eq("subscriber_id", me.id).order("created_at", { ascending: true });
   $("frows").innerHTML = (fo || []).map(f => `<tr><td><a href="tools.html#rival=${esc(f.sid)}">${esc(f.name || f.sid)}</a></td><td class="small muted">հետևում եմ՝ ${esc(fmtDate(f.created_at.slice(0, 10)))}</td><td><button class="linkbtn" data-unfollow="${esc(f.sid)}">Չհետևել</button></td></tr>`).join("")
     || `<tr><td class="muted">Դեռ չկան։</td></tr>`;
@@ -526,6 +544,7 @@ $("ccf").addEventListener("submit", async e => {
   say($("chmsg"), error ? T.fail + " " + error.message : `${T.saved} (${data})`, error ? "err" : "ok");
 });
 $("tgoff").onclick = async () => { await sb.rpc("unlink_telegram"); load(); };
+$("lawRows").addEventListener("click", async e => { const id = e.target.dataset.unlaw; if (id) { await sb.rpc("unfollow_legal", { p_item: +id }); loadExtras(); } });
 $("frows").addEventListener("click", async e => { const id = e.target.dataset.unfollow; if (id) { await sb.rpc("unfollow_sup", { p_sid: id }); loadExtras(); } });
 $("trows").addEventListener("click", async e => { const id = e.target.dataset.untrack; if (id) { await sb.rpc("untrack_notice", { p_id: +id }); loadExtras(); } });
 $("parf").addEventListener("submit", async e => {
