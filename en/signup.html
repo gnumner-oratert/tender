@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=b017bd82">
+<link rel="stylesheet" href="../app.css?v=11e63ea6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
@@ -100,6 +100,10 @@
         </div>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Monitoring: only flagged notices (possibly restrictive requirements) from every industry. <a href="pricing.html#monitoring">Details</a></p>
       </fieldset>
+      <fieldset id="lgBox" class="hidden"><legend>⚖️ Legal topics</legend>
+        <p class="small muted" style="margin:0 0 6px">You'll only get changes in the topics you pick. You can change them later in your account.</p>
+        <div class="chks" id="lgt-f"></div>
+      </fieldset>
       <fieldset id="catsBox"><legend>Industries</legend>
         <p class="small muted" style="margin:0 0 6px">Choose one or more. <button type="button" class="linkbtn" id="all">Select all</button></p>
         <div class="chks" id="cats-f"></div>
@@ -124,6 +128,12 @@ phoneField(f.phone);
 document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === LANG ? " selected" : ""}>${n}</option>`).join("");
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", A.CATEGORIES.some(c => c[0] === qs("cat")) ? [qs("cat")] : []);   // ?cat= from a public industry page
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
+const LEGAL_TOPICS = [["tax", "Taxes"], ["labor", "Labour"], ["social", "Social contributions"],
+  ["accounting", "Accounting and reporting"], ["customs", "Customs"],
+  ["procurement", "Procurement"], ["business", "Business and licences"]];
+const hasLegal = v => isAcc(v) || /^consult/.test(v);   // Accountant and Consultant plans get daily legal changes by topic
+checkboxes(document.getElementById("lgt-f"), LEGAL_TOPICS, "lgt", ["tax", "labor", "social", "accounting", "business"]);
+let lgTouched = false; document.getElementById("lgt-f").addEventListener("change", () => lgTouched = true);
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
 const p = qs("plan"); if (["month", "year", "consult", "consult_y", "consult_pro", "consult_pro_y", "acc", "acc_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
@@ -133,6 +143,8 @@ function planUi() {   // everyone gives a full name, phone and e-mail; a company
   const ac = isAcc(f.plan.value);
   document.getElementById("catsBox").classList.toggle("hidden", w || ac);
   document.getElementById("kindsBox").classList.toggle("hidden", ac);
+  document.getElementById("lgBox").classList.toggle("hidden", !hasLegal(f.plan.value));
+  if (!lgTouched) { const pr = f.querySelector('input[name="lgt"][value="procurement"]'); if (pr) pr.checked = /^consult/.test(f.plan.value); }   // consultants also follow the procurement law
   document.getElementById("watchNote").classList.toggle("hidden", !w);
   document.getElementById("tinBox").classList.toggle("hidden", pe);
   document.getElementById("orgRow").classList.toggle("hidden", pe && !w);   // a Monitoring individual may name a media outlet
@@ -168,6 +180,8 @@ f.addEventListener("submit", async e => {
   if (d.password !== d.password2) return say(msg, "The passwords don't match. Type the same password in both fields.", "err");
   if (!cats.length && !w && !isAcc(d.plan)) return say(msg, "Choose at least one industry.", "err");
   if (!kinds.length) return say(msg, "Choose at least one procedure type.", "err");
+  const lgt = checked(f, "lgt");
+  if (hasLegal(d.plan) && !lgt.length) return say(msg, "Choose at least one legal-change topic.", "err");
   if (!d.agree) return say(msg, "Tick the agreement to continue.", "err");
   if (!sb) return say(msg, notConfigured, "err");
   const btn = document.getElementById("go"); btn.disabled = true; say(msg, "Signing you up…");
@@ -185,7 +199,7 @@ f.addEventListener("submit", async e => {
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { entity: pers ? "person" : "org", full_name: d.full_name, company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w || isAcc(d.plan) ? [] : cats, kinds, plan: d.plan, lang: d.lang, ref: (window.refCode && refCode()) || undefined }
+      data: { entity: pers ? "person" : "org", full_name: d.full_name, company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w || isAcc(d.plan) ? [] : cats, kinds, plan: d.plan, lang: d.lang, ref: (window.refCode && refCode()) || undefined, legal_topics: hasLegal(d.plan) ? lgt : undefined }
     }
   });
   btn.disabled = false;
