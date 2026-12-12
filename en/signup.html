@@ -130,6 +130,7 @@ checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", A.CATEGORIES.
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 const LEGAL_TOPICS = [["tax", "Taxes"], ["labor", "Labour"], ["social", "Social contributions"],
   ["socexp", "Social expense refunds"],
+  ["edu", "Educational institutions"],
   ["accounting", "Accounting and reporting"], ["customs", "Customs"],
   ["procurement", "Procurement"], ["business", "Business and licences"]];
 const hasLegal = v => isAcc(v) || /^consult/.test(v);   // Accountant and Consultant plans get daily legal changes by topic
