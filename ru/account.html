@@ -495,14 +495,14 @@ async function loadExtras() {
   ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
   if (isAcc(me.plan)) {
     $("legalBox").classList.remove("hidden");
-    $("legalFreq").textContent = "Каждое утро — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным.";
+    $("legalFreq").textContent = "Каждое утро — новые проекты с e-draft.am и из Национального собрания, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным.";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
   }
   if (isConsult(me.plan)) {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
-      ? "Каждое утро отдельным письмом — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
-      : "Каждое утро отдельным письмом — новые проекты с e-draft.am, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Отправка клиентам — в тарифе «Консультант PRO».";
+      ? "Каждое утро отдельным письмом — новые проекты с e-draft.am и из Национального собрания, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Их можно отправлять и клиентам (см. ниже)."
+      : "Каждое утро отдельным письмом — новые проекты с e-draft.am и из Национального собрания, принятые акты с arlis.am и публикации КГД, важные для бухгалтеров, с кратким изложением. Важные отмечены красным. Отправка клиентам — в тарифе «Консультант PRO».";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
