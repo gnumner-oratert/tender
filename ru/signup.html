@@ -129,10 +129,11 @@ document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<opt
 checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", A.CATEGORIES.some(c => c[0] === qs("cat")) ? [qs("cat")] : []);   // ?cat= from a public industry page
 checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
 const LEGAL_TOPICS = [["tax", "Налоги"], ["labor", "Трудовое право"], ["social", "Соцплатежи"],
+  ["socexp", "Возврат соцрасходов"],
   ["accounting", "Бухучёт и отчётность"], ["customs", "Таможня"],
   ["procurement", "Закупки"], ["business", "Бизнес и лицензии"]];
 const hasLegal = v => isAcc(v) || /^consult/.test(v);   // Accountant and Consultant plans get daily legal changes by topic
-checkboxes(document.getElementById("lgt-f"), LEGAL_TOPICS, "lgt", ["tax", "labor", "social", "accounting", "business"]);
+checkboxes(document.getElementById("lgt-f"), LEGAL_TOPICS, "lgt", ["tax", "labor", "social", "socexp", "accounting", "business"]);
 let lgTouched = false; document.getElementById("lgt-f").addEventListener("change", () => lgTouched = true);
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
 const p = qs("plan"); if (["month", "year", "consult", "consult_y", "consult_pro", "consult_pro_y", "acc", "acc_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
