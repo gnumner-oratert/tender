@@ -495,14 +495,14 @@ async function loadExtras() {
   ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
   if (isAcc(me.plan)) {
     $("legalBox").classList.remove("hidden");
-    $("legalFreq").textContent = "Every morning: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red.";
+    $("legalFreq").textContent = "Every morning: new e-draft.am and National Assembly drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red.";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
   }
   if (isConsult(me.plan)) {
     $("legalBox").classList.remove("hidden");
     $("legalFreq").textContent = isPro(me.plan)
-      ? "Every morning in a separate e-mail: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. You can also send them to your clients (see below)."
-      : "Every morning in a separate e-mail: new e-draft.am drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. Sending them to clients is on Consultant PRO.";
+      ? "Every morning in a separate e-mail: new e-draft.am and National Assembly drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. You can also send them to your clients (see below)."
+      : "Every morning in a separate e-mail: new e-draft.am and National Assembly drafts, adopted acts published on arlis.am and State Revenue Committee news that matter to accountants, with a short summary. Important ones are marked red. Sending them to clients is on Consultant PRO.";
     checkboxes($("lgtopics"), LEGAL_TOPICS, "lgt", me.legal_topics || LEGAL_TOPICS.map(t => t[0]));
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
