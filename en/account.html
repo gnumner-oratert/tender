@@ -127,6 +127,13 @@
       <div class="tablewrap"><table><thead><tr><th>Procedure</th><th>Buyer</th><th>Deadline</th><th></th></tr></thead><tbody id="trows"></tbody></table></div>
     </section>
 
+    <section class="page hidden" id="lawBox">
+      <h2>Drafts I follow</h2>
+      <div class="msg" id="lawMsg" role="status" aria-live="polite"></div>
+      <p class="muted">When a draft reaches a new stage — submitted to the National Assembly, put on the agenda, adopted or published — you get a short message. Add drafts from the legal-changes e-mail with the "🔔 Follow this draft" link.</p>
+      <div class="tablewrap"><table><tbody id="lawRows"></tbody></table></div>
+    </section>
+
     <section class="page" id="followBox">
       <h2>Competitors I follow</h2>
       <p class="muted">When they take part in an e-auction, you get a short morning message: who won, at what price and what the competitor offered. Add competitors on the "Competitor history" page.</p>
@@ -470,6 +477,17 @@ async function loadExtras() {
   $("trows").innerHTML = (tr || []).map(t => `<tr><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.subj)}</a><br><span class="small muted">${esc(t.code)}</span></td>
     <td class="small">${esc(t.cust)}</td><td>${esc(t.dl)}${t.reminded ? " ✓" : ""}</td><td><button class="linkbtn" data-untrack="${t.id}">Remove</button></td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">None yet. Tap "I'm bidding" in an alert.</td></tr>`;
+  const law = parseInt(qs("law"), 10);
+  if (law > 0) {   // "follow this draft" link from the legal-changes e-mail
+    const { data: t, error } = await sb.rpc("follow_legal", { p_item: law });
+    history.replaceState(null, "", location.pathname);
+    $("lawBox").classList.remove("hidden");
+    if (error) say($("lawMsg"), /too many/.test(error.message) ? "You can follow up to 50 drafts." : /not found/.test(error.message) ? "Draft not found." : error.message, "err");
+    else { say($("lawMsg"), "Done. You'll get a message when the draft reaches a new stage.", "ok"); $("lawBox").scrollIntoView({ block: "start" }); }
+  }
+  const { data: lf } = await sb.rpc("my_legal_follows");
+  if ((lf || []).length) $("lawBox").classList.remove("hidden");
+  $("lawRows").innerHTML = (lf || []).map(f => `<tr><td><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title.slice(0, 160))}</a><div class="small muted">${f.source === "parl" ? "National Assembly" : "e-draft.am"} · ${esc(f.stage)}${f.changed ? " · " + esc(fmtDate(f.changed)) : ""}</div></td><td><button class="linkbtn" data-unlaw="${f.item_id}">Unfollow</button></td></tr>`).join("");
   const { data: fo } = await sb.from("follows").select("sid,name,created_at").eq("subscriber_id", me.id).order("created_at", { ascending: true });
   $("frows").innerHTML = (fo || []).map(f => `<tr><td><a href="tools.html#rival=${esc(f.sid)}">${esc(f.name || f.sid)}</a></td><td class="small muted">since ${esc(fmtDate(f.created_at.slice(0, 10)))}</td><td><button class="linkbtn" data-unfollow="${esc(f.sid)}">Unfollow</button></td></tr>`).join("")
     || `<tr><td class="muted">None yet.</td></tr>`;
@@ -526,6 +544,7 @@ $("ccf").addEventListener("submit", async e => {
   say($("chmsg"), error ? T.fail + " " + error.message : `${T.saved} (${data})`, error ? "err" : "ok");
 });
 $("tgoff").onclick = async () => { await sb.rpc("unlink_telegram"); load(); };
+$("lawRows").addEventListener("click", async e => { const id = e.target.dataset.unlaw; if (id) { await sb.rpc("unfollow_legal", { p_item: +id }); loadExtras(); } });
 $("frows").addEventListener("click", async e => { const id = e.target.dataset.unfollow; if (id) { await sb.rpc("unfollow_sup", { p_sid: id }); loadExtras(); } });
 $("trows").addEventListener("click", async e => { const id = e.target.dataset.untrack; if (id) { await sb.rpc("untrack_notice", { p_id: +id }); loadExtras(); } });
 $("parf").addEventListener("submit", async e => {
