@@ -263,7 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const mailLink = () => em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : `<a href="contact.html">Կապ</a>`;
   let hist = []; try { hist = JSON.parse(sessionStorage.getItem("gai-chat") || "[]"); } catch (e) {}
   const save = () => { try { sessionStorage.setItem("gai-chat", JSON.stringify(hist.slice(-12))); } catch (e) {} };
-  const PAGES = { signup: "Գրանցվել", pricing: "Գներ", features: "Հնարավորություններ", tools: "Սև ցուցակ և գներ", contact: "Կապ", faq: "Հարցեր", monitor: "Մոնիտորինգ", "law-2027": "Օրենք 2027", account: "Իմ էջը", about: "Մեր մասին" };
+  const PAGES = { signup: "Գրանցվել", pricing: "Փաթեթներ", features: "Հնարավորություններ", tools: "Անվճար գործիքներ", contact: "Կապ", faq: "Հարցեր", monitor: "Մոնիտորինգ", "law-2027": "Օրենք 2027", account: "Իմ էջը", about: "Մեր մասին" };
   const fmt = t => esc(t).replace(/\(?\b([a-z0-9-]+)\.html(#[\w-]+)?\)?/g, (m, u, h) => ` <a href="${u}.html${h || ""}">${PAGES[u] || u}</a>`).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
 
   const w = document.createElement("div"); w.className = "gchat";

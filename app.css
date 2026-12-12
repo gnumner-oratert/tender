@@ -216,7 +216,7 @@ th{font-size:13px;color:var(--ink-2);font-weight:600}
 .langs a[aria-current]{background:var(--ink);color:#fff}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14.5px}
 .menu{all:unset;display:none;cursor:pointer;border:1.5px solid var(--ink);border-radius:var(--r-ctl);padding:7px 14px;font-weight:700;font-size:15px}
-@media(max-width:1180px){
+@media(max-width:1279px){
   .mast{flex-wrap:wrap}
   .menu{display:inline-block}
   .navbox{display:none;flex-basis:100%;flex-direction:column;align-items:flex-start;padding:10px 0 6px;border-top:1px solid var(--rule)}
@@ -377,7 +377,7 @@ s.was{color:var(--ink-2);font-weight:500;margin-right:6px;white-space:nowrap}
 .topbar.scrolled{border-bottom-color:var(--rule);box-shadow:0 6px 18px -14px rgba(20,33,61,.35)}
 .topbar .mast{transition:padding .2s}.topbar.scrolled .mast{padding:10px 0}
 html{scroll-padding-top:90px}
-@media(max-width:1180px){.topbar .navbox.open{max-height:calc(100vh - 80px);overflow-y:auto}}
+@media(max-width:1279px){.topbar .navbox.open{max-height:calc(100vh - 80px);overflow-y:auto}}
 @media print{.topbar{position:static}}
 .topbar:has(.navbox.open){background:var(--paper)}
 .navbox{min-width:0}
@@ -539,7 +539,7 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 @media(min-width:1180px){.plans.plans4{grid-template-columns:repeat(4,minmax(0,1fr))}.plans.plans4 .plan .price{font-size:clamp(24px,1.9vw,30px)}}
 @media(max-width:700px){.plans.plans4{grid-template-columns:1fr}}
 /* phone / tablet menu: links as large tap-friendly rows */
-@media(max-width:1180px){
+@media(max-width:1279px){
   .topbar .mast nav{width:100%;gap:8px;font-size:16.5px}
   .topbar .mast nav a{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:13px 16px;
     background:var(--sheet);border:1px solid var(--rule);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none;white-space:normal}
