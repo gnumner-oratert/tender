@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=b017bd82">
+<link rel="stylesheet" href="app.css?v=11e63ea6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f66983b4"></script>
+<script src="app.js?v=bb920edd"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -53,7 +53,7 @@
 <div class="wrap">
   <section class="page">
     <h1>Հրաժարում ծանուցումներից</h1>
-    <p class="lede">Սեղմեք ստորև, և այլևս ծանուցումներ չենք ուղարկի։ Ցանկացած պահի կարող եք վերսկսել ձեր էջից։</p>
+    <p class="lede">Սեղմեք ստորև, և այլևս ծանուցումներ չենք ուղարկի։ Ցանկացած պահի կարող եք վերսկսել Ձեր էջից։</p>
     <button class="btn accent" id="go">Դադարեցնել ծանուցումները</button>
     <div class="msg" id="msg" role="status" aria-live="polite" style="margin-top:16px"></div>
   </section>
@@ -61,12 +61,12 @@
 <script>
 const t = qs("t");
 const btn = document.getElementById("go"), msg = document.getElementById("msg");
-if (!/^[0-9a-f-]{36}$/i.test(t)) { btn.disabled = true; say(msg, "Հղումը թերի է։ Մուտք գործեք ձեր էջ և դադարեցրեք ծանուցումներն այնտեղից։", "err"); }
+if (!/^[0-9a-f-]{36}$/i.test(t)) { btn.disabled = true; say(msg, "Հղումը թերի է։ Մուտք գործեք Ձեր էջ և դադարեցրեք ծանուցումներն այնտեղից։", "err"); }
 btn.onclick = async () => {
   if (!sb) return say(msg, notConfigured, "err");
   btn.disabled = true;
   const { data, error } = await sb.rpc("unsubscribe", { p_token: t });
-  if (error || !data) { btn.disabled = false; return say(msg, "Չստացվեց։ Փորձեք ձեր էջից։", "err"); }
+  if (error || !data) { btn.disabled = false; return say(msg, "Չստացվեց։ Փորձեք Ձեր էջից։", "err"); }
   say(msg, "Պատրաստ է։ Ծանուցումներն այլևս չեն ուղարկվի։", "ok");
 };
 </script>

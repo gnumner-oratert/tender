@@ -121,7 +121,7 @@
       <dt>Հաշվեհամար</dt><dd><span class="copyval">${esc(P.account)}</span> <button type="button" class="linkbtn copybtn" data-copy="${esc(P.account)}">Պատճենել</button></dd>
       <dt>Գումար</dt><dd>${planPrice(sub.plan, sub)}</dd>
       <dt>Նպատակ</dt><dd><b class="copyval">${esc(ref)}</b> <button type="button" class="linkbtn copybtn" data-copy="${esc(ref)}">Պատճենել</button>
-        <div class="small muted">Գրեք ճիշտ այսպես. ձեր կոդով՝ ${code}, վճարումն ավելի արագ կգտնենք։</div></dd>
+        <div class="small muted">Գրեք ճիշտ այսպես. Ձեր կոդով՝ ${code}, վճարումն ավելի արագ կգտնենք։</div></dd>
     </dl>
     <p class="small muted">Փոխանցումից հետո սեղմեք «Վճարել եմ» կոճակը։ Վճարումը կհաստատենք մեկ աշխատանքային օրվա ընթացքում։ Պաշտոնական հաշիվ-ապրանքագրի համար գրեք ${esc(P.contact)}</p>`;
   };
@@ -249,9 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const T = {
     title: "GnumnerAI օգնական",
     sub: "Պատասխանում է հայերեն, ռուսերեն, անգլերեն",
-    hello: "Բարև ձեզ։ Հարցրեք GnumnerAI-ի մասին՝ գներ, ոլորտներ, ինչպես սկսել։",
+    hello: "Բարև Ձեզ։ Հարցրեք GnumnerAI-ի մասին՝ գներ, ոլորտներ, ինչպես սկսել։",
     chips: ["Ինչ արժե", "Իմ ոլորտը կա՞", "Ինչ է Մոնիտորինգը", "Ինչպես վճարել"],
-    ph: "Գրեք ձեր հարցը",
+    ph: "Գրեք Ձեր հարցը",
     send: "Ուղարկել", open: "Հարց տվեք", close: "Փակել",
     wait: "Մտածում եմ…",
     mail: "Այս հարցին ավելի լավ կպատասխանենք նամակով՝",

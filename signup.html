@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Գրանցում — GnumnerAI</title>
-<meta name="description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
+<meta name="description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ Ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
 <meta property="og:title" content="Գրանցում — GnumnerAI">
-<meta property="og:description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
+<meta property="og:description" content="Գրանցվեք և ստացեք պետական գնումների ծանուցումներ Ձեր ոլորտներով։ 7 օր անվճար, առանց քարտի։">
 
 <meta property="og:type" content="website"><meta property="og:site_name" content="GnumnerAI"><meta property="og:url" content="https://gnumnerai.am/signup.html"><meta property="og:locale" content="hy_AM"><meta property="og:image" content="https://gnumnerai.am/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://gnumnerai.am/signup.html"><link rel="alternate" hreflang="hy" href="https://gnumnerai.am/signup.html"><link rel="alternate" hreflang="ru" href="https://gnumnerai.am/ru/signup.html"><link rel="alternate" hreflang="en" href="https://gnumnerai.am/en/signup.html"><link rel="alternate" hreflang="x-default" href="https://gnumnerai.am/signup.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f66983b4"></script>
+<script src="app.js?v=bb920edd"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -117,7 +117,7 @@
     </form>
   </div>
   <div id="done" class="done hidden" tabindex="-1">
-    <h3>Ստուգեք ձեր էլ. փոստը</h3>
+    <h3>Ստուգեք Ձեր էլ. փոստը</h3>
     <p>Ուղարկեցինք հաստատման հղում։ Սեղմեք այն, և առաջին ծանուցումը կստանաք հաջորդ առավոտյան։</p>
     <p class="small muted">Ձեր էջում կարող եք միացնել նաև Telegram-ը։ <a href="account.html">Իմ էջը</a></p>
   </div>
@@ -194,7 +194,7 @@ f.addEventListener("submit", async e => {
       return say(msg, (taken === "phone"
         ? "Այս հեռախոսահամարով արդեն գրանցում կա։"
         : "Այս ՀՎՀՀ-ով արդեն գրանցում կա։")
-        + " Մուտք գործեք ձեր էջ կամ գրեք մեզ «Կապ» էջից։", "err");
+        + " Մուտք գործեք Ձեր էջ կամ գրեք մեզ «Կապ» էջից։", "err");
     }
   } catch (x) { /* the database still refuses a repeat sign-up */ }
   const { error } = await sb.auth.signUp({
@@ -206,7 +206,7 @@ f.addEventListener("submit", async e => {
   });
   btn.disabled = false;
   if (error) {
-    const m = /already used|Database error/i.test(error.message) ? "Այս հեռախոսահամարով կամ ՀՎՀՀ-ով արդեն գրանցում կա։ Մուտք գործեք ձեր էջ կամ գրեք մեզ։" : /registered|exists/i.test(error.message) ? "Այս էլ. հասցեով արդեն գրանցում կա։ Մուտք գործեք ձեր էջ։" : "Գրանցումը չստացվեց. " + error.message;
+    const m = /already used|Database error/i.test(error.message) ? "Այս հեռախոսահամարով կամ ՀՎՀՀ-ով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ կամ գրեք մեզ։" : /registered|exists/i.test(error.message) ? "Այս էլ. հասցեով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ։" : "Գրանցումը չստացվեց. " + error.message;
     return say(msg, m, "err");
   }
   document.getElementById("fsheet").classList.add("hidden");

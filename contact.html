@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=b017bd82">
+<link rel="stylesheet" href="app.css?v=11e63ea6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f66983b4"></script>
+<script src="app.js?v=bb920edd"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -80,7 +80,7 @@
     <aside class="card">
       <h3>Կոնտակտներ</h3>
       <dl class="inv" id="cinfo"></dl>
-      <p class="small muted" style="margin-top:16px">Վճարման հարցերի համար նշեք ձեր ՀՎՀՀ-ն։</p>
+      <p class="small muted" style="margin-top:16px">Վճարման հարցերի համար նշեք Ձեր ՀՎՀՀ-ն։</p>
     </aside>
   </div>
 </div>
@@ -98,7 +98,7 @@ document.getElementById("cinfo").innerHTML = [
 f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
-  if ((d.name || "").trim().length < 2) return say(msg, "Նշեք ձեր անունը։", "err");
+  if ((d.name || "").trim().length < 2) return say(msg, "Նշեք Ձեր անունը։", "err");
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է։", "err");
   if ((d.body || "").trim().length < 5) return say(msg, "Գրեք հաղորդագրությունը։", "err");
   if (!sb) {
@@ -109,7 +109,7 @@ f.addEventListener("submit", async e => {
   const { error } = await sb.rpc("send_contact", { p_name: d.name, p_email: d.email, p_company: d.company || "", p_topic: d.topic, p_body: d.body, p_lang: LANG });
   btn.disabled = false;
   if (error) return say(msg, /too many/.test(error.message) ? "Չափազանց շատ հաղորդագրություններ։ Փորձեք վաղը կամ գրեք էլ. փոստով։" : "Չստացվեց ուղարկել։ Փորձեք կրկին։", "err");
-  f.reset(); say(msg, "Ստացանք։ Կպատասխանենք ձեր էլ. հասցեին։", "ok");
+  f.reset(); say(msg, "Ստացանք։ Կպատասխանենք Ձեր էլ. հասցեին։", "ok");
 });
 </script>
 

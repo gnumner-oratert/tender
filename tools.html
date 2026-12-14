@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=b017bd82">
+<link rel="stylesheet" href="app.css?v=11e63ea6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f66983b4"></script>
+<script src="app.js?v=bb920edd"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -77,7 +77,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="wrap">
   <header class="phead">
     <h1>Անվճար գործիքներ մատակարարների համար</h1>
-    <p class="lede">Ստուգեք՝ արդյոք ընկերությունը սև ցուցակում է, ինչ գնով են հաղթել նախկին աճուրդներում, ինչպես է մասնակցում ձեր մրցակիցը և ինչպես է գնում պատվիրատուն։ Առանց գրանցման։</p>
+    <p class="lede">Ստուգեք՝ արդյոք ընկերությունը սև ցուցակում է, ինչ գնով են հաղթել նախկին աճուրդներում, ինչպես է մասնակցում Ձեր մրցակիցը և ինչպես է գնում պատվիրատուն։ Առանց գրանցման։</p>
   </header>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" aria-controls="p-bl" id="t-bl">Սև ցուցակի ստուգում</button>
@@ -133,7 +133,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   <aside class="cta">
     <h2 style="margin-top:0;font-size:clamp(22px,3vw,28px)">Ստացեք սա ամեն առավոտ՝ ավտոմատ</h2>
-    <p>GnumnerAI-ն ամեն առավոտ ուղարկում է ձեր ոլորտի նոր հայտերը, յուրաքանչյուրի մոտ՝ նախկին հաղթող գները, և տեղեկացնում է, եթե ձեր գործընկերը հայտնվի սև ցուցակում։</p>
+    <p>GnumnerAI-ն ամեն առավոտ ուղարկում է Ձեր ոլորտի նոր հայտերը, յուրաքանչյուրի մոտ՝ նախկին հաղթող գները, և տեղեկացնում է, եթե Ձեր գործընկերը հայտնվի սև ցուցակում։</p>
     <p style="margin-bottom:0"><a class="btn shine" href="signup.html">Փորձել 7 օր անվճար</a> <a class="btn alt" href="features.html">Բոլոր հնարավորությունները</a></p>
   </aside>
 </div>
@@ -255,7 +255,7 @@ async function followClick(b) {
   const id = b.dataset.follow;
   if (!window.sb) return say($("fmsg"), notConfigured, "err");
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { say($("fmsg"), "", "err"); $("fmsg").innerHTML = `Հետևելու համար մուտք գործեք ձեր էջ կամ գրանցվեք (7 օր անվճար)։ <a href="account.html">Մուտք</a> · <a href="signup.html">Գրանցվել</a>`; return; }
+  if (!session) { say($("fmsg"), "", "err"); $("fmsg").innerHTML = `Հետևելու համար մուտք գործեք Ձեր էջ կամ գրանցվեք (7 օր անվճար)։ <a href="account.html">Մուտք</a> · <a href="signup.html">Գրանցվել</a>`; return; }
   b.disabled = true;
   const on = b.dataset.on === "1";
   const { error } = on ? await sb.rpc("unfollow_sup", { p_sid: id }) : await sb.rpc("follow_sup", { p_sid: id, p_name: FN });

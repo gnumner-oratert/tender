@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=b017bd82">
+<link rel="stylesheet" href="app.css?v=11e63ea6">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=f66983b4"></script>
+<script src="app.js?v=bb920edd"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -80,7 +80,7 @@ const save = async (v, comment) => {
 const pick = async v => {
   cur = v; paint(v);
   if (!(await save(v))) return;
-  document.getElementById("cl").firstElementChild.textContent = v <= 3 ? "Ի՞նչը ձեզ դուր չեկավ, և ի՞նչը պետք է փոխենք" : "Ի՞նչն է ձեզ ամենաշատը օգնում, և ի՞նչ կավելացնեիք";
+  document.getElementById("cl").firstElementChild.textContent = v <= 3 ? "Ի՞նչը Ձեզ դուր չեկավ, և ի՞նչը պետք է փոխենք" : "Ի՞նչն է Ձեզ ամենաշատը օգնում, և ի՞նչ կավելացնեիք";
   form.classList.remove("hidden");
   say(msg, "Շնորհակալություն, գնահատականը պահպանվեց։", "ok");
 };
