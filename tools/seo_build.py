@@ -178,7 +178,7 @@ def row(r, slugs, show_date=False, hide_dl=False):
 
 def cta(title, cat=""):
     return (f'<div class="cta-card"><h3>{e(title)}</h3><p>Էլ. փոստով կամ Telegram-ով՝ AI-ի վերլուծությամբ, նախկին հաղթող գներով և հիշեցումներով։ '
-            f'Միայն ձեր ոլորտները։</p><a class="btn" href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար</a></div>')
+            f'Միայն Ձեր ոլորտները։</p><a class="btn" href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար</a></div>')
 
 
 def stats(items):
@@ -304,7 +304,7 @@ UNLOCK = r"""<script>
       var dl = dated(r.dl) ? "Վերջնաժամկետ՝ <b>" + day(r.dl) + "</b>" + (op ? "" : " · <span>ավարտված</span>") : (r.dl ? "Վերջնաժամկետ՝ <b>" + esc(r.dl) + "</b>" : "");
       return '<article class="nrow' + (f ? " flagged" : "") + (op || !dated(r.dl) ? "" : " closed") + '"><div class="nmeta"><span>' + esc(KIND[r.k] || "") + "</span><span>" + esc(r.c) +
         "</span><span>Հրապարակվել է՝ " + day(r.d) + "</span></div><h3>" + esc(r.s) + '</h3><p class="ncust">' + bl + '</p><div class="nfoot"><span class="ndl">' + dl + "</span>" +
-        (f ? '<span class="tag red">AI․ խտրական բնութագիր</span>' : "") + '<a class="nmore" href="/account.html">Մանրամասները՝ ձեր ծանուցումներում</a></div></article>';
+        (f ? '<span class="tag red">AI․ խտրական բնութագիր</span>' : "") + '<a class="nmore" href="/account.html">Մանրամասները՝ Ձեր ծանուցումներում</a></div></article>';
     };
     var head = kind === "cat" ? "Բոլոր բաց հայտարարությունները" : "Բոլոր հայտարարությունները";
     box.innerHTML = '<h2 class="grp">' + head + " <small>" + list.length + '</small></h2><p class="muted small">Դուք բաժանորդ եք, ուստի տեսնում եք ամբողջական ցանկը։</p>' + list.slice(0, 400).map(row).join("");
@@ -371,7 +371,7 @@ def main():
                    + "".join(row(r, slugs, True) for r in sorted(mine, key=lambda r: r["d"], reverse=True)[:SHOW_OPEN]))
         lst_main, lst_more = lst, f'<h2 class="grp" style="margin-top:44px">Այլ ոլորտներ</h2>{cat_chips(open_by, c)}'
         side = cta(f"Ստացեք «{name}» ոլորտի գնումներն ամեն առավոտ", c) + buyers_box(rec30, slugs)
-        desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
+        desc = f"{title}՝ {len(op)} բաց հայտարարություն, վերջնաժամկետներ, պատվիրատուներ։ Ամեն օր թարմացվող ցանկ։ Ստացեք Ձեր ոլորտի նոր մրցույթներն ամեն առավոտ։"
         pages.append((page(f"/gnumner/olort/{c}.html", f"{title} — բաց մրցույթներ | GnumnerAI", desc,
                            f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="cat:{c}">{lst_main}</div>{lst_more}</main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), (name, "")], c), str(NOW.date())))
@@ -398,7 +398,7 @@ def main():
                + (locked_block(len(rs) - len(shown), "հայտարարություն այս օրվանից") if len(rs) > len(shown) else ""))
         prev = f'<a class="btn alt" href="/gnumner/{days[i - 1]}.html">← {day(days[i - 1])}</a>' if i else "<span></span>"
         nxt = f'<a class="btn alt" href="/gnumner/{days[i + 1]}.html">{day(days[i + 1])} →</a>' if i + 1 < len(days) else "<span></span>"
-        side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rs, slugs, "Այդ օրվա պատվիրատուները", 10)
+        side = cta("Ստացեք միայն Ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rs, slugs, "Այդ օրվա պատվիրատուները", 10)
         desc = f"{title}. {len(rs)} հայտարարություն ըստ ոլորտների՝ պատվիրատու, առարկա, վերջնաժամկետ։ Ամբողջական ցանկ մեկ էջում։"
         pages.append((page(f"/gnumner/{d}.html", f"{title} ({len(rs)} հայտարարություն) | GnumnerAI", desc,
                            f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="day:{d}">{lst}</div><div class="gpager">{prev}{nxt}</div></main><aside class="gside">{side}</aside></div>',
@@ -454,7 +454,7 @@ def main():
     body = (f'<h2 class="grp">Ըստ ոլորտների</h2><div class="gcards">{cat_cards}</div>'
             f'<h2 class="grp" style="margin-top:44px">Ըստ օրերի</h2><p class="muted">Վերջին երկու օրվա հայտարարությունները բաժանորդները ստանում են ամեն առավոտ. այստեղ դրանք հայտնվում են երկու օր անց։</p>{day_chips}{arch}'
             f'<h2 class="grp" style="margin-top:44px">Պատվիրատուներ</h2><p><a class="btn alt" href="/gnumner/patvirator/">Բոլոր {len(top)} պատվիրատուները</a></p>')
-    side = cta("Ստացեք միայն ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rec30, slugs, "Ամենաշատ գնողները՝ 30 օրում", 10)
+    side = cta("Ստացեք միայն Ձեր ոլորտի հայտարարությունները ամեն առավոտ") + buyers_box(rec30, slugs, "Ամենաշատ գնողները՝ 30 օրում", 10)
     pages.append((page("/gnumner/", "Պետական գնումներ Հայաստանում՝ ըստ ոլորտների, օրերի և պատվիրատուների | GnumnerAI",
                        f"{len(open_all)} բաց պետական գնում Հայաստանում՝ գնանշման հարցումներ, մրցույթներ, աճուրդներ։ Ըստ ոլորտների, օրերի և պատվիրատուների, ամեն օր թարմացվող։",
                        f'{hero_hub}<div class="gpage"><main id="main">{body}</main><aside class="gside">{side}</aside></div>',
