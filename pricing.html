@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11e63ea6">
+<link rel="stylesheet" href="app.css?v=ea6dee0e">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=bb920edd"></script>
+<script src="app.js?v=99019943"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -32,6 +32,7 @@
 <div class="topbar"><div class="wrap">
   <header class="mast">
     <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+    <a class="btn accent sm mcta" data-guest href="signup.html" aria-label="Փորձել անվճար"><span class="ml">Փորձել անվճար</span><span class="ms">Փորձել</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -42,7 +43,7 @@
         <a data-nav="gnumner" href="/gnumner/">Նոր մրցույթներ</a>
       </nav>
       <div class="acts">
-        <div class="langs" aria-label="Լեզու"><a href="pricing.html" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/pricing.html" hreflang="ru" lang="ru">Рус</a><a href="en/pricing.html" hreflang="en" lang="en">Eng</a></div>
+        <div class="langs" role="group" aria-label="Լեզու"><a href="pricing.html" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/pricing.html" hreflang="ru" lang="ru">Рус</a><a href="en/pricing.html" hreflang="en" lang="en">Eng</a></div>
         <a data-nav="account" class="login" href="account.html">Մուտք</a>
         <a class="btn accent sm shine" data-guest href="signup.html">Փորձել անվճար</a>
       </div>
@@ -65,6 +66,7 @@
     <button type="button" role="radio" aria-checked="true" data-bill="m">Ամսական</button>
     <button type="button" role="radio" aria-checked="false" data-bill="y">Տարեկան <span class="bill-save shine">3+ ամիս անվճար</span></button>
   </div>
+  <h2 class="sr">Փաթեթներ</h2>
   <div class="plans plans4">
     <div class="plan best" data-m="month" data-y="year"><h3>Մատակարար</h3>
       <div class="pm"><div class="price" data-price="month"></div><div class="per">ամսական</div><div class="launch" data-launch-box>Մեկնարկային գին՝ <b data-launch="month"></b></div></div>
@@ -116,8 +118,9 @@
 
   <section aria-labelledby="cmp-h">
     <h2 id="cmp-h">Ինչ է ներառված փաթեթներում</h2>
+    <details class="cmpbox" open><summary>Ցույց տալ փաթեթների համեմատությունը</summary>
     <div class="tablewrap"><table class="cmp">
-      <thead><tr><th></th><th><span class="lg">Մատակարար</span><span class="sm" aria-hidden="true">Մատ.</span></th><th><span class="lg">Հաշվապահ</span><span class="sm" aria-hidden="true">Հաշվ.</span></th><th><span class="lg">Խորհրդատու</span><span class="sm" aria-hidden="true">Խորհ.</span></th><th><span class="lg">Խորհրդատու PRO</span><span class="sm" aria-hidden="true">PRO</span></th></tr></thead>
+      <thead><tr><td></td><th><span class="lg">Մատակարար</span><span class="sm" aria-hidden="true">Մատ.</span></th><th><span class="lg">Հաշվապահ</span><span class="sm" aria-hidden="true">Հաշվ.</span></th><th><span class="lg">Խորհրդատու</span><span class="sm" aria-hidden="true">Խորհ.</span></th><th><span class="lg">Խորհրդատու PRO</span><span class="sm" aria-hidden="true">PRO</span></th></tr></thead>
       <tbody>
         <tr class="sect"><th colspan="5">Գնումներ</th></tr>
         <tr><th>Գնանշման հարցումներ, մրցույթներ, աճուրդներ</th><td class="y">✓</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
@@ -144,6 +147,7 @@
         <tr><th>«Բեր ընկեր»՝ 2000 դրամ կամ 1 ամիս անվճար յուրաքանչյուր հրավիրված ընկերության համար</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
       </tbody>
     </table></div>
+    </details>
     <p class="small muted" style="margin-top:14px">* Մատակարարի փաթեթներում՝ միայն գնումների օրենսդրության կարևոր փոփոխությունները։<br>Մատակարարի ամսական և տարեկան փաթեթները նույնն են, տարբերվում է միայն վճարման պարբերականությունը։ Օրենսդրական ամփոփումները տեղեկատվական են և իրավական խորհրդատվություն չեն. մանրամասները՝ <a href="faq.html#legal">Հարցեր և պատասխաններ</a>։</p>
   </section>
 
@@ -183,7 +187,7 @@ document.querySelectorAll(".billing").forEach(sw => {
 </script>
 
 </main>
-<div class="foot">
+<footer class="foot">
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
@@ -196,19 +200,19 @@ document.querySelectorAll(".billing").forEach(sw => {
           <a href="https://www.facebook.com/share/1Zxw7dCFMw/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.6 22.6 0 0 0 14.31 4c-2.45 0-4.13 1.5-4.13 4.24v2.36H7.4v3.2h2.78V22z"/></svg></a>
         </div>
       </div>
-      <div><h4>Ծառայություն</h4>
+      <div><h2 class="fh">Ծառայություն</h2>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Փաթեթներ</a>
         <a href="tools.html">Անվճար գործիքներ</a><a href="signup.html">Գրանցում</a>
         <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a></div>
-      <div><h4>Օգտակար</h4>
+      <div><h2 class="fh">Օգտակար</h2>
         <a href="/gnumner/">Գնումներ ըստ ոլորտների</a><a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>
-      <div><h4>Իրավական</h4>
+      <div><h2 class="fh">Իրավական</h2>
         <a href="terms.html">Օգտագործման պայմաններ</a><a href="terms.html#privacy">Գաղտնիություն</a></div>
     </div>
-    <footer></footer>
+    <div class="fend"></div>
   </div>
-</div>
+</footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d90e3e3ead7748718b6ebc4c67e49672"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

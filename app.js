@@ -196,7 +196,7 @@
   window.notConfigured = "Գրանցումը դեռ միացված չէ։ Փորձեք ավելի ուշ կամ գրեք մեզ։";
 
   document.addEventListener("DOMContentLoaded", () => {
-    const f = document.querySelector("footer");
+    const f = document.querySelector(".fend, footer:not(.foot)");
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Տվյալների աղբյուրը՝ gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);

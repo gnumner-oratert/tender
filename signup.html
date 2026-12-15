@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11e63ea6">
+<link rel="stylesheet" href="app.css?v=ea6dee0e">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=bb920edd"></script>
+<script src="app.js?v=99019943"></script>
 </head>
 <body>
 <a class="skip" href="#main">Անցնել բովանդակությանը</a>
@@ -32,6 +32,7 @@
 <div class="topbar"><div class="wrap">
   <header class="mast">
     <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+    <a class="btn accent sm mcta" data-guest href="signup.html" aria-label="Փորձել անվճար"><span class="ml">Փորձել անվճար</span><span class="ms">Փորձել</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
     <div class="navbox" id="nav">
       <nav aria-label="Հիմնական">
@@ -42,7 +43,7 @@
         <a data-nav="gnumner" href="/gnumner/">Նոր մրցույթներ</a>
       </nav>
       <div class="acts">
-        <div class="langs" aria-label="Լեզու"><a href="signup.html" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/signup.html" hreflang="ru" lang="ru">Рус</a><a href="en/signup.html" hreflang="en" lang="en">Eng</a></div>
+        <div class="langs" role="group" aria-label="Լեզու"><a href="signup.html" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/signup.html" hreflang="ru" lang="ru">Рус</a><a href="en/signup.html" hreflang="en" lang="en">Eng</a></div>
         <a data-nav="account" class="login" href="account.html">Մուտք</a>
         <a class="btn accent sm shine" data-guest href="signup.html">Փորձել անվճար</a>
       </div>
@@ -80,24 +81,37 @@
         <label>Ծանուցումների լեզու<select name="lang" id="lang"></select></label>
       </div>
       <div class="row2">
-        <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
-        <label>Կրկնեք գաղտնաբառը<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+        <label>Գաղտնաբառ (առնվազն 8 նիշ)<span class="pwrow"><input type="password" name="password" id="pw" required minlength="8" autocomplete="new-password"><button type="button" class="pweye" id="pweye" aria-pressed="false" aria-controls="pw">Ցույց տալ</button></span></label>
       </div>
       <fieldset><legend>Փաթեթ</legend>
-        <div class="chks">
-          <label class="chk"><input type="radio" name="plan" value="month" checked><span>Մատակարար, ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="year"><span>Մատակարար, տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult"><span>Խորհրդատու, ամսական — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult_y"><span>Խորհրդատու, տարեկան — <b data-price="consult_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_y"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult_pro"><span>Խորհրդատու PRO, ամսական — <b data-price="consult_pro"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="consult_pro_y"><span>Խորհրդատու PRO, տարեկան — <b data-price="consult_pro_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro_y"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="acc"><span>Հաշվապահ, ամսական — <b data-price="acc"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="acc_y"><span>Հաշվապահ, տարեկան — <b data-price="acc_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc_y"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="watch"><span>Մոնիտորինգ, անհատ, ամսական — <b data-price="watch"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="watch_org"><span>Մոնիտորինգ, կազմակերպություն, ամսական — <b data-price="watch_org"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="watch_y"><span>Մոնիտորինգ, անհատ, տարեկան — <b data-price="watch_y"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_y"></b></span></span></label>
-          <label class="chk"><input type="radio" name="plan" value="watch_org_y"><span>Մոնիտորինգ, կազմակերպություն, տարեկան — <b data-price="watch_org_y"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org_y"></b></span></span></label>
+        <div class="bill2" role="radiogroup" aria-label="Վճարման պարբերականություն">
+          <label><input type="radio" name="bill" value="m" checked><span>Ամսական</span></label>
+          <label><input type="radio" name="bill" value="y"><span>Տարեկան<em>խնայողություն</em></span></label>
         </div>
+        <div class="pgrid" data-bill="m" role="radiogroup" aria-label="Փաթեթ">
+          <label class="pcard"><input type="radio" name="pbase" value="month"><b>Մատակարար</b><span class="pp" data-m><b data-price="month"></b> / ամիս</span><span class="pp" data-y><b data-price="year"></b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="month"></b></span><span data-y>մեկնարկային՝ <b data-launch="year"></b></span></span><small>Մրցույթներ Ձեր ոլորտներով, նախկին գներ, հիշեցումներ</small></label>
+          <label class="pcard"><input type="radio" name="pbase" value="acc"><b>Հաշվապահ</b><span class="pp" data-m><b data-price="acc"></b> / ամիս</span><span class="pp" data-y><b data-price="acc_y"></b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="acc"></b></span><span data-y>մեկնարկային՝ <b data-launch="acc_y"></b></span></span><small>Օրենսդրական փոփոխություններ Ձեր թեմաներով</small></label>
+          <label class="pcard"><input type="radio" name="pbase" value="consult"><b>Խորհրդատու</b><span class="pp" data-m><b data-price="consult"></b> / ամիս</span><span class="pp" data-y><b data-price="consult_y"></b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="consult"></b></span><span data-y>մեկնարկային՝ <b data-launch="consult_y"></b></span></span><small>Մինչև 6 հաճախորդ ընկերություն</small></label>
+          <label class="pcard"><input type="radio" name="pbase" value="consult_pro"><b>Խորհրդատու PRO</b><span class="pp" data-m><b data-price="consult_pro"></b> / ամիս</span><span class="pp" data-y><b data-price="consult_pro_y"></b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="consult_pro"></b></span><span data-y>մեկնարկային՝ <b data-launch="consult_pro_y"></b></span></span><small>Մինչև 15 հաճախորդ, յուրաքանչյուրին՝ իր թեմաները</small></label>
+          <p class="pgrp">Մոնիտորինգ՝ լրագրողների, ՀԿ-ների և իրավաբանների համար</p>
+          <label class="pcard"><input type="radio" name="pbase" value="watch"><b>Մոնիտորինգ՝ անհատ</b><span class="pp" data-m><b data-price="watch"></b> / ամիս</span><span class="pp" data-y><b data-price="watch_y"></b> / տարի</span><span class="pl" data-launch-box data-w><span data-m>մեկնարկային՝ <b data-launch="watch"></b></span><span data-y>մեկնարկային՝ <b data-launch="watch_y"></b></span></span><small>Մեկ էլ. հասցե</small></label>
+          <label class="pcard"><input type="radio" name="pbase" value="watch_org"><b>Մոնիտորինգ՝ կազմակերպություն</b><span class="pp" data-m><b data-price="watch_org"></b> / ամիս</span><span class="pp" data-y><b data-price="watch_org_y"></b> / տարի</span><span class="pl" data-launch-box data-w><span data-m>մեկնարկային՝ <b data-launch="watch_org"></b></span><span data-y>մեկնարկային՝ <b data-launch="watch_org_y"></b></span></span><small>Մինչև 6 էլ. հասցե</small></label>
+        </div>
+        <div class="chks hidden" aria-hidden="true">
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="month" checked><span>Մատակարար, ամսական — <b data-price="month"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="month"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="year"><span>Մատակարար, տարեկան — <b data-price="year"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="year"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult"><span>Խորհրդատու, ամսական — <b data-price="consult"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_y"><span>Խորհրդատու, տարեկան — <b data-price="consult_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_y"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_pro"><span>Խորհրդատու PRO, ամսական — <b data-price="consult_pro"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_pro_y"><span>Խորհրդատու PRO, տարեկան — <b data-price="consult_pro_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro_y"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="acc"><span>Հաշվապահ, ամսական — <b data-price="acc"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="acc_y"><span>Հաշվապահ, տարեկան — <b data-price="acc_y"></b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc_y"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch"><span>Մոնիտորինգ, անհատ, ամսական — <b data-price="watch"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_org"><span>Մոնիտորինգ, կազմակերպություն, ամսական — <b data-price="watch_org"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_y"><span>Մոնիտորինգ, անհատ, տարեկան — <b data-price="watch_y"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_y"></b></span></span></label>
+          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_org_y"><span>Մոնիտորինգ, կազմակերպություն, տարեկան — <b data-price="watch_org_y"></b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org_y"></b></span></span></label>
+        </div>
+        <p class="small" style="margin:10px 0 0"><a href="pricing.html#cmp-h" target="_blank" rel="noopener">Տեսնել, թե ինչ է ներառված յուրաքանչյուր փաթեթում</a></p>
         <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Մոնիտորինգ. բոլոր ոլորտների միայն նշված (հնարավոր սահմանափակող պահանջով) հայտարարությունները։<a href="pricing.html#monitoring">Մանրամասն</a></p>
       </fieldset>
       <fieldset id="lgBox" class="hidden"><legend>⚖️ Օրենսդրական թեմաներ</legend>
@@ -138,6 +152,22 @@ checkboxes(document.getElementById("lgt-f"), LEGAL_TOPICS, "lgt", ["tax", "labor
 let lgTouched = false; document.getElementById("lgt-f").addEventListener("change", () => lgTouched = true);
 document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
 const p = qs("plan"); if (["month", "year", "consult", "consult_y", "consult_pro", "consult_pro_y", "acc", "acc_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
+// plan cards + monthly/yearly switch drive the (hidden) plan radios that the rest of the form reads
+const YR = { month: "year", consult: "consult_y", consult_pro: "consult_pro_y", acc: "acc_y", watch: "watch_y", watch_org: "watch_org_y" };
+const BASE = Object.fromEntries(Object.entries(YR).map(([m, y]) => [y, m]));
+{ const v = f.plan.value, b = BASE[v] || v;
+  f.querySelector(`input[name=pbase][value="${b}"]`).checked = true;
+  f.querySelector(`input[name=bill][value="${BASE[v] ? "y" : "m"}"]`).checked = true; }
+function syncPlan() {
+  const b = f.querySelector("input[name=pbase]:checked").value, y = f.querySelector("input[name=bill]:checked").value === "y";
+  f.querySelector(".pgrid").dataset.bill = y ? "y" : "m";
+  const r = f.querySelector(`input[name=plan][value="${y ? YR[b] : b}"]`);
+  if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+}
+f.querySelectorAll("input[name=pbase],input[name=bill]").forEach(i => i.addEventListener("change", syncPlan)); syncPlan();
+document.getElementById("pweye").onclick = e => { const pw = document.getElementById("pw"), on = pw.type === "password";
+  pw.type = on ? "text" : "password"; e.currentTarget.setAttribute("aria-pressed", on);
+  e.currentTarget.textContent = on ? "Թաքցնել" : "Ցույց տալ"; };
 const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
 const person = () => f.entity.value === "person";
 function planUi() {   // everyone gives a full name, phone and e-mail; a company also its name and ՀՎՀՀ
@@ -179,7 +209,6 @@ f.addEventListener("submit", async e => {
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
   if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "Էլ. հասցեները չեն համընկնում։ Ստուգեք տառասխալները։", "err");
   if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
-  if (d.password !== d.password2) return say(msg, "Գաղտնաբառերը չեն համընկնում։ Գրեք նույն գաղտնաբառը երկու դաշտում։", "err");
   if (!cats.length && !w && !isAcc(d.plan)) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
   if (!kinds.length) return say(msg, "Ընտրեք առնվազն մեկ ընթացակարգի տեսակ։", "err");
   const lgt = checked(f, "lgt");
@@ -215,7 +244,7 @@ f.addEventListener("submit", async e => {
 </script>
 
 </main>
-<div class="foot">
+<footer class="foot">
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
@@ -228,19 +257,19 @@ f.addEventListener("submit", async e => {
           <a href="https://www.facebook.com/share/1Zxw7dCFMw/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.6 22.6 0 0 0 14.31 4c-2.45 0-4.13 1.5-4.13 4.24v2.36H7.4v3.2h2.78V22z"/></svg></a>
         </div>
       </div>
-      <div><h4>Ծառայություն</h4>
+      <div><h2 class="fh">Ծառայություն</h2>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Փաթեթներ</a>
         <a href="tools.html">Անվճար գործիքներ</a><a href="signup.html">Գրանցում</a>
         <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a></div>
-      <div><h4>Օգտակար</h4>
+      <div><h2 class="fh">Օգտակար</h2>
         <a href="/gnumner/">Գնումներ ըստ ոլորտների</a><a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>
-      <div><h4>Իրավական</h4>
+      <div><h2 class="fh">Իրավական</h2>
         <a href="terms.html">Օգտագործման պայմաններ</a><a href="terms.html#privacy">Գաղտնիություն</a></div>
     </div>
-    <footer></footer>
+    <div class="fend"></div>
   </div>
-</div>
+</footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d90e3e3ead7748718b6ebc4c67e49672"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -228,13 +228,13 @@ th{font-size:13px;color:var(--ink-2);font-weight:600}
 .foot{background:var(--ink);color:#c9d1e0;margin-top:clamp(40px,6vw,80px)}
 .foot .brand{color:#fff}.foot .brand i{border-color:#fff;color:#fff}
 .fcols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:28px;padding:48px 0 30px}
-.fcols h4{margin:0 0 10px;color:#fff;font-size:15px;font-variation-settings:var(--cond)}
+.fcols h4,.fcols .fh{margin:0 0 10px;color:#fff;font-size:15px;font-weight:800;font-variation-settings:var(--cond)}
 .fcols a{display:block;text-decoration:none;padding:3px 0;font-size:15px}
 .fcols a:hover{color:#fff;text-decoration:underline}
 .fbrand p{margin-top:12px;max-width:34ch}
 @media(max-width:800px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
-footer{border-top:1px solid #2c3b60;padding:20px 0 34px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
-footer a{color:#fff}
+.fend,footer:not(.foot){border-top:1px solid #2c3b60;padding:20px 0 34px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.fend a,footer:not(.foot) a{color:#fff}
 
 /* page header for inner pages */
 .phead{padding:clamp(28px,5vw,56px) 0 clamp(16px,3vw,28px)}
@@ -552,3 +552,50 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 }
 
 .tgbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.tgbtns span{background:var(--stamp-soft);color:var(--stamp);border-radius:8px;padding:7px 4px;text-align:center;font-size:12.5px;font-weight:600}
+
+/* --- audit fixes (Dec 2026) --- */
+/* hero: headline in 3 lines so the sign-up button is on the first laptop screen */
+.hero h1{font-size:clamp(40px,min(4.9vw,8.4vh),68px);max-width:none}
+.hero-tag{margin-top:16px}.hero .lede{margin:8px 0 22px}
+@media(max-width:900px){.hero h1{font-size:clamp(30px,8.2vw,44px);max-width:none}}
+/* header: compact sign-up button next to the menu button on tablets and phones */
+.mcta{display:none}
+@media(max-width:1279px){.mast .mcta{display:inline-flex;margin-left:auto}.mast .menu{margin-left:8px}}
+.mcta .ms{display:none}
+@media(max-width:560px){.mcta .ml{display:none}.mcta .ms{display:inline}}
+@media(max-width:420px){.mast .mcta{padding:8px 11px;font-size:13.5px;min-height:38px}.mast{gap:8px}.mast .menu{padding:7px 10px;font-size:14px;margin-left:6px}.mast .brand{font-size:17px;gap:8px}.mast .brand img.mark{width:34px;height:34px}}
+/* sign-up: plan cards + billing switch */
+.bill2{display:inline-flex;border:1.5px solid var(--rule);border-radius:99px;padding:3px;margin:4px 0 14px;gap:2px}
+.bill2 label{position:relative;cursor:pointer}
+.bill2 input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.bill2 span{display:block;padding:7px 16px;border-radius:99px;font-weight:700;font-size:14.5px;color:var(--ink-2)}
+.bill2 input:checked+span{background:var(--ink);color:#fff}
+.bill2 input:focus-visible+span{outline:3px solid var(--stamp);outline-offset:2px}
+.bill2 em{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);margin-left:6px}
+.bill2 input:checked+span em{color:#bff0cf}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:480px){.pgrid{grid-template-columns:1fr}}
+.pcard{position:relative;display:block;border:1.5px solid var(--rule);border-radius:14px;padding:14px 14px 12px;cursor:pointer;background:#fff}
+.pcard input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pcard:has(input:checked){border-color:var(--stamp);box-shadow:0 0 0 2px var(--stamp) inset;background:var(--stamp-soft)}
+.pcard:has(input:focus-visible){outline:3px solid var(--stamp);outline-offset:2px}
+.pcard>b{display:block;font-size:16px;color:var(--ink)}
+.pcard .pp b,.pcard .pl b{display:inline}
+.pcard .pp{display:block;margin-top:4px;font-size:15px;font-weight:700;color:var(--ink)}
+.pcard .pl{display:block;font-size:13px;color:var(--ok);font-weight:700}
+.pcard small{display:block;margin-top:6px;font-size:13px;color:var(--ink-2);line-height:1.35}
+.pgrid[data-bill=m] [data-y],.pgrid[data-bill=y] [data-m]{display:none}
+.pgrp{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--ink-2)}
+.pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1}
+.pweye{flex-shrink:0;border:1.5px solid var(--rule);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
+/* pricing: comparison table folds on phones */
+.cmpbox>summary{display:none}
+@media(max-width:560px){
+ .cmpbox>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;margin-top:18px;padding:14px 16px;border:1.5px solid var(--rule);border-radius:12px;font-weight:800;color:var(--ink);background:#fff;min-height:48px}
+ .cmpbox>summary::-webkit-details-marker{display:none}
+ .cmpbox>summary::after{content:"+";font-size:22px;line-height:1;color:var(--stamp)}
+ .cmpbox[open]>summary::after{content:"−"}
+}
+
+.pcard:has(input:checked) .pl{color:#14603f}
+@media(max-width:480px){.bill2{display:flex;width:100%}.bill2 label{flex:1}.bill2 span{text-align:center;padding:6px 8px;line-height:1.2}.bill2 em{display:block;margin:1px 0 0;font-size:11px}}
+.cmpbox>summary{display:none!important}
