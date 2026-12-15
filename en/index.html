@@ -185,24 +185,61 @@ drawCats(COUNTS);
   if (!(m === 11 || (m === 0 && d <= 14))) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.querySelector(".hero .snow"); if (!c || !c.getContext) return;
-  const x = c.getContext("2d"); let W = 0, H = 0, flakes = [], raf = 0;
-  const size = () => { const r = c.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
-    W = r.width; H = r.height; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
-    const n = Math.round(Math.min(70, W / 18)); flakes = Array.from({ length: n }, () => mk(true)); };
-  const mk = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.4,
-    v: .25 + Math.random() * .55, a: .25 + Math.random() * .45, s: Math.random() * 6.28, w: .3 + Math.random() * .6 });
+  const x = c.getContext("2d"), DPR = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, flakes = [], raf = 0;
+  // pre-drawn six-armed crystals in a few shapes; soft round flakes for the far layer
+  const ICE = "rgba(132,152,206,", sprite = (r, kind) => {
+    const s = document.createElement("canvas"), p = Math.ceil(r * 2 + 6) * DPR; s.width = s.height = p;
+    const g = s.getContext("2d"); g.scale(DPR, DPR); const o = p / DPR / 2; g.translate(o, o);
+    if (kind === "dot") {
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, ICE + ".95)"); gr.addColorStop(.55, ICE + ".55)"); gr.addColorStop(1, ICE + "0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); return s;
+    }
+    g.strokeStyle = ICE + ".95)"; g.lineCap = "round"; g.lineWidth = Math.max(1, r / 7);
+    g.shadowColor = "rgba(255,255,255,.9)"; g.shadowBlur = 2;
+    for (let i = 0; i < 6; i++) {
+      g.save(); g.rotate(i * Math.PI / 3);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r);
+      const b = kind === "fern" ? [.35, .6, .8] : kind === "star" ? [.55] : [.45, .72];
+      for (const t of b) { const l = r * (kind === "star" ? .38 : .3) * (1.1 - t * .5);
+        g.moveTo(0, -r * t); g.lineTo(-l, -r * t - l * .9); g.moveTo(0, -r * t); g.lineTo(l, -r * t - l * .9); }
+      g.stroke(); g.restore();
+    }
+    g.fillStyle = ICE + ".95)"; g.beginPath(); g.arc(0, 0, Math.max(1, r / 6), 0, 6.283); g.fill();
+    return s;
+  };
+  const KINDS = ["fern", "star", "plate"], SPR = {};
+  const get = (r, k) => SPR[k + r] || (SPR[k + r] = sprite(r, k));
+  const mk = any => {
+    const near = Math.random() < .38, r = near ? 7 + Math.round(Math.random() * 6) : 1 + Math.round(Math.random() * 2);
+    return { x: Math.random() * W, y: any ? Math.random() * H : -14, r, k: near ? KINDS[(Math.random() * 3) | 0] : "dot",
+      v: near ? .35 + Math.random() * .4 : .18 + Math.random() * .3, a: near ? .55 + Math.random() * .35 : .35 + Math.random() * .4,
+      s: Math.random() * 6.28, w: .4 + Math.random() * .8, rot: Math.random() * 6.28, spin: (Math.random() - .5) * .012 };
+  };
+  const size = () => { const r = c.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height; c.width = W * DPR; c.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round(Math.min(60, W / 20)); flakes = Array.from({ length: n }, () => mk(true)); };
   const tick = () => {
     x.clearRect(0, 0, W, H);
     for (const f of flakes) {
-      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * f.w * .35;
-      if (f.y > H + 6) Object.assign(f, mk(false));
-      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(118,104,196,${f.a})`; x.fill();
+      f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * f.w * .3; f.rot += f.spin;
+      if (f.y > H + 14) Object.assign(f, mk(false));
+      const sp = get(f.r, f.k), h = sp.width / DPR / 2;
+      x.globalAlpha = f.a;
+      if (f.k === "dot") x.drawImage(sp, f.x - h, f.y - h, h * 2, h * 2);
+      else { x.save(); x.translate(f.x, f.y); x.rotate(f.rot); x.drawImage(sp, -h, -h, h * 2, h * 2); x.restore(); }
     }
+    x.globalAlpha = 1;
     raf = requestAnimationFrame(tick);
   };
+  // draw only while the hero is on screen and the tab is open, so the rest of the page stays light
+  let seen = true;
+  const run = () => { cancelAnimationFrame(raf); raf = 0; if (seen && !document.hidden) tick(); };
   size(); addEventListener("resize", size);
-  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
-  tick();
+  document.addEventListener("visibilitychange", run);
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }).observe(c);
+  run();
 })();
 </script>
 
