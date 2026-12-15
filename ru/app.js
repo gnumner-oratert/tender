@@ -345,6 +345,18 @@ function authHeader() {
   a.textContent = on ? "Мой кабинет" : a.dataset.guestText;
   a.setAttribute("href", on ? (buyer ? "post-tender.html" : "account.html") : a.dataset.guestHref);
   if (cta) cta.style.display = on ? "none" : "";
+  // phone menu: the header button already opens "My account", so the menu offers "Log out" instead
+  let lo = document.querySelector(".acts .logout");
+  if (!lo) {
+    lo = document.createElement("button"); lo.type = "button"; lo.className = "login logout"; lo.textContent = "Выйти";
+    a.after(lo);
+    lo.onclick = async () => {
+      try { if (window.sb) await window.sb.auth.signOut(); } catch (e) {}
+      try { for (const k of Object.keys(localStorage)) if (/^sb-.+-auth-token$/.test(k)) localStorage.removeItem(k); } catch (e) {}
+      location.href = "index.html";
+    };
+  }
+  a.classList.toggle("is-on", on); lo.classList.toggle("is-on", on);
   const m = document.querySelector(".mast .mcta");   // phone header button: "Try" for guests, "My account" after sign-in
   if (m) {
     if (!m.dataset.guestHtml) { m.dataset.guestHtml = m.innerHTML; m.dataset.guestLabel = m.getAttribute("aria-label") || ""; }
