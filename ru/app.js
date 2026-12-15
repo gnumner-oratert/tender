@@ -196,7 +196,7 @@
   window.notConfigured = "Регистрация пока не подключена. Попробуйте позже или напишите нам.";
 
   document.addEventListener("DOMContentLoaded", () => {
-    const f = document.querySelector("footer");
+    const f = document.querySelector(".fend, footer:not(.foot)");
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Источник данных: gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
