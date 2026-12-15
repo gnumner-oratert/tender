@@ -102,6 +102,13 @@
         <p><a class="btn accent" id="tgbtn" target="_blank" rel="noopener">Միացնել Telegram</a> <button class="btn alt hidden" id="tgoff">Անջատել</button></p>
         <p class="small muted">Սեղմեք կոճակը, Telegram-ում սեղմեք «Start», և 30 րոպեի ընթացքում բոտը կհաստատի միացումը։</p>
       </div>
+      <div class="card hidden" id="pushBox" style="margin-top:12px">
+        <h3>Ծանուցումներ հեռախոսում</h3>
+        <p class="muted" id="pushLine">Ամեն առավոտ, երբ Ձեր ոլորտներում նոր մրցույթներ կան, հեռախոսի էկրանին կգա կարճ ծանուցում։</p>
+        <p><button class="btn accent hidden" type="button" id="pushOn">Միացնել ծանուցումները</button> <button class="btn alt hidden" type="button" id="pushOff">Անջատել այս սարքում</button></p>
+        <p class="small muted hidden" id="pushIos">iPhone-ում ծանուցումները աշխատում են միայն հավելվածում. նախ ավելացրեք GnumnerAI-ը գլխավոր էկրանին (տես ստորև), բացեք այն պատկերակից և այստեղ սեղմեք «Միացնել ծանուցումները»։</p>
+        <p class="small" id="pushMsg" role="status" aria-live="polite"></p>
+      </div>
       <div class="card hidden" id="appBox" style="margin-top:12px">
         <h3>📱 GnumnerAI-ը որպես հավելված</h3>
         <p class="muted">Ավելացրեք GnumnerAI-ը հեռախոսի գլխավոր էկրանին. այն կբացվի հավելվածի պես՝ առանց զննարկչի տողի, միանգամից Ձեր էջում։</p>
@@ -619,6 +626,60 @@ if (recovering) show("reset"); else load();
   document.addEventListener("pwa-ready", show);
   document.addEventListener("pwa-installed", () => box.classList.add("hidden"));
   show();
+})();
+</script>
+
+<script>
+// Phone notifications (web push): the browser's subscription is saved with push_subscribe(); the daily run sends to it
+(function () {
+  const box = document.getElementById("pushBox"); if (!box || !window.sb) return;
+  const on = document.getElementById("pushOn"), off = document.getElementById("pushOff"), ios = document.getElementById("pushIos"), out = document.getElementById("pushMsg");
+  const T = {
+    ok: "Միացված է այս սարքում։",
+    test: "Ծանուցումները միացված են։ Առավոտյան ծանուցումները կգան այստեղ։",
+    denied: "Ծանուցումներն արգելված են այս կայքի համար։ Թույլատրեք դրանք հեռախոսի կամ զննարկչի կարգավորումներում և փորձեք նորից։",
+    fail: "Չհաջողվեց միացնել։ Փորձեք նորից։",
+    offd: "Անջատված է այս սարքում։"
+  };
+  const app = window.isAppMode && isAppMode(), iPhone = window.isIOS && isIOS();
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const b64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+  const setState = (sub) => { on.classList.toggle("hidden", !!sub); off.classList.toggle("hidden", !sub); };
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+    if (iPhone && !app) { box.classList.remove("hidden"); ios.classList.remove("hidden"); return; }
+    if (!supported) return;
+    box.classList.remove("hidden"); setState(null);
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    setState(sub); if (sub) out.textContent = T.ok;
+  }
+  on.onclick = async () => {
+    out.textContent = ""; on.disabled = true;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { out.textContent = T.denied; return; }
+      const { data: cfg } = await sb.from("app_config").select("value").eq("key", "vapid_public").maybeSingle();
+      if (!cfg || !cfg.value) { out.textContent = T.fail; return; }
+      await navigator.serviceWorker.register("/sw.js").catch(() => {});
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.value) });
+      const j = sub.toJSON();
+      const { error } = await sb.rpc("push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      if (error) { await sub.unsubscribe().catch(() => {}); out.textContent = T.fail; return; }
+      setState(sub); out.textContent = T.ok;
+      reg.showNotification("GnumnerAI", { body: T.test, icon: "/icon-192.png", tag: "gnumnerai-on" }).catch(() => {});
+    } catch (e) { out.textContent = T.fail; }
+    finally { on.disabled = false; }
+  };
+  off.onclick = async () => {
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub) { await sb.rpc("push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      setState(null); out.textContent = T.offd;
+    } catch (e) { out.textContent = T.fail; }
+  };
+  init().catch(() => {});
 })();
 </script>
 
