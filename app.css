@@ -601,3 +601,5 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 .cmpbox>summary{display:none!important}
 @media(max-width:560px){.page .tablewrap{min-width:0}.page .tablewrap table{width:100%}.page .tablewrap td,.page .tablewrap th{overflow-wrap:anywhere}}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+.acts .logout{display:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+@media(max-width:1279px){.acts .logout.is-on{display:inline}.acts .login.is-on:not(.logout){display:none}}
