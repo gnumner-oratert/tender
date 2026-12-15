@@ -345,6 +345,12 @@ function authHeader() {
   a.textContent = on ? "Իմ էջը" : a.dataset.guestText;
   a.setAttribute("href", on ? (buyer ? "post-tender.html" : "account.html") : a.dataset.guestHref);
   if (cta) cta.style.display = on ? "none" : "";
+  const m = document.querySelector(".mast .mcta");   // phone header button: "Try" for guests, "My account" after sign-in
+  if (m) {
+    if (!m.dataset.guestHtml) { m.dataset.guestHtml = m.innerHTML; m.dataset.guestLabel = m.getAttribute("aria-label") || ""; }
+    if (on) { m.textContent = "Իմ էջը"; m.setAttribute("href", buyer ? "post-tender.html" : "account.html"); m.removeAttribute("aria-label"); }
+    else { m.innerHTML = m.dataset.guestHtml; m.setAttribute("href", "signup.html"); m.setAttribute("aria-label", m.dataset.guestLabel); }
+  }
 }
 document.addEventListener("DOMContentLoaded", () => {
   authHeader();
