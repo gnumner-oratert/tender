@@ -196,7 +196,7 @@
   window.notConfigured = "Sign-up is not connected yet. Please try later or write to us.";
 
   document.addEventListener("DOMContentLoaded", () => {
-    const f = document.querySelector("footer");
+    const f = document.querySelector(".fend, footer:not(.foot)");
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Data source: gnumner.minfin.am, eauction.armeps.am</span>`;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
