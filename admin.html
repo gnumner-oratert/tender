@@ -137,9 +137,21 @@ dialog::backdrop{background:#0006}
   </form>
 </dialog>
 
+<dialog id="dlgGift">
+  <form id="giftf" method="dialog">
+    <h2 id="giftTitle">Նվեր</h2>
+    <p class="small muted">Բաժանորդը կստանա անվճար հասանելիություն ընտրված ժամկետով։ Կերևա որպես «🎁 Նվեր», եկամուտների մեջ չի հաշվվի։</p>
+    <label>Ժամկետ<select name="months"><option value="1">1 ամիս</option><option value="2">2 ամիս</option><option value="3">3 ամիս</option><option value="6">6 ամիս</option><option value="12">12 ամիս</option></select></label>
+    <label>Նշում<input type="text" name="note" maxlength="200"></label>
+    <div style="display:flex;gap:10px"><button class="btn accent" value="ok">Տալ նվերը</button><button class="btn alt" value="cancel" formnovalidate>Չեղարկել</button></div>
+  </form>
+</dialog>
+
 <script>
 const A = APP, $ = id => document.getElementById(id);
-let all = [], cur = null;
+let all = [], cur = null, payHist = {};
+// active and the latest payment was a 0-dram gift -> that gift record, else null
+const giftOf = s => { const p = (payHist[s.id] || [])[0]; return p && +p.amount === 0 && effective(s) === "active" ? p : null; };
 const show = id => ["login", "panel"].forEach(x => $(x).classList.toggle("hidden", x !== id));
 
 // "I have paid" claims
@@ -236,6 +248,9 @@ async function load() {
   if (!isAdm) { show("login"); return say($("lmsg"), "Այս հաշիվը ադմին չէ։ Ավելացրեք այն admins աղյուսակում (տես INTEGRATION.md)։", "err"); }
   const { data, error } = await sb.from("subscribers").select("*").order("created_at", { ascending: false });
   if (error) return say($("mmsg"), error.message, "err");
+  // payment history (the admin policy lets admins read it); a 0-dram entry is a gift
+  const { data: pays } = await sb.from("payments").select("subscriber_id,amount,months,note,paid_at").order("paid_at", { ascending: false });
+  payHist = {}; (pays || []).forEach(p => (payHist[p.subscriber_id] = payHist[p.subscriber_id] || []).push(p));
   all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers(); loadRefs();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
@@ -407,7 +422,7 @@ function draw() {
   const needsCheck = s => ["notfound", "mismatch"].includes(s.tin_status) || !!s.dup_of;
   const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!q || [s.company, s.full_name, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
   const cnt = st => all.filter(s => effective(s) === st).length;
-  const mrr = all.filter(s => effective(s) === "active").reduce((a, s) => a + (isYearly(s.plan) ? priceOf(s.plan, s) / 12 : priceOf(s.plan, s)), 0);
+  const mrr = all.filter(s => effective(s) === "active" && !giftOf(s)).reduce((a, s) => a + (isYearly(s.plan) ? priceOf(s.plan, s) / 12 : priceOf(s.plan, s)), 0);
   $("kpis").innerHTML = [["Բոլորը", all.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Ստուգման կարիք", all.filter(needsCheck).length], ["Մեկնարկային գնով", all.filter(s => s.launch).length + " / " + (A.LAUNCH_SEATS || 50)], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
     .map(([l, v]) => `<div class="card"><span class="muted small">${l}</span><b>${v}</b></div>`).join("");
   $("rows").innerHTML = list.map(s => {
@@ -421,10 +436,12 @@ function draw() {
       <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
       <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","acc","acc_y","consult","consult_y","consult_pro","consult_pro_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
-      <td><span class="status ${e}">${statusLabel(e)}</span></td>
+      <td><span class="status ${e}">${statusLabel(e)}</span>${giftOf(s) ? `<br><span class="small giftb" title="${esc(giftOf(s).note || "")}">🎁 Նվեր</span>` : ""}</td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
       <td class="small">${fmtDate(s.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
-      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button>
+      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button> <button class="btn alt" data-gift="${s.id}">🎁 Նվեր</button>
+        ${(payHist[s.id] || []).length ? `<button class="linkbtn" data-hist="${s.id}" aria-expanded="false">Պատմություն (${payHist[s.id].length})</button>
+        <div class="small" data-histbox="${s.id}" hidden>${payHist[s.id].map(p => `<div>${fmtDate(p.paid_at.slice(0, 10))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
         ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
         ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}
         <button class="linkbtn delbtn" data-del="${s.id}">Հեռացնել</button>
@@ -450,6 +467,13 @@ $("rows").addEventListener("click", async e => {
     if (!error) load();
     return;
   }
+  if (d.hist) { const b = document.querySelector(`[data-histbox="${d.hist}"]`); b.hidden = !b.hidden; e.target.setAttribute("aria-expanded", String(!b.hidden)); return; }
+  if (d.gift) {
+    cur = all.find(s => s.id === d.gift);
+    const g = $("giftf"); g.months.value = "1"; g.note.value = "Նվեր՝ 1 ամիս, կազմակերպության անունից";
+    $("giftTitle").textContent = "Նվեր՝ " + cur.company;
+    $("dlgGift").showModal(); return;
+  }
   const pay = e.target.dataset.pay, tr = e.target.dataset.addtrial, tinok = e.target.dataset.tinok, grant = e.target.dataset.grant;
   if (tinok) { const { error } = await sb.rpc("admin_set_tin_status", { p_subscriber: tinok, p_status: "manual" }); say($("mmsg"), error ? error.message : "ՀՎՀՀ-ն հաստատված է։", error ? "err" : "ok"); return load(); }
   if (grant) { const { error } = await sb.rpc("admin_grant_trial", { p_subscriber: grant, p_days: 7 }); say($("mmsg"), error ? error.message : "Տրվեց 7 օր փորձաշրջան։", error ? "err" : "ok"); return load(); }
@@ -469,6 +493,14 @@ $("rows").addEventListener("click", async e => {
   }
 });
 $("payf").months.onchange = e => { const y = isYearly(cur.plan), base = cur.plan === "year" ? "month" : cur.plan.replace(/_y$/, ""), per = priceOf(y ? base : cur.plan, cur); $("payf").amount.value = e.target.value === "12" && y ? priceOf(cur.plan, cur) : per * +e.target.value; };
+$("giftf").months.onchange = e => { const n = $("giftf").note; if (/^Նվեր՝ \d+ ամիս/.test(n.value)) n.value = n.value.replace(/^Նվեր՝ \d+ ամիս/, `Նվեր՝ ${e.target.value} ամիս`); };
+$("dlgGift").addEventListener("close", async () => {
+  if ($("dlgGift").returnValue !== "ok" || !cur) return;
+  const g = $("giftf");
+  const { data, error } = await sb.rpc("admin_mark_paid", { p_subscriber: cur.id, p_months: +g.months.value, p_amount: 0, p_note: g.note.value || "Նվեր" });
+  say($("mmsg"), error ? error.message : `${cur.company}՝ 🎁 նվեր մինչև ${fmtDate(data)}։`, error ? "err" : "ok");
+  load();
+});
 $("dlg").addEventListener("close", async () => {
   if ($("dlg").returnValue !== "ok" || !cur) return;
   const f = $("payf");
