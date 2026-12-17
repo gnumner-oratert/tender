@@ -393,3 +393,17 @@ window.refCode = function () {
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.pwaPrompt = e; document.dispatchEvent(new Event("pwa-ready")); });
   window.addEventListener("appinstalled", () => { window.pwaPrompt = null; document.dispatchEvent(new Event("pwa-installed")); });
 })();
+// Meta Pixel (ad measurement): page views and completed sign-ups
+(function () {
+  if (window.fbq || /admin/.test(location.pathname)) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1838802363998694');
+  fbq('track', 'PageView');
+  document.addEventListener('DOMContentLoaded', function () {
+    var d = document.getElementById('done');
+    if (!d || !/signup/.test(location.pathname)) return;
+    new MutationObserver(function (m, o) {
+      if (!d.classList.contains('hidden')) { fbq('track', 'CompleteRegistration'); o.disconnect(); }
+    }).observe(d, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
