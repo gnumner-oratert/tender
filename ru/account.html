@@ -322,7 +322,7 @@ $("refRows").addEventListener("click", async e => {
     const { error } = await sb.rpc("referral_choose", { p_id: +m, p_choice: "month", p_name: null, p_account: null });
     if (error) { e.target.disabled = false; return alertBox(error.message); }
     const { data } = await sb.from("subscribers").select("*").eq("id", me.id).maybeSingle();
-    if (data) { me = data; render(); }
+    if (data) { data._gift = me && me._gift; me = data; render(); }
     const { data: { session } } = await sb.auth.getSession(); loadRef(session);
   }
   if (c) {
@@ -368,7 +368,9 @@ async function load() {
     sb.from("sends").select("*").eq("subscriber_id", me.id).order("day", { ascending: false }).limit(14)
   ]);
   loadClaim();
-  $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(p.paid_at.slice(0, 10))}</td><td>${amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
+  // a 0-dram entry is a gift from GnumnerAI: say so instead of "0 dram", and in the status line
+  me._gift = !!(pays && pays[0] && +pays[0].amount === 0); if (me._gift) render();
+  $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(p.paid_at.slice(0, 10))}</td><td>${+p.amount === 0 ? "🎁 Подарок" : amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
   $("sends").innerHTML = (sends || []).map(s => `<tr><td>${fmtDate(s.day)}</td><td>${s.n}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">${T.noSends}</td></tr>`;
 }
 
@@ -376,7 +378,7 @@ function render() {
   const today = new Date().toISOString().slice(0, 10);
   $("hello").textContent = me.company || "Личный кабинет";
   $("st").textContent = statusLabel(me.status); $("st").className = "status " + me.status;
-  const line = me.status === "active" ? `Оплачено до ${fmtDate(me.paid_until)}` :
+  const line = me.status === "active" ? (me._gift ? `🎁 Подарок от GnumnerAI — до ${fmtDate(me.paid_until)}` : `Оплачено до ${fmtDate(me.paid_until)}`) :
     me.status === "trial" ? `Пробный период до ${fmtDate(me.trial_until)}` :
     me.status === "paused" ? "Уведомления приостановлены" : "Уведомления не отправляются: срок истёк";
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
