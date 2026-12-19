@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9bc90979">
+<link rel="stylesheet" href="app.css?v=9d6f6b1d">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="config.js"></script>
-<script src="app.js?v=0435d918"></script>
+<script src="app.js?v=cb9174d1"></script>
 </head>
 <body class="has-mbar">
 <a class="skip" href="/gnumner/2026-11-30.html#main">Անցնել բովանդակությանը</a>
@@ -84,12 +84,12 @@
 <script>
 (function () {
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+  var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); };
   // figures count up once
   document.querySelectorAll(".gstats b[data-n]").forEach(function (el) {
     var v = +el.dataset.n; if (calm || !v) return;
     var t0 = performance.now(); el.textContent = "0";
-    var step = function (t) { var k = Math.min(1, (t - t0) / 1300), q = 1 - Math.pow(1 - k, 4); el.textContent = fmt(Math.round(v * q)); if (k < 1) requestAnimationFrame(step); };
+    var step = function (t) { var k = Math.max(0, Math.min(1, (t - t0) / 1300)), q = 1 - Math.pow(1 - k, 4); el.textContent = fmt(Math.round(v * q)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
   // stack of notices: the bottom slip moves to the top every few seconds
@@ -133,7 +133,8 @@
     var q = sb.from("notices").select("key,day,kind,code,subj,cust,dl,v,cats");
     if (kind === "cat") q = q.contains("cats", [val]).gt("dl", now.slice(0, 10)).order("dl").limit(1000);
     else if (kind === "day") q = q.eq("day", val).limit(1000);
-    else if (kind === "buyer") q = q.eq("cust", val).order("day", { ascending: false }).limit(500);
+    else if (kind === "buyer") { var names = []; try { names = JSON.parse(box.dataset.names || "[]"); } catch (e) {}
+      q = (names.length > 1 ? q.in("cust", names) : q.eq("cust", val)).order("day", { ascending: false }).limit(500); }
     else return null;
     return Promise.all([q, fetch("/gnumner/data/buyers.json").then(function (r) { return r.json(); }).catch(function () { return {}; })]);
   }).then(function (x) {
