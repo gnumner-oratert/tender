@@ -510,7 +510,8 @@ a.chip:hover{border-color:var(--stamp);color:var(--stamp)}
 .mbar span{flex:1;min-width:0}.mbar .btn{flex:none;min-height:40px;padding:8px 14px;background:#fff;color:var(--ink);border-color:#fff;font-size:14px;white-space:nowrap}
 @media(max-width:900px){.gpage{grid-template-columns:1fr}.nmore{margin-left:0}
   .gstats{display:grid;grid-template-columns:repeat(3,1fr)}.gstats div{margin:0;padding:12px 10px 4px 0}.gstats div+div{padding-left:10px}.gstats b{font-size:28px}.gstats span{font-size:12.5px;display:block;line-height:1.3;margin-top:4px}
-  .mbar{display:flex}body.has-mbar{padding-bottom:62px}}
+  .mbar{display:flex;padding-bottom:max(10px,env(safe-area-inset-bottom))}body.has-mbar{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  body.has-mbar .gchat{bottom:calc(74px + env(safe-area-inset-bottom))}}
 .cats li>a{display:flex;justify-content:space-between;gap:12px;flex:1;text-decoration:none}
 .cats li>a:hover span:first-child{color:var(--stamp);text-decoration:underline}
 .cats li>a span:last-child{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
