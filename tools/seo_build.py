@@ -68,6 +68,34 @@ def clean(s):
     return re.sub(r"\s+", " ", (s or "").replace("", "«").replace("", "»")).strip()
 
 
+QUOTES = re.compile(r"[«»\"“”„'‘’]")
+
+
+def norm_buyer(name):
+    """One spelling per buyer: the same buyer arrives as «X» ՓԲԸ, X ՓԲԸ, X» ՓԲԸ, X ՓԲԸ-ը, or in capitals."""
+    b = clean(name).replace("<<", "«").replace(">>", "»")
+    b = re.sub(r"\s*-?ը,?\s*$", "", b) if re.search(r"(-ը,?|ը,)\s*$", b) else b
+    if re.search(r"[Ա-Ֆա-ֆ]{4,}ը$", b): b = b[:-1]          # «Սիսիան համայնքը» -> «Սիսիան համայնք»
+    b = b.strip(" ,;:-–—")
+    return b if re.search(r"[0-9A-Za-zԱ-Ֆա-ֆ]", b) else ""
+
+
+def buyer_key(name):
+    return re.sub(r"\s+", " ", QUOTES.sub("", norm_buyer(name).replace("․", "."))).strip().casefold()
+
+
+def pick_name(variants):
+    """Best spelling among the variants of one buyer: balanced quotes, not all capitals, most frequent."""
+    def score(v):
+        n, b = variants[v], norm_buyer(v)
+        letters = [c for c in b if c.isalpha()]
+        caps = letters and sum(c.isupper() for c in letters) > 0.7 * len(letters)
+        return (b.count("«") == b.count("»"), not caps, n, -len(b))
+    best = norm_buyer(max(variants, key=score))
+    if best.count("«") != best.count("»"): best = re.sub(r"\s+", " ", QUOTES.sub("", best)).strip()
+    return best
+
+
 def day(s, year=False):
     y, m, d = map(int, s[:10].split("-"))
     out = f"{MON[m - 1]} {d}"
@@ -103,24 +131,46 @@ def merge(days_file):
             arch[key] = {"key": key, "d": d["date"], "k": t.get("kind", ""), "c": code, "s": clean(t.get("subj")),
                          "b": clean(t.get("cust")), "dl": (t.get("dl") or "").strip(),
                          "cats": t.get("cats") or ["other"], "v": t.get("v") or ""}
+    # one name per buyer (raw spellings differ in quotes, case and endings)
+    groups = defaultdict(Counter)
+    for r in arch.values():
+        k = buyer_key(r["b"])
+        if k: groups[k][r["b"]] += 1
+    canon = {k: pick_name(v) for k, v in groups.items()}
     old = str((NOW - dt.timedelta(days=KEEP_DAYS)).date())
     recs = sorted((r for r in arch.values() if r["d"] >= old and r["s"]), key=lambda r: (r["d"], r["key"]))
     os.makedirs(DATA, exist_ok=True)
     json.dump(recs, open(os.path.join(DATA, "archive.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-    return recs
+    # pages use the merged name; the archive keeps the spelling as published (the notices table has the same)
+    out = []
+    for r in recs:
+        b = canon.get(buyer_key(r["b"]), "")
+        if b: VARIANTS[b].add(r["b"])
+        out.append(dict(r, b=b))
+    return out
+
+
+VARIANTS = defaultdict(set)   # merged buyer name -> spellings as published
+ORIG_SLUGS = {}   # every spelling -> the URL it had before this run, so old buyer pages can point to the merged one
 
 
 def buyer_slugs(recs):
     slugs = load_json(os.path.join(DATA, "slugs.json"), None) or load_json(os.path.join(PUB, "slugs.json"), {})
+    ORIG_SLUGS.update(slugs)
     used = set(slugs.values())
+    by_key = defaultdict(list)
+    for name, sl in slugs.items(): by_key[buyer_key(name)].append(sl)
+    res = {}
     for b in sorted({r["b"] for r in recs if r["b"]}):
-        if b in slugs: continue
+        old = sorted(by_key.get(buyer_key(b), []), key=lambda x: (len(x), x))
+        if old: res[b] = old[0]; continue            # the shortest URL any spelling of this buyer already had
         s, i = slugify(b), 2
         base = s
         while s in used: s, i = f"{base}-{i}", i + 1
-        slugs[b] = s; used.add(s)
+        res[b] = slugs[b] = s; used.add(s)
+    # slugs.json only grows: a spelling keeps the URL it was given, so old links can be pointed to the merged page
     json.dump(slugs, open(os.path.join(DATA, "slugs.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0, sort_keys=True)
-    return slugs
+    return res
 
 
 # ---------- html ----------
@@ -181,8 +231,13 @@ def cta(title, cat=""):
             f'Միայն Ձեր ոլորտները։</p><a class="btn" href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար</a></div>')
 
 
+def num(n):
+    """1920 -> "1 920" with a no-break space, so the figure never splits across lines."""
+    return f"{n:,}".replace(",", "\u00a0")
+
+
 def stats(items):
-    return '<div class="gstats">' + "".join(f'<div><b{" class=flag" if f else ""} data-n="{n}">{n:,}</b><span>{e(l)}</span></div>'.replace(",", " ") for n, l, f in items) + "</div>"
+    return '<div class="gstats">' + "".join(f'<div><b{" class=flag" if f else ""} data-n="{n}">{num(n)}</b><span>{e(l)}</span></div>' for n, l, f in items) + "</div>"
 
 
 def deck_card(r, hide_dl=False):
@@ -199,14 +254,14 @@ def deck_card(r, hide_dl=False):
 
 def locked_block(n, what, cat=""):
     """Dark box in place of the notices that are for subscribers only."""
-    return (f'<div class="cta-card" style="margin-top:18px"><h3>Եվս {n:,} {what}</h3>'.replace(",", " ")
+    return (f'<div class="cta-card" style="margin-top:18px"><h3>Եվս {num(n)} {what}</h3>'
             + '<p>Ամբողջական ցանկը, ամեն առավոտ նորերը, AI-ի վերլուծությունը և նախկին գները ստանում են բաժանորդները։</p>'
             f'<a class="btn" href="signup.html{"?cat=" + cat if cat else ""}">Ստանալ բոլորը՝ 7 օր անվճար</a></div>')
 
 
 def teaser_card(n, cat="", what="բաց հայտարարություն"):
     return (f'<article class="slip locked"><div class="code">Միայն բաժանորդներին</div>'
-            f'<div class="subj">Եվս {n:,} {what}</div>'.replace(",", " ")
+            f'<div class="subj">Եվս {num(n)} {what}</div>'
             + f'<div class="cust">Ամեն առավոտ՝ էլ. փոստով կամ Telegram-ով</div>'
             f'<div class="dl"><a href="signup.html{"?cat=" + cat if cat else ""}">Փորձել 7 օր անվճար →</a></div></article>')
 
@@ -233,12 +288,12 @@ def cat_chips(counts, skip=""):
 MOTION = r"""<script>
 (function () {
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+  var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); };
   // figures count up once
   document.querySelectorAll(".gstats b[data-n]").forEach(function (el) {
     var v = +el.dataset.n; if (calm || !v) return;
     var t0 = performance.now(); el.textContent = "0";
-    var step = function (t) { var k = Math.min(1, (t - t0) / 1300), q = 1 - Math.pow(1 - k, 4); el.textContent = fmt(Math.round(v * q)); if (k < 1) requestAnimationFrame(step); };
+    var step = function (t) { var k = Math.max(0, Math.min(1, (t - t0) / 1300)), q = 1 - Math.pow(1 - k, 4); el.textContent = fmt(Math.round(v * q)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
   // stack of notices: the bottom slip moves to the top every few seconds
@@ -285,7 +340,8 @@ UNLOCK = r"""<script>
     var q = sb.from("notices").select("key,day,kind,code,subj,cust,dl,v,cats");
     if (kind === "cat") q = q.contains("cats", [val]).gt("dl", now.slice(0, 10)).order("dl").limit(1000);
     else if (kind === "day") q = q.eq("day", val).limit(1000);
-    else if (kind === "buyer") q = q.eq("cust", val).order("day", { ascending: false }).limit(500);
+    else if (kind === "buyer") { var names = []; try { names = JSON.parse(box.dataset.names || "[]"); } catch (e) {}
+      q = (names.length > 1 ? q.in("cust", names) : q.eq("cust", val)).order("day", { ascending: false }).limit(500); }
     else return null;
     return Promise.all([q, fetch("/gnumner/data/buyers.json").then(function (r) { return r.json(); }).catch(function () { return {}; })]);
   }).then(function (x) {
@@ -317,6 +373,24 @@ BUYER_OK = {}
 PUBLISHED = set()     # day pages that exist (old enough)
 
 
+def redirect_old_buyer_pages(slugs, by_buyer):
+    """Pages made for a variant spelling now point to the buyer's page; pages of empty names ("—") go away."""
+    target = {buyer_key(b): slugs[b] for b in by_buyer if BUYER_OK.get(b) and b in slugs}
+    live = set(target.values())
+    for name, sl in ORIG_SLUGS.items():
+        f = os.path.join(OUT, "patvirator", f"{sl}.html")
+        k = buyer_key(name); to = target.get(k)
+        if sl in live or not os.path.exists(f): continue
+        if not k:
+            os.remove(f); continue
+        if not to: continue
+        url = f"{SITE}/gnumner/patvirator/{to}.html"
+        page_ = (f'<!DOCTYPE html><html lang="hy"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+                 f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0; url={url}"><title>GnumnerAI</title></head>'
+                 f'<body><a href="{url}">{e(url)}</a></body></html>')
+        if open(f, encoding="utf8").read() != page_: open(f, "w", encoding="utf8").write(page_)
+
+
 def main():
     global TEMPLATE
     if len(sys.argv) < 2: sys.exit(__doc__)
@@ -325,9 +399,10 @@ def main():
     slugs = buyer_slugs(recs)
     by_buyer = defaultdict(list)
     for r in recs: by_buyer[r["b"]].append(r)
-    for b, rs in by_buyer.items(): BUYER_OK[b] = len(rs) >= MIN_BUYER
+    for b, rs in by_buyer.items(): BUYER_OK[b] = bool(b) and len(rs) >= MIN_BUYER
+    redirect_old_buyer_pages(slugs, by_buyer)
     os.makedirs(PUB, exist_ok=True)
-    json.dump({b: slugs[b] for b in by_buyer if BUYER_OK.get(b)}, open(os.path.join(PUB, "buyers.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({v: slugs[b] for b in by_buyer if BUYER_OK.get(b) for v in sorted(VARIANTS[b] | {b})}, open(os.path.join(PUB, "buyers.json"), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     for f in ("archive.json", "slugs.json"):
         if os.path.exists(os.path.join(PUB, f)): os.remove(os.path.join(PUB, f))
     days = sorted({r["d"] for r in recs})
@@ -363,7 +438,7 @@ def main():
             lst += f'<h2 class="grp">Վերջին հրապարակված բաց հայտարարությունները <small>{len(latest)}՝ {len(op)}-ից</small></h2>' + "".join(row(r, slugs, True) for r in latest)
         if len(op) > len(latest):
             more = len(op) - len(latest)
-            lst += (f'<div class="cta-card" style="margin-top:18px"><h3>Եվս {more:,} բաց հայտարարություն այս ոլորտում</h3>'.replace(",", " ")
+            lst += (f'<div class="cta-card" style="margin-top:18px"><h3>Եվս {num(more)} բաց հայտարարություն այս ոլորտում</h3>'
                     + f'<p>Ամբողջական ցանկը, ամեն առավոտ նորերը, AI-ի վերլուծությունը և նախկին գները ստանում են բաժանորդները։</p>'
                     f'<a class="btn" href="signup.html?cat={c}">Ստանալ բոլորը՝ 7 օր անվճար</a></div>')
         if not op:
@@ -425,7 +500,7 @@ def main():
         side = cta("Ստացեք այս և այլ պատվիրատուների նոր մրցույթներն ամեն առավոտ", cc.most_common(1)[0][0] if cc else "")
         desc = f"{b}. պետական գնումներ՝ {len(op)} բաց հայտարարություն, {len(rs)} ընդհանուր։ Առարկաներ, վերջնաժամկետներ, ոլորտներ։"
         pages.append((page(f"/gnumner/patvirator/{slugs[b]}.html", f"{title} — մրցույթներ և հայտարարություններ | GnumnerAI", desc,
-                           f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="buyer:{e(b)}">{lst}</div></main><aside class="gside">{side}</aside></div>',
+                           f'{body}<div class="gpage"><main id="main"><div id="glist" data-scope="buyer:{e(b)}" data-names="{e(json.dumps(sorted(VARIANTS[b] | {b}), ensure_ascii=False))}">{lst}</div></main><aside class="gside">{side}</aside></div>',
                            [("Գլխավոր", "/"), ("Գնումներ", "/gnumner/"), ("Պատվիրատուներ", "/gnumner/patvirator/"), (b[:60], "")]), rs[-1]["d"] if rs else last))
 
     # buyers index
