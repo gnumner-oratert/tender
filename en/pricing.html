@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=9bc90979">
+<link rel="stylesheet" href="../app.css?v=9d6f6b1d">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=414c7350"></script>
+<script src="app.js?v=8c919588"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,30 +62,30 @@
     <span data-seats-line hidden>Seats left: <b data-seats></b></span>
   </div>
 
+  <h2 class="sr">Plans</h2>
   <div class="billing" role="radiogroup" aria-label="Billing period">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Monthly</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine">3+ months free</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine" data-free></span></button>
   </div>
-  <h2 class="sr">Plans</h2>
   <div class="plans plans4">
     <div class="plan best" data-m="month" data-y="year"><h3>Supplier</h3>
-      <div class="pm"><div class="price" data-price="month"></div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="month"></b></div></div>
-      <div class="py"><div class="price" data-price="year"></div><div class="per">per year, one payment<span class="save" data-save="month:year"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="year"></b></div></div>
+      <div class="pm"><div class="price" data-price="month">6,900 AMD</div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="month">4,900 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="year">59,000 AMD</div><div class="per">per year, one payment<span class="save" data-save="month:year"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="year">39,000 AMD</b></div></div>
       <ul><li>Any number of industries</li><li>E-mail and Telegram</li><li>Alerts in Armenian, Russian or English</li><li>Past prices, reminders, blacklist</li><li>⚖️ Important procurement-law changes</li></ul>
       <p style="margin-top:18px"><a class="btn accent" data-pick href="signup.html?plan=month">Choose</a></p></div>
     <div class="plan" data-m="acc" data-y="acc_y"><h3>Accountant</h3>
-      <div class="pm"><div class="price" data-price="acc"></div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="acc"></b></div></div>
-      <div class="py"><div class="price" data-price="acc_y"></div><div class="per">per year, one payment<span class="save" data-save="acc:acc_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="acc_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="acc">4,900 AMD</div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="acc">3,900 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="acc_y">49,000 AMD</div><div class="per">per year, one payment<span class="save" data-save="acc:acc_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="acc_y">39,000 AMD</b></div></div>
       <ul><li>⚖️ Legal changes every morning</li><li>Drafts (e-draft.am, National Assembly), adopted acts (arlis.am), State Revenue Committee news</li><li>Follow a draft: an alert at every new stage</li><li>AI summary: what changes and for whom</li><li>Topics: tax, labour, accounting, customs and more</li><li>E-mail and Telegram</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=acc">Choose</a></p></div>
     <div class="plan" data-m="consult" data-y="consult_y"><h3>Consultant</h3>
-      <div class="pm"><div class="price" data-price="consult"></div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="consult"></b></div></div>
-      <div class="py"><div class="price" data-price="consult_y"></div><div class="per">per year, one payment<span class="save" data-save="consult:consult_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="consult">24,900 AMD</div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="consult">19,900 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="consult_y">212,900 AMD</div><div class="per">per year, one payment<span class="save" data-save="consult:consult_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_y">158,900 AMD</b></div></div>
       <ul><li>Up to <span data-clients>6</span> client companies</li><li>Each with its own industries</li><li>One alert grouped by client</li><li>Alerts sent to clients in your name</li><li>Monthly report per client</li><li>⚖️ Legal changes for accountants: tax, labour, customs, procurement (daily)</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult">Choose</a></p></div>
     <div class="plan" data-m="consult_pro" data-y="consult_pro_y"><h3>Consultant PRO</h3>
-      <div class="pm"><div class="price" data-price="consult_pro"></div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_pro"></b></div></div>
-      <div class="py"><div class="price" data-price="consult_pro_y"></div><div class="per">per year, one payment<span class="save" data-save="consult_pro:consult_pro_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_pro_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="consult_pro">49,800 AMD</div><div class="per">per month</div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_pro">39,800 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="consult_pro_y">425,900 AMD</div><div class="per">per year, one payment<span class="save" data-save="consult_pro:consult_pro_y"></span></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult_pro_y">317,900 AMD</b></div></div>
       <ul><li>Up to <span data-clients="pro">15</span> client companies</li><li>Everything in the Consultant plan</li><li>⚖️ Legal changes sent to clients in your name, by topic</li><li>The lowest price per client</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult_pro">Choose</a></p></div>
   </div>
@@ -99,17 +99,17 @@
     </div>
     <div class="billing" role="radiogroup" aria-label="Billing period">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Monthly</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine">3+ months free</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">Yearly <span class="bill-save shine" data-free></span></button>
   </div>
     <div class="plans plans2">
     <div class="plan" data-m="watch" data-y="watch_y"><h3>Individual</h3>
-      <div class="pm"><div class="price" data-price="watch"></div><div class="per">per month</div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch"></b></div></div>
-      <div class="py"><div class="price" data-price="watch_y"></div><div class="per">per year, one payment<span class="save" data-save="watch:watch_y"></span></div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="watch">3,000 AMD</div><div class="per">per month</div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch">2,000 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="watch_y">25,500 AMD</div><div class="per">per year, one payment<span class="save" data-save="watch:watch_y"></span></div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_y">15,900 AMD</b></div></div>
       <ul><li>Journalist, lawyer, expert</li><li>One e-mail address and Telegram</li><li>Daily alerts and a weekly recap</li><li>Monitoring page with filters and search</li><li>Blacklist check by tax ID or name</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=watch">Choose</a></p></div>
     <div class="plan" data-m="watch_org" data-y="watch_org_y"><h3>Organisation</h3>
-      <div class="pm"><div class="price" data-price="watch_org"></div><div class="per">per month</div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_org"></b></div></div>
-      <div class="py"><div class="price" data-price="watch_org_y"></div><div class="per">per year, one payment<span class="save" data-save="watch_org:watch_org_y"></span></div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_org_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="watch_org">9,900 AMD</div><div class="per">per month</div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_org">6,900 AMD</b></div></div>
+      <div class="py"><div class="price" data-price="watch_org_y">84,900 AMD</div><div class="per">per year, one payment<span class="save" data-save="watch_org:watch_org_y"></span></div><div class="launch" data-launch-box data-w>Launch price: <b data-launch="watch_org_y">54,900 AMD</b></div></div>
       <ul><li>Newsroom, NGO, law firm</li><li>Up to 6 e-mail addresses (yours and 5 more)</li><li>Daily alerts and a weekly recap</li><li>Monitoring page and blacklist check</li><li>An official invoice</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=watch_org">Choose</a></p></div>
     </div>
@@ -174,13 +174,20 @@
 document.querySelectorAll("[data-save]").forEach(e => { const [m, y] = e.dataset.save.split(":"), d = APP.PRICES[m] * 12 - APP.PRICES[y];
   e.textContent = d > 0 ? "save " + amd(d) : ""; });
 // each switch controls only the plan cards right after it
+const plansOf = sw => { let n = sw.nextElementSibling; while (n && !n.classList.contains("plans")) n = n.nextElementSibling; return n; };
 function bill(sw, y) {
-  const plans = sw.nextElementSibling;
+  const plans = plansOf(sw);
   plans.classList.toggle("yearly", y);
   sw.querySelectorAll("[data-bill]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.bill === "y") === y)));
   plans.querySelectorAll(".plan[data-m]").forEach(c => c.querySelector("[data-pick]").href = "signup.html?plan=" + (y ? c.dataset.y : c.dataset.m));
 }
+// "N months free" = whole months the yearly price saves against 12 monthly payments, per switch (Accountant: 2, others: 3)
+const monthsWord = n => (n === 1 ? "month" : "months");
 document.querySelectorAll(".billing").forEach(sw => {
+  const free = [...plansOf(sw).querySelectorAll(".plan[data-m]")].map(c => Math.floor((APP.PRICES[c.dataset.m] * 12 - APP.PRICES[c.dataset.y]) / APP.PRICES[c.dataset.m] + 1e-9)).filter(n => n > 0);
+  const tag = sw.querySelector("[data-free]");
+  if (tag) { if (free.length) { const lo = Math.min(...free), hi = Math.max(...free);
+    tag.textContent = (lo === hi ? lo : lo + "–" + hi) + " " + monthsWord(hi) + " free"; } else tag.remove(); }
   sw.querySelectorAll("[data-bill]").forEach(b => b.onclick = () => bill(sw, b.dataset.bill === "y"));
   bill(sw, location.hash === "#yearly");
 });
