@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=9bc90979">
+<link rel="stylesheet" href="../app.css?v=9d6f6b1d">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=414c7350"></script>
+<script src="app.js?v=8c919588"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -94,11 +94,11 @@
   <section class="wrap" aria-labelledby="day">
     <h2 id="day">The whole public procurement picture, in one place</h2>
     <p class="subhead">Automated search for your business</p>
-    <p class="lede" id="wk">Based on the last 7 days.</p>
+    <p class="lede" id="wk">In the last 7 days, 13 December – 19 December, about 109 notices a day.</p>
     <div class="facts">
-      <div><b id="f-total">460+</b><span id="f-total-l">new notices on gnumner.minfin.am and eauction.armeps.am</span></div>
+      <div><b id="f-total">763</b><span id="f-total-l">new notices on gnumner.minfin.am and eauction.armeps.am</span></div>
       <div><b id="f-cats">19</b><span>industries we sort them into</span></div>
-      <div><b class="flag" id="f-flag">8</b><span>specs where the AI found a brand with no "or equivalent"</span></div>
+      <div><b class="flag" id="f-flag">52</b><span>specs where the AI found a brand with no "or equivalent"</span></div>
     </div>
     <p class="muted" style="margin:14px 0 0">Plus bid histories of 1,200+ suppliers and profiles of 220+ buyers. <a href="tools.html#rival">Free tools</a></p>
     <div class="pulse hidden" id="pulse" aria-hidden="true"></div>
@@ -144,10 +144,10 @@
   <section aria-labelledby="price-h" style="padding-top:0">
     <h2 id="price-h">Plans</h2>
     <div class="plans plans4">
-      <div class="plan"><h3>Supplier, monthly</h3><div class="price" data-price="month"></div><div class="launch" data-launch-box>Launch price: <b data-launch="month"></b></div><div class="per">per month</div></div>
-      <div class="plan best"><h3>Supplier, yearly</h3><div class="price" data-price="year"></div><div class="launch" data-launch-box>Launch price: <b data-launch="year"></b></div><div class="per">per year</div></div>
-      <div class="plan"><h3>Accountant, monthly</h3><div class="price" data-price="acc"></div><div class="launch" data-launch-box>Launch price: <b data-launch="acc"></b></div><div class="per">per month, legal changes only</div></div>
-      <div class="plan"><h3>Consultant, monthly</h3><div class="price" data-price="consult"></div><div class="launch" data-launch-box>Launch price: <b data-launch="consult"></b></div><div class="per">per month, up to <span data-clients>6</span> clients</div></div>
+      <div class="plan"><h3>Supplier, monthly</h3><div class="price" data-price="month">6,900 AMD</div><div class="launch" data-launch-box>Launch price: <b data-launch="month">4,900 AMD</b></div><div class="per">per month</div></div>
+      <div class="plan best"><h3>Supplier, yearly</h3><div class="price" data-price="year">59,000 AMD</div><div class="launch" data-launch-box>Launch price: <b data-launch="year">39,000 AMD</b></div><div class="per">per year</div></div>
+      <div class="plan"><h3>Accountant, monthly</h3><div class="price" data-price="acc">4,900 AMD</div><div class="launch" data-launch-box>Launch price: <b data-launch="acc">3,900 AMD</b></div><div class="per">per month, legal changes only</div></div>
+      <div class="plan"><h3>Consultant, monthly</h3><div class="price" data-price="consult">24,900 AMD</div><div class="launch" data-launch-box>Launch price: <b data-launch="consult">19,900 AMD</b></div><div class="per">per month, up to <span data-clients>6</span> clients</div></div>
     </div>
     <p style="margin-top:22px"><a class="btn alt" href="pricing.html">Compare plans</a></p>
   </section>
@@ -264,7 +264,7 @@ drawCats(COUNTS);
   const count = () => figs.forEach(([id, v]) => {
     const el = document.getElementById(id); if (calm) { el.textContent = n(v); return; }
     const t0 = performance.now(), T = 1300;
-    const step = t => { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 4); el.textContent = n(Math.round(v * e)); if (k < 1) requestAnimationFrame(step); };
+    const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / T)), e = 1 - Math.pow(1 - k, 4); el.textContent = n(Math.round(v * e)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
   // notices per day: a small bar row under the figures
