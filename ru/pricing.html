@@ -20,11 +20,11 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=9bc90979">
+<link rel="stylesheet" href="../app.css?v=9d6f6b1d">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
-<script src="app.js?v=d213f9ba"></script>
+<script src="app.js?v=c1ced97b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -62,30 +62,30 @@
     <span data-seats-line hidden>Осталось мест: <b data-seats></b></span>
   </div>
 
+  <h2 class="sr">Тарифы</h2>
   <div class="billing" role="radiogroup" aria-label="Период оплаты">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Помесячно</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">За год <span class="bill-save shine">3+ месяца бесплатно</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">За год <span class="bill-save shine" data-free></span></button>
   </div>
-  <h2 class="sr">Тарифы</h2>
   <div class="plans plans4">
     <div class="plan best" data-m="month" data-y="year"><h3>Поставщик</h3>
-      <div class="pm"><div class="price" data-price="month"></div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="month"></b></div></div>
-      <div class="py"><div class="price" data-price="year"></div><div class="per">в год, одним платежом<span class="save" data-save="month:year"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="year"></b></div></div>
+      <div class="pm"><div class="price" data-price="month">6 900 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="month">4 900 драм</b></div></div>
+      <div class="py"><div class="price" data-price="year">59 000 драм</div><div class="per">в год, одним платежом<span class="save" data-save="month:year"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="year">39 000 драм</b></div></div>
       <ul><li>Любое число отраслей</li><li>Почта и Telegram</li><li>Уведомления на армянском, русском или английском</li><li>Прошлые цены, напоминания, чёрный список</li><li>⚖️ Важные изменения закона о закупках</li></ul>
       <p style="margin-top:18px"><a class="btn accent" data-pick href="signup.html?plan=month">Выбрать</a></p></div>
     <div class="plan" data-m="acc" data-y="acc_y"><h3>Бухгалтер</h3>
-      <div class="pm"><div class="price" data-price="acc"></div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="acc"></b></div></div>
-      <div class="py"><div class="price" data-price="acc_y"></div><div class="per">в год, одним платежом<span class="save" data-save="acc:acc_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="acc_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="acc">4 900 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="acc">3 900 драм</b></div></div>
+      <div class="py"><div class="price" data-price="acc_y">49 000 драм</div><div class="per">в год, одним платежом<span class="save" data-save="acc:acc_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="acc_y">39 000 драм</b></div></div>
       <ul><li>⚖️ Изменения законодательства каждое утро</li><li>Проекты (e-draft.am, Национальное собрание), принятые акты (arlis.am), публикации КГД</li><li>Слежение за законопроектом: уведомление о каждом новом этапе</li><li>Краткое изложение ИИ: что меняется и для кого</li><li>Темы: налоги, труд, бухучёт, таможня и др.</li><li>Почта и Telegram</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=acc">Выбрать</a></p></div>
     <div class="plan" data-m="consult" data-y="consult_y"><h3>Консультант</h3>
-      <div class="pm"><div class="price" data-price="consult"></div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult"></b></div></div>
-      <div class="py"><div class="price" data-price="consult_y"></div><div class="per">в год, одним платежом<span class="save" data-save="consult:consult_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="consult">24 900 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult">19 900 драм</b></div></div>
+      <div class="py"><div class="price" data-price="consult_y">212 900 драм</div><div class="per">в год, одним платежом<span class="save" data-save="consult:consult_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_y">158 900 драм</b></div></div>
       <ul><li>До <span data-clients>6</span> компаний-клиентов</li><li>У каждого свои отрасли</li><li>Одно уведомление, сгруппированное по клиентам</li><li>Уведомление клиенту от вашего имени</li><li>Ежемесячный отчёт по клиентам</li><li>⚖️ Изменения законодательства для бухгалтеров: налоги, труд, таможня, закупки (ежедневно)</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult">Выбрать</a></p></div>
     <div class="plan" data-m="consult_pro" data-y="consult_pro_y"><h3>Консультант PRO</h3>
-      <div class="pm"><div class="price" data-price="consult_pro"></div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_pro"></b></div></div>
-      <div class="py"><div class="price" data-price="consult_pro_y"></div><div class="per">в год, одним платежом<span class="save" data-save="consult_pro:consult_pro_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_pro_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="consult_pro">49 800 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_pro">39 800 драм</b></div></div>
+      <div class="py"><div class="price" data-price="consult_pro_y">425 900 драм</div><div class="per">в год, одним платежом<span class="save" data-save="consult_pro:consult_pro_y"></span></div><div class="launch" data-launch-box>Стартовая цена: <b data-launch="consult_pro_y">317 900 драм</b></div></div>
       <ul><li>До <span data-clients="pro">15</span> компаний-клиентов</li><li>Всё, что есть в тарифе «Консультант»</li><li>⚖️ Изменения законодательства клиентам от вашего имени, по темам</li><li>Самая низкая цена за одного клиента</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=consult_pro">Выбрать</a></p></div>
   </div>
@@ -99,17 +99,17 @@
     </div>
     <div class="billing" role="radiogroup" aria-label="Период оплаты">
     <button type="button" role="radio" aria-checked="true" data-bill="m">Помесячно</button>
-    <button type="button" role="radio" aria-checked="false" data-bill="y">За год <span class="bill-save shine">3+ месяца бесплатно</span></button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">За год <span class="bill-save shine" data-free></span></button>
   </div>
     <div class="plans plans2">
     <div class="plan" data-m="watch" data-y="watch_y"><h3>Частное лицо</h3>
-      <div class="pm"><div class="price" data-price="watch"></div><div class="per">в месяц</div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch"></b></div></div>
-      <div class="py"><div class="price" data-price="watch_y"></div><div class="per">в год, одним платежом<span class="save" data-save="watch:watch_y"></span></div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="watch">3 000 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch">2 000 драм</b></div></div>
+      <div class="py"><div class="price" data-price="watch_y">25 500 драм</div><div class="per">в год, одним платежом<span class="save" data-save="watch:watch_y"></span></div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_y">15 900 драм</b></div></div>
       <ul><li>Журналист, юрист, эксперт</li><li>Один адрес почты и Telegram</li><li>Ежедневные уведомления и итоги недели</li><li>Страница мониторинга с фильтрами и поиском</li><li>Проверка по чёрному списку по ИНН или названию</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=watch">Выбрать</a></p></div>
     <div class="plan" data-m="watch_org" data-y="watch_org_y"><h3>Организация</h3>
-      <div class="pm"><div class="price" data-price="watch_org"></div><div class="per">в месяц</div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_org"></b></div></div>
-      <div class="py"><div class="price" data-price="watch_org_y"></div><div class="per">в год, одним платежом<span class="save" data-save="watch_org:watch_org_y"></span></div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_org_y"></b></div></div>
+      <div class="pm"><div class="price" data-price="watch_org">9 900 драм</div><div class="per">в месяц</div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_org">6 900 драм</b></div></div>
+      <div class="py"><div class="price" data-price="watch_org_y">84 900 драм</div><div class="per">в год, одним платежом<span class="save" data-save="watch_org:watch_org_y"></span></div><div class="launch" data-launch-box data-w>Стартовая цена: <b data-launch="watch_org_y">54 900 драм</b></div></div>
       <ul><li>Редакция, НКО, юридическая фирма</li><li>До 6 адресов почты (ваш и ещё 5)</li><li>Ежедневные уведомления и итоги недели</li><li>Страница мониторинга и проверка по чёрному списку</li><li>Официальный счёт</li></ul>
       <p style="margin-top:18px"><a class="btn alt" data-pick href="signup.html?plan=watch_org">Выбрать</a></p></div>
     </div>
@@ -174,13 +174,20 @@
 document.querySelectorAll("[data-save]").forEach(e => { const [m, y] = e.dataset.save.split(":"), d = APP.PRICES[m] * 12 - APP.PRICES[y];
   e.textContent = d > 0 ? "экономия " + amd(d) : ""; });
 // each switch controls only the plan cards right after it
+const plansOf = sw => { let n = sw.nextElementSibling; while (n && !n.classList.contains("plans")) n = n.nextElementSibling; return n; };
 function bill(sw, y) {
-  const plans = sw.nextElementSibling;
+  const plans = plansOf(sw);
   plans.classList.toggle("yearly", y);
   sw.querySelectorAll("[data-bill]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.bill === "y") === y)));
   plans.querySelectorAll(".plan[data-m]").forEach(c => c.querySelector("[data-pick]").href = "signup.html?plan=" + (y ? c.dataset.y : c.dataset.m));
 }
+// "N months free" = whole months the yearly price saves against 12 monthly payments, per switch (Accountant: 2, others: 3)
+const monthsWord = n => (n % 10 === 1 && n % 100 !== 11 ? "месяц" : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? "месяца" : "месяцев");
 document.querySelectorAll(".billing").forEach(sw => {
+  const free = [...plansOf(sw).querySelectorAll(".plan[data-m]")].map(c => Math.floor((APP.PRICES[c.dataset.m] * 12 - APP.PRICES[c.dataset.y]) / APP.PRICES[c.dataset.m] + 1e-9)).filter(n => n > 0);
+  const tag = sw.querySelector("[data-free]");
+  if (tag) { if (free.length) { const lo = Math.min(...free), hi = Math.max(...free);
+    tag.textContent = (lo === hi ? lo : lo + "–" + hi) + " " + monthsWord(hi) + " бесплатно"; } else tag.remove(); }
   sw.querySelectorAll("[data-bill]").forEach(b => b.onclick = () => bill(sw, b.dataset.bill === "y"));
   bill(sw, location.hash === "#yearly");
 });
