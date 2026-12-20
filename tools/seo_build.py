@@ -13,7 +13,9 @@ and whether the AI flagged the specification. The AI explanation, past prices an
 Notices accumulate in gnumner/data/archive.json (data/days.json of the digest only holds the last two weeks),
 so day and buyer pages keep their history. Buyer slugs are kept in gnumner/data/slugs.json so URLs never change.
 
-usage: python3 tools/seo_build.py days.json      (run from the site repo root; .github/workflows/seo.yml)
+usage: python3 tools/seo_build.py public.json    (run from the site repo root; .github/workflows/seo.yml)
+The input is the digest's data/public.json: code, subject, buyer, deadline, industry and a flagged yes/no only
+(the full notices with the AI results are not public). The older data/days.json format works the same way.
 """
 import datetime as dt, html, json, os, re, sys
 from collections import Counter, defaultdict
@@ -124,13 +126,15 @@ def load_json(p, default):
 def merge(days_file):
     old_pub = os.path.join(PUB, "archive.json")   # before Dec 2026 the archive was published; move it once
     arch = {r["key"]: r for r in load_json(os.path.join(DATA, "archive.json"), None) or load_json(old_pub, [])}
+    for r in arch.values():          # only "flagged by the AI: yes/no" is public; the finer AI verdicts stay with subscribers
+        r["v"] = "risk" if r.get("v") == "risk" else ""
     for d in json.load(open(days_file, encoding="utf8"))["days"]:
         for t in d["tenders"]:
             code = clean(t.get("code"))
             key = f"{t.get('kind', '')}:{code or t.get('url', '')}"
             arch[key] = {"key": key, "d": d["date"], "k": t.get("kind", ""), "c": code, "s": clean(t.get("subj")),
                          "b": clean(t.get("cust")), "dl": (t.get("dl") or "").strip(),
-                         "cats": t.get("cats") or ["other"], "v": t.get("v") or ""}
+                         "cats": t.get("cats") or ["other"], "v": "risk" if t.get("v") == "risk" else ""}
     # one name per buyer (raw spellings differ in quotes, case and endings)
     groups = defaultdict(Counter)
     for r in arch.values():
