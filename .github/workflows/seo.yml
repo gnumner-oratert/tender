@@ -30,7 +30,10 @@ jobs:
           python-version: "3.12"
 
       - name: Get the digest data
-        run: curl -fsSL --retry 4 --retry-delay 10 -o /tmp/days.json https://raw.githubusercontent.com/gnumner-oratert/gnumner-oratert.github.io/main/data/days.json
+        # public.json: code, subject, buyer, deadline, industry, flagged yes/no (the AI analysis is not public)
+        run: |
+          B=https://raw.githubusercontent.com/gnumner-oratert/gnumner-oratert.github.io/main/data
+          curl -fsSL --retry 4 --retry-delay 10 -o /tmp/days.json "$B/public.json" || curl -fsSL --retry 4 --retry-delay 10 -o /tmp/days.json "$B/days.json"
 
       - name: Build pages
         run: python3 tools/seo_build.py /tmp/days.json
