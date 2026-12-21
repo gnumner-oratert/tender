@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=53c25de8">
+<link rel="stylesheet" href="app.css?v=9d8f5eb1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="config.js"></script>
@@ -57,6 +57,7 @@
     <h1 style="font-size:28px">GnumnerAI</h1>
     <p id="tgmsg" class="muted" role="status" aria-live="polite">Մուտք ենք գործում…</p>
     <p id="tgact" class="hidden"><a class="btn accent" href="account.html">Մուտք գործել էլ. փոստով</a></p>
+    <p id="tgnew" class="hidden"><a class="btn alt" href="signup.html">Գրանցվել. Telegram-ը կմիանա ինքնաբերաբար</a></p>
   </section>
 </div>
 
@@ -65,7 +66,7 @@
   const msg = document.getElementById("tgmsg"), act = document.getElementById("tgact");
   const T = {
     out: "Այս էջը բացվում է Telegram-ում՝ բոտի «Բացել GnumnerAI» կոճակով։ Կայքում մուտք գործելու համար օգտագործեք Ձեր էլ. փոստը։",
-    nolink: "Ձեր Telegram-ը դեռ կապված չէ GnumnerAI-ի հաշվին։ Մուտք գործեք էլ. փոստով և «Իմ էջ»-ում սեղմեք «Միացնել Telegram»։",
+    nolink: "Ձեր Telegram-ը դեռ կապված չէ GnumnerAI-ի հաշվին։ Եթե գրանցված եք, մուտք գործեք էլ. փոստով և «Իմ էջ»-ում սեղմեք «Միացնել Telegram»։ Եթե նոր եք, գրանցվեք այստեղից, և Telegram-ը կմիանա ինքնաբերաբար։",
     fail: "Չհաջողվեց մուտք գործել։ Փորձեք նորից կամ մուտք գործեք էլ. փոստով։"
   };
   const stop = (t) => { msg.textContent = t; act.classList.remove("hidden"); };
@@ -79,7 +80,12 @@
     if (error) {
       let code = "";
       try { code = (await error.context.json()).error; } catch (e) {}
-      return stop(code === "not_linked" ? T.nolink : T.fail);
+      if (code === "not_linked") {   // signup.html links this Telegram account right after sign-up (tg-login, link_token)
+        try { sessionStorage.setItem("gn_tg_init", initData); } catch (e) {}
+        document.getElementById("tgnew").classList.remove("hidden");
+        return stop(T.nolink);
+      }
+      return stop(T.fail);
     }
     let r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
     if (r.error) r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: "email" });

@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=53c25de8">
+<link rel="stylesheet" href="app.css?v=9d8f5eb1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="config.js"></script>
@@ -100,7 +100,7 @@
         <h3>Telegram</h3>
         <p class="muted" id="tgline"></p>
         <p><a class="btn accent" id="tgbtn" target="_blank" rel="noopener">Միացնել Telegram</a> <button class="btn alt hidden" id="tgoff">Անջատել</button></p>
-        <p class="small muted">Սեղմեք կոճակը, Telegram-ում սեղմեք «Start», և 30 րոպեի ընթացքում բոտը կհաստատի միացումը։</p>
+        <p class="small muted">Սեղմեք կոճակը, Telegram-ում սեղմեք «Start», և մի քանի րոպեում բոտը կհաստատի միացումը։</p>
       </div>
       <div class="card hidden" id="pushBox" style="margin-top:12px">
         <h3>Ծանուցումներ հեռախոսում</h3>
@@ -392,7 +392,7 @@ function render() {
   const notes = [];
   const dupWhat = { tin: "ՀՎՀՀ-ով", phone: "հեռախոսահամարով", email: "էլ. հասցեով" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `Անվճար փորձաշրջանն այս ${dupWhat} արդեն օգտագործվել է։ Ծանուցումները սկսելու համար կատարեք վճարում ստորև։`]);
-  if (me.tin_status === "pending") notes.push(["", "ՀՎՀՀ-ն ստուգվում է պետական ռեգիստրում (մինչև 30 րոպե)։"]);
+  if (me.tin_status === "pending") notes.push(["", "ՀՎՀՀ-ն ստուգվում է պետական ռեգիստրում (մի քանի րոպե)։"]);
   if (me.tin_status === "notfound") notes.push(["bad", "ՀՎՀՀ-ն չգտնվեց պետական ռեգիստրում (e-register.moj.am), ուստի փորձաշրջանի ծանուցումները դադարեցված են։ Ստուգեք այն ստորև՝ «Կարգավորումներ»-ում։ Եթե անհատ ձեռնարկատեր եք (ԱՁ), գրեք մեզ «Կապ» էջից, և ձեռքով կհաստատենք։"]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `Պետական ռեգիստրում՝ <b>${esc(me.registry_name)}</b>`]);
   if (hasLaunch(me)) notes.push(["", `Ձեզ համար գործում է մեկնարկային գինը մինչև ${fmtDate(me.launch_until)}`]);

@@ -612,3 +612,6 @@ a.plan-link:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
 .plan .plan-more{order:5;margin-top:auto;padding-top:16px;color:var(--stamp);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 .plan.is-picked{outline:3px solid var(--stamp);outline-offset:4px}
 @media (prefers-reduced-motion:no-preference){.plan{transition:outline-color .6s}}
+.done .tgnow{margin-top:20px;padding:18px 20px;border:1px solid var(--rule);border-radius:var(--r-sheet);background:var(--sheet)}
+.done .tgnow h4{margin:0 0 6px;font-size:18px}
+.done .tgnow p{margin:6px 0}
