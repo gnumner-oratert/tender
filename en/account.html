@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=53c25de8">
+<link rel="stylesheet" href="../app.css?v=9d8f5eb1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
@@ -100,7 +100,7 @@
         <h3>Telegram</h3>
         <p class="muted" id="tgline"></p>
         <p><a class="btn accent" id="tgbtn" target="_blank" rel="noopener">Connect Telegram</a> <button class="btn alt hidden" id="tgoff">Disconnect</button></p>
-        <p class="small muted">Click the button, press Start in Telegram, and the bot confirms within 30 minutes.</p>
+        <p class="small muted">Click the button, press Start in Telegram, and the bot confirms within a few minutes.</p>
       </div>
       <div class="card hidden" id="pushBox" style="margin-top:12px">
         <h3>Phone notifications</h3>
@@ -392,7 +392,7 @@ function render() {
   const notes = [];
   const dupWhat = { tin: "tax ID", phone: "phone number", email: "e-mail address" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `The free trial for this ${dupWhat} has already been used. To start receiving alerts, make a payment below.`]);
-  if (me.tin_status === "pending") notes.push(["", "Your tax ID is being checked in the state register (up to 30 minutes)."]);
+  if (me.tin_status === "pending") notes.push(["", "Your tax ID is being checked in the state register (a few minutes)."]);
   if (me.tin_status === "notfound") notes.push(["bad", "Your tax ID was not found in the state register (e-register.moj.am), so trial alerts are paused. Check it under Settings below. If you are a sole trader (ԱՁ), write to us via the Contact page and we will confirm it manually."]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `In the state register: <b>${esc(me.registry_name)}</b>`]);
   if (hasLaunch(me)) notes.push(["", `Your launch price applies until ${fmtDate(me.launch_until)}`]);
