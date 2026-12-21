@@ -193,12 +193,23 @@
     inp.value = v.replace(/^\+374\s*/, "");
   };
   window.qs = k => new URLSearchParams(location.search).get(k) || "";
+  // a config.js value given per language ({ hy, ru, en }) or as one string
+  window.loc = v => v && typeof v === "object" ? (v[LANG] || v.hy || "") : (v || "");
+  // footer contact line from config.js: address, phone, e-mail (contact.html lists the same)
+  const contactLine = () => {
+    const C = A.CONTACT || {}, ok = v => v && v.indexOf("ԼՐԱՑՆԵԼ") < 0, adr = loc(C.address);
+    return (ok(adr) ? `<span>${esc(adr)}</span>` : "") +
+      (ok(C.phone) ? `<a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a>` : "") +
+      (ok(C.email) ? `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : "");
+  };
   window.notConfigured = "Sign-up is not connected yet. Please try later or write to us.";
 
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.querySelector(".fend, footer:not(.foot)");
     if (f) f.innerHTML = `<span>© ${new Date().getFullYear()} ${esc(A.BRAND)}</span>
       <span>Data source: gnumner.minfin.am, eauction.armeps.am</span>`;
+    const fc = document.querySelector("[data-fcontact]"), cl = contactLine();
+    if (fc && cl) fc.innerHTML = cl;
     document.querySelectorAll("[data-brand]").forEach(e => e.textContent = A.BRAND);
     const show = (e, p, v) => { if (promoOn(p)) e.innerHTML = `<s class="was">${amd(v)}</s>${amd(promo(p, v))}`; else e.textContent = amd(v); };
     document.querySelectorAll("[data-price]").forEach(e => show(e, e.dataset.price, A.PRICES[e.dataset.price]));
