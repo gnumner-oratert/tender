@@ -190,6 +190,8 @@ legend{font-weight:700;padding:0 6px}
 .status.active{color:var(--ok)}.status.trial{color:var(--warn)}.status.paused,.status.expired{color:var(--flag)}
 .inv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:15px;margin:0}
 .inv dt{color:var(--ink-2)}.inv dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.inv a[href^="tel:"]{white-space:nowrap}
+@media(max-width:560px){.inv{grid-template-columns:1fr;gap:2px}.inv dd{margin-bottom:10px}}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-size:13px;color:var(--ink-2);font-weight:600}
@@ -232,6 +234,8 @@ th{font-size:13px;color:var(--ink-2);font-weight:600}
 .fcols a{display:block;text-decoration:none;padding:3px 0;font-size:15px}
 .fcols a:hover{color:#fff;text-decoration:underline}
 .fbrand p{margin-top:12px;max-width:34ch}
+.fcontact span,.fcols .fcontact a{display:block;padding:2px 0;font-size:inherit}
+.fcontact:empty{display:none}
 @media(max-width:800px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
 .fend,footer:not(.foot){border-top:1px solid #2c3b60;padding:20px 0 34px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 .fend a,footer:not(.foot) a{color:#fff}
