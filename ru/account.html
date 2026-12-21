@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=53c25de8">
+<link rel="stylesheet" href="../app.css?v=9d8f5eb1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
@@ -100,7 +100,7 @@
         <h3>Telegram</h3>
         <p class="muted" id="tgline"></p>
         <p><a class="btn accent" id="tgbtn" target="_blank" rel="noopener">Подключить Telegram</a> <button class="btn alt hidden" id="tgoff">Отключить</button></p>
-        <p class="small muted">Нажмите кнопку, затем «Start» в Telegram — бот подтвердит подключение в течение 30 минут.</p>
+        <p class="small muted">Нажмите кнопку, затем «Start» в Telegram — бот подтвердит подключение через несколько минут.</p>
       </div>
       <div class="card hidden" id="pushBox" style="margin-top:12px">
         <h3>Уведомления на телефоне</h3>
@@ -392,7 +392,7 @@ function render() {
   const notes = [];
   const dupWhat = { tin: "ИНН", phone: "номером телефона", email: "адресом почты" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `Пробный период с этим ${dupWhat} уже использован. Чтобы начать получать уведомления, оплатите подписку ниже.`]);
-  if (me.tin_status === "pending") notes.push(["", "ИНН проверяется в госреестре (до 30 минут)."]);
+  if (me.tin_status === "pending") notes.push(["", "ИНН проверяется в госреестре (несколько минут)."]);
   if (me.tin_status === "notfound") notes.push(["bad", "ИНН не найден в госреестре (e-register.moj.am), поэтому уведомления пробного периода остановлены. Проверьте его ниже в «Настройках». Если вы ИП (ԱՁ), напишите нам через страницу «Контакты» — подтвердим вручную."]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `В госреестре: <b>${esc(me.registry_name)}</b>`]);
   if (hasLaunch(me)) notes.push(["", `Для вас действует стартовая цена до ${fmtDate(me.launch_until)}`]);

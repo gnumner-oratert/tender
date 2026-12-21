@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#4b3aa8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=53c25de8">
+<link rel="stylesheet" href="../app.css?v=9d8f5eb1">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="../config.js"></script>
@@ -133,7 +133,12 @@
   <div id="done" class="done hidden" tabindex="-1">
     <h3>Проверьте почту</h3>
     <p>Мы отправили ссылку для подтверждения. Перейдите по ней — и первое уведомление придёт на следующее утро.</p>
-    <p class="small muted">В личном кабинете можно подключить и Telegram. <a href="account.html">Личный кабинет</a></p>
+    <div class="tgnow hidden" id="tgnow">
+      <h4>Получайте уведомления и в Telegram</h4>
+      <p id="tgnowText">Нажмите кнопку, затем «Start» в Telegram. Бот подтвердит подключение через несколько минут.</p>
+      <p><a class="btn accent" id="tgnowBtn" target="_blank" rel="noopener">Подключить Telegram</a></p>
+    </div>
+    <p class="small muted" id="tglater">Telegram можно подключить и позже, в личном кабинете. <a href="account.html">Кабинет</a></p>
   </div>
 </div>
 <script>
@@ -226,11 +231,13 @@ f.addEventListener("submit", async e => {
         + " Войдите в личный кабинет или напишите нам через «Контакты».", "err");
     }
   } catch (x) { /* the database still refuses a repeat sign-up */ }
+  // a token for the "Connect Telegram" button on the next screen; the database makes it this subscriber's tg_token (v9q)
+  const tgClaim = (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
   const { error } = await sb.auth.signUp({
     email: d.email.trim(), password: d.password,
     options: {
       emailRedirectTo: new URL("account.html", location.href).href,
-      data: { entity: pers ? "person" : "org", full_name: d.full_name, company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w || isAcc(d.plan) ? [] : cats, kinds, plan: d.plan, lang: d.lang, ref: (window.refCode && refCode()) || undefined, legal_topics: hasLegal(d.plan) ? lgt : undefined }
+      data: { tg_claim: tgClaim, entity: pers ? "person" : "org", full_name: d.full_name, company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w || isAcc(d.plan) ? [] : cats, kinds, plan: d.plan, lang: d.lang, ref: (window.refCode && refCode()) || undefined, legal_topics: hasLegal(d.plan) ? lgt : undefined }
     }
   });
   btn.disabled = false;
@@ -240,7 +247,25 @@ f.addEventListener("submit", async e => {
   }
   document.getElementById("fsheet").classList.add("hidden");
   const done = document.getElementById("done"); done.classList.remove("hidden"); done.focus();
+  showTelegram(tgClaim);
 });
+async function showTelegram(token) {
+  const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";
+  const box = document.getElementById("tgnow"), txt = document.getElementById("tgnowText"), btn = document.getElementById("tgnowBtn");
+  if (!bot) return;
+  btn.href = `https://t.me/${bot}?start=${token}`;
+  box.classList.remove("hidden"); document.getElementById("tglater").classList.add("hidden");
+  // signed up inside Telegram (the bot's Mini App): link this Telegram account at once, no button needed
+  let init = ""; try { init = sessionStorage.getItem("gn_tg_init") || ""; } catch (e) {}
+  if (!init) return;
+  try {
+    const { data, error } = await sb.functions.invoke("tg-login", { body: { initData: init, link_token: token } });
+    if (!error && data && data.linked) {
+      txt.textContent = "Ваш Telegram подключён. Уведомления будут приходить и сюда.";
+      btn.classList.add("hidden");
+    }
+  } catch (e) { /* the button above still works */ }
+}
 </script>
 
 </main>
