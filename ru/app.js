@@ -381,6 +381,43 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("storage", e => { if (/auth-token/.test(e.key || "")) authHeader(); });
 });
 
+// trial offer: a small card (a strip on phones) once a visitor has looked around - half the page scrolled or 35 s on it.
+// Marketing pages only, never to someone signed in or who has opened the sign-up page, and once per visitor.
+(function () {
+  const page = location.pathname.replace(/^.*\//, "") || "index.html";
+  const store = (v) => { try { if (v) localStorage.setItem("gn-promo", v); return localStorage.getItem("gn-promo"); } catch (e) { return "x"; } };
+  if (page === "signup.html") { store("signup"); return; }
+  if (!/^(index|features|pricing|faq|about|law-2027|tools)\.html$/.test(page) || store()) return;
+  try { for (const k of Object.keys(localStorage)) if (/^sb-.+-auth-token$/.test(k)) return; } catch (e) { return; }
+  let done = false, timer = 0;
+  const show = () => {
+    if (done || store() || document.querySelector(".mbar")) return;
+    done = true; clearTimeout(timer); window.removeEventListener("scroll", onScroll);
+    store("shown");
+    const days = esc(String((window.APP || {}).TRIAL_DAYS || 7));
+    const el = document.createElement("aside");
+    el.className = "tcard"; el.setAttribute("aria-label", "Бесплатный период");
+    el.innerHTML = `<button type="button" class="tcard-x" aria-label="Закрыть">&times;</button>
+      <b class="tcard-h">Попробуйте ${days} дней бесплатно</b>
+      <p class="tcard-t">Выберите свои отрасли — первое уведомление придёт завтра утром. Банковская карта не нужна.</p>
+      <span class="tcard-s">Первое уведомление — завтра утром, без карты</span>
+      <a class="btn accent sm tcard-go" href="signup.html?src=promo">Зарегистрироваться</a>`;
+    document.body.appendChild(el); document.body.classList.add("has-tcard");
+    requestAnimationFrame(() => el.classList.add("on"));
+    el.querySelector(".tcard-x").onclick = () => { el.remove(); document.body.classList.remove("has-tcard"); };
+    // the button pulses three times as the card appears and twice more 12 s later, then stays still
+    setTimeout(() => { const go = el.querySelector(".tcard-go"); if (go) go.classList.add("again"); }, 12000);
+  };
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0 && scrollY / h >= 0.5) show();
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    timer = setTimeout(show, 35000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+  });
+})();
+
 // «Բեր ընկեր»: ?ref=GN-1234 on any page is kept for 30 days and sent with the sign-up / claimed in the account page
 (function () {
   try {
