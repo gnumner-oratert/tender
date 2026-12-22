@@ -217,13 +217,19 @@ drawCats(COUNTS);
       v: near ? .35 + Math.random() * .4 : .18 + Math.random() * .3, a: near ? .55 + Math.random() * .35 : .35 + Math.random() * .4,
       s: Math.random() * 6.28, w: .4 + Math.random() * .8, rot: Math.random() * 6.28, spin: (Math.random() - .5) * .012 };
   };
+  // phones fire "resize" while the address bar slides during a scroll: keep the flakes unless the hero really changed width
   const size = () => { const r = c.parentElement.getBoundingClientRect();
+    if (r.width === W && r.height === H) return;
+    const wide = Math.abs(r.width - W) > 1;
     W = r.width; H = r.height; c.width = W * DPR; c.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.round(Math.min(60, W / 20)); flakes = Array.from({ length: n }, () => mk(true)); };
-  const tick = () => {
+    if (wide || !flakes.length) { const n = Math.round(Math.min(60, W / 20)); flakes = Array.from({ length: n }, () => mk(true)); } };
+  // speed is per time, not per frame: phones draw up to 120 frames a second while scrolling and 60 at rest
+  let last = 0;
+  const tick = t => {
+    const dt = last ? Math.min(3, Math.max(0, (t - last) / 16.67)) : 1; last = t;
     x.clearRect(0, 0, W, H);
     for (const f of flakes) {
-      f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * f.w * .3; f.rot += f.spin;
+      f.y += f.v * dt; f.s += .01 * dt; f.x += Math.sin(f.s) * f.w * .3 * dt; f.rot += f.spin * dt;
       if (f.y > H + 14) Object.assign(f, mk(false));
       const sp = get(f.r, f.k), h = sp.width / DPR / 2;
       x.globalAlpha = f.a;
@@ -235,7 +241,7 @@ drawCats(COUNTS);
   };
   // draw only while the hero is on screen and the tab is open, so the rest of the page stays light
   let seen = true;
-  const run = () => { cancelAnimationFrame(raf); raf = 0; if (seen && !document.hidden) tick(); };
+  const run = () => { cancelAnimationFrame(raf); raf = 0; last = 0; if (seen && !document.hidden) raf = requestAnimationFrame(tick); };
   size(); addEventListener("resize", size);
   document.addEventListener("visibilitychange", run);
   if ("IntersectionObserver" in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }).observe(c);
