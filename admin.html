@@ -64,7 +64,16 @@ dialog::backdrop{background:#0006}
 .ptc .cmp2>div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:14px;background:#fff}.ptc .cmp2 h4{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
 .ptc .tr{font-size:13px;color:var(--ink-2)}.ptc .usebox{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.ptc details{font-size:14px}.ptc pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 #rows select{width:175px;padding:7px 8px;font-size:14px}#rows td:nth-child(3){min-width:140px;max-width:200px}#rows td{padding:10px 6px}
-#rows td:last-child{min-width:150px}#rows td:last-child .btn{display:block;width:100%;margin:0 0 6px;white-space:nowrap}</style>
+#rows td:last-child{min-width:150px}#rows td:last-child .btn{display:block;width:100%;margin:0 0 6px;white-space:nowrap}
+.crm{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:20px;background:#ece9fb;color:var(--stamp)}
+.crm.warm{background:#fff3d6;color:#8a5a00}.crm.good{background:#e3f5e8;color:#1c6b36}.crm.cold{background:#f1f1f1;color:#666}.crm.bad{background:#fde8e6;color:#a1261b}
+#rows tr.notesrow td{background:var(--paper);padding:12px 14px 14px;min-width:0}
+#rows tr.notesrow td .btn{display:inline-block;width:auto;margin:0}
+.notes{display:grid;gap:8px;margin:0 0 12px;max-width:900px}.note{border-left:3px solid var(--rule);padding:4px 10px;background:var(--sheet);border-radius:0 6px 6px 0}
+.note .nmeta{font-size:12.5px;color:var(--ink-2)}.note .nbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;margin-top:2px}
+.nform{display:grid;grid-template-columns:200px minmax(220px,1fr) auto;gap:10px;align-items:start;max-width:900px}
+.nform textarea{width:100%;min-height:58px;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;resize:vertical}
+#rows .nform select{width:200px}@media(max-width:800px){.nform{grid-template-columns:1fr}}</style>
 <div class="wrap">
 <p style="text-align:right;margin:0"><button class="linkbtn" id="out">Դուրս գալ</button></p>
   <section id="login" class="page hidden">
@@ -99,6 +108,7 @@ dialog::backdrop{background:#0006}
     <div class="tools">
       <label>Որոնում<input type="text" id="q" placeholder="Անվանում, ՀՎՀՀ, էլ. փոստ"></label>
       <label>Կարգավիճակ<select id="fs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="paused">Դադարեցված</option><option value="expired">Ժամկետն անցել է</option><option value="check">Ստուգման կարիք (ՀՎՀՀ, կրկնվող)</option></select></label>
+      <label>Զրույցի վիճակ<select id="fcrm"><option value="">Բոլորը</option><option value="none">Առանց նշման</option></select></label>
       <button class="btn alt" id="csv">Ներբեռնել CSV</button>
     </div>
     <div class="tablewrap"><table>
@@ -150,6 +160,35 @@ dialog::backdrop{background:#0006}
 <script>
 const A = APP, $ = id => document.getElementById(id);
 let all = [], cur = null, payHist = {};
+// admin notes: what the client said and where the conversation stands (admin_notes table, admins only)
+let notesBy = {}, notesOk = false;
+const openNotes = new Set();
+const CRM = { contacted: ["Կապ ենք հաստատել", ""], callback: ["Զանգել ավելի ուշ", "warm"], thinking: ["Մտածում է", "warm"], will_pay: ["Կվճարի", "good"],
+  paid: ["Վճարել է", "good"], no_answer: ["Չի պատասխանում", "cold"], declined: ["Հրաժարվել է", "bad"] };
+const crmOf = s => ((notesBy[s.id] || []).find(n => n.status) || {}).status || "";
+const crmChip = st => CRM[st] ? `<span class="crm ${CRM[st][1]}">${CRM[st][0]}</span>` : "";
+async function loadNotes() {
+  const { data, error } = await sb.from("admin_notes").select("id,subscriber_id,body,status,created_at").order("created_at", { ascending: false });
+  notesOk = !error; notesBy = {};
+  (data || []).forEach(n => (notesBy[n.subscriber_id] = notesBy[n.subscriber_id] || []).push(n));
+}
+function notesBtn(s) {   // the row shows only this button; the notes open below the row
+  if (!notesOk) return "";
+  const n = (notesBy[s.id] || []).length;
+  return `<button class="btn alt" data-notes="${s.id}" aria-expanded="${openNotes.has(s.id)}">💬 Նշում${n ? ` (${n})` : ""}</button>`;
+}
+function notesRow(s) {
+  if (!notesOk) return "";
+  const ns = notesBy[s.id] || [], st = crmOf(s);
+  return `<tr class="notesrow" data-notesrow="${s.id}"${openNotes.has(s.id) ? "" : " hidden"}><td colspan="9">
+    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(n.created_at.slice(0, 10))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
+      <button class="linkbtn delbtn" data-ndel="${n.id}" data-nsub="${s.id}">ջնջել</button></div>${n.body ? `<div class="nbody">${esc(n.body)}</div>` : ""}</div>`).join("")
+      || `<span class="small muted">Նշումներ դեռ չկան։</span>`}</div>
+    <div class="nform"><label class="small">Զրույցի վիճակը<select data-nstatus="${s.id}"><option value="">—</option>${Object.entries(CRM).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v[0]}</option>`).join("")}</select></label>
+      <label class="small">Ինչ ասաց, ինչ պայմանավորվեցինք<textarea data-nbody="${s.id}" maxlength="2000" rows="2"></textarea></label>
+      <div style="padding-top:20px"><button class="btn" data-nsave="${s.id}">Պահել նշումը</button></div></div>
+  </td></tr>`;
+}
 // active and the latest payment was a 0-dram gift -> that gift record, else null
 const giftOf = s => { const p = (payHist[s.id] || [])[0]; return p && +p.amount === 0 && effective(s) === "active" ? p : null; };
 const show = id => ["login", "panel"].forEach(x => $(x).classList.toggle("hidden", x !== id));
@@ -251,6 +290,7 @@ async function load() {
   // payment history (the admin policy lets admins read it); a 0-dram entry is a gift
   const { data: pays } = await sb.from("payments").select("subscriber_id,amount,months,note,paid_at").order("paid_at", { ascending: false });
   payHist = {}; (pays || []).forEach(p => (payHist[p.subscriber_id] = payHist[p.subscriber_id] || []).push(p));
+  await loadNotes();
   all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers(); loadRefs();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
@@ -418,9 +458,11 @@ function tinBadge(s) {
 }
 
 function draw() {
-  const q = $("q").value.trim().toLowerCase(), fs = $("fs").value;
+  const q = $("q").value.trim().toLowerCase(), fs = $("fs").value, fc = $("fcrm").value;
+  const noteText = s => (notesBy[s.id] || []).map(n => n.body).join(" ");
   const needsCheck = s => ["notfound", "mismatch"].includes(s.tin_status) || !!s.dup_of;
-  const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!q || [s.company, s.full_name, s.tin, s.email, s.phone].join(" ").toLowerCase().includes(q)));
+  const list = all.filter(s => (!fs || (fs === "check" ? needsCheck(s) : effective(s) === fs)) && (!fc || (fc === "none" ? !(notesBy[s.id] || []).length : crmOf(s) === fc))
+    && (!q || [s.company, s.full_name, s.tin, s.email, s.phone, noteText(s)].join(" ").toLowerCase().includes(q)));
   const cnt = st => all.filter(s => effective(s) === st).length;
   const mrr = all.filter(s => effective(s) === "active" && !giftOf(s)).reduce((a, s) => a + (isYearly(s.plan) ? priceOf(s.plan, s) / 12 : priceOf(s.plan, s)), 0);
   $("kpis").innerHTML = [["Բոլորը", all.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Ստուգման կարիք", all.filter(needsCheck).length], ["Մեկնարկային գնով", all.filter(s => s.launch).length + " / " + (A.LAUNCH_SEATS || 50)], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
@@ -439,7 +481,7 @@ function draw() {
       <td><span class="status ${e}">${statusLabel(e)}</span>${giftOf(s) ? `<br><span class="small giftb" title="${esc(giftOf(s).note || "")}">🎁 Նվեր</span>` : ""}</td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
       <td class="small">${fmtDate(s.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
-      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button> <button class="btn alt" data-gift="${s.id}">🎁 Նվեր</button>
+      <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button> <button class="btn alt" data-gift="${s.id}">🎁 Նվեր</button> ${notesBtn(s)}
         ${(payHist[s.id] || []).length ? `<button class="linkbtn" data-hist="${s.id}" aria-expanded="false">Պատմություն (${payHist[s.id].length})</button>
         <div class="small" data-histbox="${s.id}" hidden>${payHist[s.id].map(p => `<div>${fmtDate(p.paid_at.slice(0, 10))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
         ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
@@ -450,12 +492,36 @@ function draw() {
           <input type="email" data-delmail="${s.id}" autocomplete="off" aria-label="Բաժանորդի էլ. հասցեն">
           <button class="btn danger" data-delgo="${s.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-delno="${s.id}">Չեղարկել</button>
         </div></td>
-    </tr>`;
+    </tr>${notesRow(s)}`;
   }).join("") || `<tr><td colspan="9" class="muted">Բաժանորդներ չկան</td></tr>`;
 }
 
 $("rows").addEventListener("click", async e => {
   const d = e.target.dataset;
+  if (d.notes) {
+    const r = document.querySelector(`[data-notesrow="${d.notes}"]`); r.hidden = !r.hidden;
+    r.hidden ? openNotes.delete(d.notes) : openNotes.add(d.notes); e.target.setAttribute("aria-expanded", String(!r.hidden));
+    if (!r.hidden) r.querySelector("textarea").focus();
+    return;
+  }
+  if (d.nsave) {
+    const body = document.querySelector(`[data-nbody="${d.nsave}"]`).value.trim(), st = document.querySelector(`[data-nstatus="${d.nsave}"]`).value;
+    const was = crmOf(all.find(x => x.id === d.nsave));
+    if (!body && st === was) return say($("mmsg"), "Գրեք նշումը կամ փոխեք զրույցի վիճակը։", "err");
+    e.target.disabled = true;
+    const { error } = await sb.from("admin_notes").insert({ subscriber_id: d.nsave, body, status: st || null });
+    e.target.disabled = false;
+    if (error) return say($("mmsg"), error.message, "err");
+    openNotes.add(d.nsave); await loadNotes(); draw(); say($("mmsg"), "Նշումը պահված է։", "ok");
+    return;
+  }
+  if (d.ndel) {   // two clicks: the first asks, the second deletes
+    if (!d.armed) { e.target.dataset.armed = "1"; e.target.textContent = "Ջնջե՞լ, սեղմեք նորից"; return; }
+    const { error } = await sb.from("admin_notes").delete().eq("id", +d.ndel);
+    if (error) return say($("mmsg"), error.message, "err");
+    await loadNotes(); draw(); say($("mmsg"), "Նշումը ջնջված է։", "ok");
+    return;
+  }
   if (d.del || d.delno) { const box = document.querySelector(`[data-delbox="${d.del || d.delno}"]`); box.hidden = !!d.delno; if (d.del) box.querySelector("input").focus(); return; }
   if (d.delgo) {
     const s = all.find(x => x.id === d.delgo), typed = document.querySelector(`[data-delmail="${d.delgo}"]`).value.trim();
@@ -517,7 +583,8 @@ $("msgs").addEventListener("click", async e => {
   const id = e.target.dataset.done; if (!id) return;
   await sb.rpc("admin_contact_done", { p_id: +id, p_done: e.target.dataset.v === "true" }); loadMsgs();
 });
-$("q").oninput = draw; $("fs").onchange = draw;
+$("q").oninput = draw; $("fs").onchange = draw; $("fcrm").onchange = draw;
+$("fcrm").insertAdjacentHTML("beforeend", Object.entries(CRM).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(""));
 $("csv").onclick = () => {
   const head = ["company", "full_name", "tin", "tin_status", "registry_name", "dup_of", "launch", "email", "phone", "plan", "lang", "status", "paid_until", "trial_until", "categories", "created_at"];
   const rows = all.map(s => head.map(h => `"${String(h === "status" ? effective(s) : Array.isArray(s[h]) ? s[h].join(";") : s[h] ?? "").replace(/"/g, '""')}"`).join(","));
