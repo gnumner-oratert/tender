@@ -147,6 +147,15 @@ dialog::backdrop{background:#0006}
   </form>
 </dialog>
 
+<dialog id="dlgPick">
+  <form id="pickf" method="dialog">
+    <h2 id="pickTitle">Թեմաներ</h2>
+    <p class="small muted" id="pickHint"></p>
+    <div id="pickList" style="display:grid;gap:4px;max-height:52vh;overflow:auto;margin:8px 0 12px"></div>
+    <div class="msg" id="pickMsg" role="status"></div>
+    <div style="display:flex;gap:10px"><button class="btn accent" value="ok">Պահել</button><button class="btn alt" value="cancel" formnovalidate>Հետո</button></div>
+  </form>
+</dialog>
 <dialog id="dlgGift">
   <form id="giftf" method="dialog">
     <h2 id="giftTitle">Նվեր</h2>
@@ -167,6 +176,44 @@ const CRM = { contacted: ["Կապ ենք հաստատել", ""], callback: ["Զ�
   paid: ["Վճարել է", "good"], no_answer: ["Չի պատասխանում", "cold"], declined: ["Հրաժարվել է", "bad"] };
 const crmOf = s => ((notesBy[s.id] || []).find(n => n.status) || {}).status || "";
 const crmChip = st => CRM[st] ? `<span class="crm ${CRM[st][1]}">${CRM[st][0]}</span>` : "";
+// what each plan receives: Accountant -> legal changes by topic; Consultant -> clients' tenders + legal changes; Supplier -> tenders by sector
+const LEGAL_TOPICS = [["tax", "Հարկեր"], ["labor", "Աշխատանքային"], ["social", "Սոցիալական վճարներ"], ["socexp", "Սոցիալական ծախսերի փոխհատուցում"],
+  ["edu", "Կրթական հաստատություններ"], ["accounting", "Հաշվապահություն և հաշվետվություն"], ["customs", "Մաքսային"], ["procurement", "Գնումներ"], ["business", "Բիզնես և լիցենզիաներ"]];
+const LEGAL_NAME = Object.fromEntries(LEGAL_TOPICS);
+const family = p => isAcc(p) ? "acc" : isConsult(p) ? "consult" : isWatch(p) ? "watch" : "supplier";
+const topicsOf = s => s.legal_topics && s.legal_topics.length ? s.legal_topics : LEGAL_TOPICS.map(t => t[0]);
+let pick = null;   // { s, mode: "topics" | "cats" }
+function openPick(s, mode, why) {
+  pick = { s, mode };
+  const topics = mode === "topics";
+  $("pickTitle").textContent = (topics ? "Թեմաներ՝ " : "Ոլորտներ՝ ") + (s.company || s.email);
+  $("pickHint").textContent = (why ? why + " " : "") + (topics
+    ? "Բաժանորդը կստանա օրենսդրական փոփոխությունները միայն ընտրված թեմաներով։"
+    : "Բաժանորդը կստանա մրցույթների ծանուցումներն ընտրված ոլորտներով։");
+  checkboxes($("pickList"), topics ? LEGAL_TOPICS : A.CATEGORIES, "pk", topics ? topicsOf(s) : (s.categories || []));
+  $("pickMsg").textContent = ""; $("pickMsg").className = "msg";
+  $("dlgPick").showModal();
+}
+$("pickf").addEventListener("submit", async e => {
+  if (e.submitter && e.submitter.value !== "ok") return;
+  e.preventDefault();
+  const vals = checked($("pickf"), "pk"), { s, mode } = pick;
+  if (!vals.length) return say($("pickMsg"), mode === "topics" ? "Ընտրեք առնվազն մեկ թեմա։" : "Ընտրեք առնվազն մեկ ոլորտ։", "err");
+  const { error } = mode === "topics"
+    ? await sb.rpc("admin_set_legal_topics", { p_subscriber: s.id, p_topics: vals })
+    : await sb.rpc("admin_set_categories", { p_subscriber: s.id, p_categories: vals });
+  if (error) return say($("pickMsg"), error.message, "err");
+  $("dlgPick").close("done");
+  say($("mmsg"), `${s.company || s.email}՝ ${mode === "topics" ? "թեմաները" : "ոլորտները"} պահված են։`, "ok"); load();
+});
+function scopeCell(s) {   // the sectors column: what this subscriber actually receives, with a way to change it
+  const f = family(s.plan), cats = (s.categories || []).map(catName).map(esc).join(", ");
+  const mine = topicsOf(s), tops = LEGAL_TOPICS.filter(t => mine.includes(t[0])).map(t => esc(t[1])).join(", ");
+  if (f === "acc") return `<span title="Օրենսդրական փոփոխություններ">⚖️ ${tops}</span><br><button class="linkbtn" data-pick="topics" data-sid="${s.id}">Փոխել թեմաները</button>`;
+  if (f === "consult") return `${cats}<br><span title="Օրենսդրական փոփոխություններ">⚖️ ${tops}</span><br><button class="linkbtn" data-pick="topics" data-sid="${s.id}">Փոխել թեմաները</button>`;
+  if (f === "supplier") return `${cats || '<span style="color:var(--flag)">Ոլորտ ընտրված չէ</span>'}<br><button class="linkbtn" data-pick="cats" data-sid="${s.id}">Փոխել ոլորտները</button>`;
+  return cats;
+}
 async function loadNotes() {
   const { data, error } = await sb.from("admin_notes").select("id,subscriber_id,body,status,created_at").order("created_at", { ascending: false });
   notesOk = !error; notesBy = {};
@@ -475,7 +522,7 @@ function draw() {
         ${s.dup_of ? `<br><span class="small" style="color:var(--flag)">Կրկնվող (${({ tin: "ՀՎՀՀ", phone: "հեռախոս", email: "էլ. հասցե" })[s.dup_of] || s.dup_of})՝ առանց փորձաշրջանի</span>` : ""}
         ${s.launch ? `<br><span class="small" style="color:var(--stamp)">Մեկնարկային գին մինչև ${fmtDate(s.launch_until)}</span>` : ""}</td>
       <td>${s.full_name ? `<b>${esc(s.full_name)}</b><br>` : ""}${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
-      <td class="small">${(s.categories || []).map(catName).map(esc).join(", ")}</td>
+      <td class="small">${scopeCell(s)}</td>
       <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","acc","acc_y","consult","consult_y","consult_pro","consult_pro_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span>${giftOf(s) ? `<br><span class="small giftb" title="${esc(giftOf(s).note || "")}">🎁 Նվեր</span>` : ""}</td>
@@ -498,6 +545,7 @@ function draw() {
 
 $("rows").addEventListener("click", async e => {
   const d = e.target.dataset;
+  if (d.pick) { openPick(all.find(x => x.id === d.sid), d.pick); return; }
   if (d.notes) {
     const r = document.querySelector(`[data-notesrow="${d.notes}"]`); r.hidden = !r.hidden;
     r.hidden ? openNotes.delete(d.notes) : openNotes.add(d.notes); e.target.setAttribute("aria-expanded", String(!r.hidden));
@@ -576,8 +624,15 @@ $("dlg").addEventListener("close", async () => {
 });
 $("rows").addEventListener("change", async e => {
   const id = e.target.dataset.plan; if (!id) return;
-  const { error } = await sb.rpc("admin_set_plan", { p_subscriber: id, p_plan: e.target.value });
-  say($("mmsg"), error ? error.message : "Փաթեթը փոխված է։", error ? "err" : "ok"); load();
+  const s = all.find(x => x.id === id), was = family(s.plan), plan = e.target.value, now = family(plan);
+  const { error } = await sb.rpc("admin_set_plan", { p_subscriber: id, p_plan: plan });
+  say($("mmsg"), error ? error.message : "Փաթեթը փոխված է։", error ? "err" : "ok");
+  if (error) return load();
+  await load();
+  const fresh = all.find(x => x.id === id) || Object.assign({}, s, { plan });
+  // a different kind of plan receives different things: ask right away what this subscriber should get
+  if (now !== was && (now === "acc" || now === "consult")) openPick(fresh, "topics", `Փաթեթը փոխվեց՝ «${pkgName(plan)}»։`);
+  else if (now !== was && now === "supplier") openPick(fresh, "cats", `Փաթեթը փոխվեց՝ «${pkgName(plan)}»։`);
 });
 $("msgs").addEventListener("click", async e => {
   const id = e.target.dataset.done; if (!id) return;
