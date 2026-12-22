@@ -119,9 +119,9 @@ const KIND = Object.fromEntries(A.KINDS);
 const L = (n, k) => (LANG !== "hy" && n.tr && n.tr[LANG] && n.tr[LANG][k]) || n[k];
 const list = (n, k) => { const v = L(n, k); return Array.isArray(v) ? v.filter(Boolean) : []; };
 const amd = n => n ? fmtNum(n) + " դրամ" : "—";
-const SUGG = ["Կանխավճար նախատեսվա՞ծ է", "Ինչ փաստաթղթեր են պետք հայտի հետ",
-  "Որտեղ և երբ պետք է մատակարարել", "Պահանջվո՞ւմ է նմուշ կամ երաշխիք",
-  "Ինչ տույժեր կան ուշացման համար"];
+const SUGG = ["Կանխավճար նախատեսվա՞ծ է", "Ի՞նչ փաստաթղթեր են պետք հայտի հետ",
+  "Որտե՞ղ և ե՞րբ պետք է մատակարարել", "Պահանջվո՞ւմ է նմուշ կամ երաշխիք",
+  "Ի՞նչ տույժեր կան ուշացման համար"];
 let LEFT = null;
 
 async function start() {
