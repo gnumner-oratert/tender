@@ -88,6 +88,7 @@ dialog::backdrop{background:#0006}
   <section id="panel" class="page hidden">
     <div class="tabs" role="tablist" aria-label="Բաժիններ">
       <button class="tab" role="tab" type="button" data-atab="clients" aria-selected="true">Հաճախորդներ <span class="tbadge" id="bClients" hidden></span></button>
+      <button class="tab" role="tab" type="button" data-atab="buyers" aria-selected="false">Պատվիրատուներ <span class="tbadge" id="bBuyers" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="payments" aria-selected="false">Վճարումներ <span class="tbadge" id="bPays" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="private" aria-selected="false">Մասնավոր մրցույթներ <span class="tbadge" id="ptBadge" hidden></span></button>
       <button class="tab" role="tab" type="button" data-atab="referrals" aria-selected="false">Ուղեգրումներ <span class="tbadge" id="bRefs" hidden></span></button>
@@ -99,9 +100,6 @@ dialog::backdrop{background:#0006}
       <label class="chk" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="ptAll"><span>Ցույց տալ նաև որոշվածները</span></label></p>
     <div id="pts"></div>
     <div class="msg" id="ptmsg" role="status"></div>
-    <h2 style="margin:28px 0 6px;font-size:24px">Պատվիրատուներ <span class="small muted" id="byN"></span></h2>
-    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Պայմանագրեր</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
-    <div class="msg" id="bymsg" role="status"></div>
     </div>
     <div data-apane="clients">
     <div class="kpis" id="kpis"></div>
@@ -116,6 +114,12 @@ dialog::backdrop{background:#0006}
       <tbody id="rows"></tbody>
     </table></div>
     <div class="msg" id="mmsg" role="status" style="margin-top:12px"></div>
+    </div>
+    <div data-apane="buyers" hidden>
+    <h2 style="margin:8px 0 6px;font-size:24px">Պատվիրատուներ <span class="small muted" id="byN"></span></h2>
+    <p class="small muted" style="margin:0 0 10px">Պատվիրատուների հաշիվներ՝ մասնավոր մրցույթներ և «Պայմանագրերի վերահսկում»։</p>
+    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Պայմանագրեր</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
+    <div class="msg" id="bymsg" role="status"></div>
     </div>
     <div data-apane="payments" hidden>
     <h2 style="margin:8px 0 6px;font-size:24px">«Վճարել եմ» հայտեր</h2>
@@ -306,17 +310,18 @@ const fmtTime = iso => new Date(iso).toLocaleTimeString("hy-AM", { timeZone: "As
 // "not looked at yet": per tab, the time this browser last opened it; counts what arrived after that
 const SEEN_KEY = t => "adm_seen_" + t;
 const seenAt = {}, prevSeen = {};
-for (const t of ["clients", "messages"]) {
+for (const t of ["clients", "messages", "buyers"]) {
   let v = null; try { v = localStorage.getItem(SEEN_KEY(t)); } catch (e) {}
   if (!v) { v = new Date().toISOString(); try { localStorage.setItem(SEEN_KEY(t), v); } catch (e) {} }
   seenAt[t] = prevSeen[t] = v;
 }
 const isNew = (t, iso) => !!prevSeen[t] && iso > prevSeen[t];
-let msgsData = [];
+let msgsData = [], buyersData = [];
 function badge(id, n) { const b = $(id); if (!b) return; b.textContent = n; b.hidden = !n; }
 function refreshBadges() {
   badge("bClients", (all || []).filter(s => s.created_at > seenAt.clients).length);
   badge("bMsgs", msgsData.filter(m => !m.done && m.created_at > seenAt.messages).length);
+  badge("bBuyers", buyersData.filter(b => b.created_at > seenAt.buyers).length);
 }
 function markSeen(t) {
   if (!(t in seenAt)) return;
@@ -385,7 +390,6 @@ function textBlock(t) {
       <label class="chk"><input type="radio" name="use-${t.id}" value="0" ${t.status === "approved" && !t.use_edit ? "checked" : ""}><span>Պատվիրատուի բնօրինակը</span></label></div>` : ""}`;
 }
 // buyer accounts: block / unblock / delete
-let buyersData = [];
 async function loadBuyers() {
   const [{ data: b, error }, { data: t }, { data: cs }] = await Promise.all([
     sb.from("buyers").select("*").order("created_at", { ascending: false }),
@@ -409,6 +413,7 @@ async function loadBuyers() {
         <input type="email" data-bdelmail="${b.id}" autocomplete="off" aria-label="Պատվիրատուի էլ. հասցեն">
         <button class="btn danger" data-bdelgo="${b.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-bdelno="${b.id}">Չեղարկել</button>
       </div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Պատվիրատուներ դեռ չկան</td></tr>`;
+  refreshBadges();
 }
 // «Պայմանագրեր» (contracts.html): trial / paid-until per buyer, payment by bank transfer
 function ctrCell(b, c) {
