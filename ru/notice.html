@@ -116,6 +116,9 @@
 const A = APP, $ = id => document.getElementById(id);
 const KEY = qs("k");
 const KIND = Object.fromEntries(A.KINDS);
+// region of the notice (scripts/regions.py in the backend): "" = not clear, null = stored before regions were added
+const REG = {"yerevan": "Ереван", "aragatsotn": "Арагацотн", "ararat": "Арарат", "armavir": "Армавир", "gegharkunik": "Гегаркуник", "kotayk": "Котайк", "lori": "Лори", "shirak": "Ширак", "syunik": "Сюник", "tavush": "Тавуш", "vayots_dzor": "Вайоц Дзор"};
+const regName = r => r == null ? "" : (REG[r] || "регион не указан");
 const L = (n, k) => (LANG !== "hy" && n.tr && n.tr[LANG] && n.tr[LANG][k]) || n[k];
 const list = (n, k) => { const v = L(n, k); return Array.isArray(v) ? v.filter(Boolean) : []; };
 const amd = n => n ? fmtNum(n) + " драм" : "—";
@@ -129,7 +132,7 @@ async function start() {
   if (!KEY) return say($("gate"), "Ссылка неполная. Откройте её из уведомления.", "err");
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.href = "account.html?next=notice&k=" + encodeURIComponent(KEY); return; }
-  const { data: n, error } = await sb.from("notices").select("key,day,kind,code,subj,cust,dl,url,price,v,note,sum,req,docs,traps,tr,hint").eq("key", KEY).maybeSingle();
+  const { data: n, error } = await sb.from("notices").select("key,day,kind,code,subj,cust,dl,url,price,v,note,sum,req,docs,traps,tr,hint,reg").eq("key", KEY).maybeSingle();
   if (error) return say($("gate"), error.message, "err");
   if (!n) return say($("gate"), "Объявление не найдено. Подробности доступны при активной подписке или пробном периоде, для объявлений за последние 45 дней.", "err");
   render(n); $("view").classList.remove("hidden"); checklist();
@@ -174,7 +177,7 @@ function render(n) {
   document.title = n.subj + " — GnumnerAI";
   $("kind").textContent = KIND[n.kind] || ""; $("code").textContent = n.code || "";
   $("subj").textContent = L(n, "subj");
-  $("cust").innerHTML = esc(n.cust) + (n.cust ? ` · <a class="small" href="tools.html?${new URLSearchParams({ buyer: n.cust })}">Профиль заказчика</a>` : "");
+  $("cust").innerHTML = esc(n.cust) + (regName(n.reg) ? ` · <span style="white-space:nowrap">📍 ${esc(regName(n.reg))}</span>` : "") + (n.cust ? ` · <a class="small" href="tools.html?${new URLSearchParams({ buyer: n.cust })}">Профиль заказчика</a>` : "");
   calLine(n);
   $("facts").innerHTML = `<div>Срок подачи заявок<b>${esc(n.dl || "—")}</b></div>` +
     (n.price ? `<div>Сметная стоимость<b>${amd(n.price)}</b></div>` : "") +
