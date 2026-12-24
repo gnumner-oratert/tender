@@ -117,9 +117,16 @@ dialog::backdrop{background:#0006}
     </div>
     <div data-apane="buyers" hidden>
     <h2 style="margin:8px 0 6px;font-size:24px">Պատվիրատուներ <span class="small muted" id="byN"></span></h2>
-    <p class="small muted" style="margin:0 0 10px">Պատվիրատուների հաշիվներ՝ մասնավոր մրցույթներ և «Պայմանագրերի վերահսկում»։</p>
-    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Պայմանագրեր</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
-    <div class="msg" id="bymsg" role="status"></div>
+    <p class="small muted" style="margin:0 0 10px">Պատվիրատուների հաշիվներ՝ մասնավոր մրցույթներ և «Պայմանագրերի վերահսկում»։ Կարգավիճակը, վճարումը և նվերը վերաբերում են «Պայմանագրերի վերահսկում»-ին։</p>
+    <div class="kpis" id="bkpis"></div>
+    <div class="tools">
+      <label>Որոնում<input type="text" id="bq" placeholder="Անվանում, ՀՎՀՀ, էլ. փոստ"></label>
+      <label>Կարգավիճակ<select id="bfs"><option value="">Բոլորը</option><option value="trial">Փորձաշրջան</option><option value="active">Ակտիվ</option><option value="expired">Ժամկետն անցել է</option><option value="unused">Չի սկսել</option><option value="check">Ստուգման կարիք (ՀՎՀՀ)</option></select></label>
+      <label>Զրույցի վիճակ<select id="bfcrm"><option value="">Բոլորը</option><option value="none">Առանց նշման</option></select></label>
+      <button class="btn alt" id="bcsv">Ներբեռնել CSV</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Պայմանագրեր</th><th>Կարգավիճակ</th><th>Մինչև</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
+    <div class="msg" id="bymsg" role="status" style="margin-top:12px"></div>
     </div>
     <div data-apane="payments" hidden>
     <h2 style="margin:8px 0 6px;font-size:24px">«Վճարել եմ» հայտեր</h2>
@@ -158,6 +165,16 @@ dialog::backdrop{background:#0006}
     <div id="pickList" style="display:grid;gap:4px;max-height:52vh;overflow:auto;margin:8px 0 12px"></div>
     <div class="msg" id="pickMsg" role="status"></div>
     <div style="display:flex;gap:10px"><button class="btn accent" value="ok">Պահել</button><button class="btn alt" value="cancel" formnovalidate>Հետո</button></div>
+  </form>
+</dialog>
+<dialog id="dlgB">
+  <form id="bpayf" method="dialog">
+    <h2 id="bdlgTitle">Վճարում</h2>
+    <p class="small muted" id="bdlgHint"></p>
+    <label>Ժամկետ<select name="months"><option value="1">1 ամիս</option><option value="2">2 ամիս</option><option value="3">3 ամիս</option><option value="6">6 ամիս</option><option value="12">12 ամիս</option></select></label>
+    <label id="bdlgAmt">Գումար (դրամ)<input type="number" name="amount" min="0" required></label>
+    <label>Նշում<input type="text" name="note" maxlength="200"></label>
+    <div style="display:flex;gap:10px"><button class="btn accent" value="ok" id="bdlgOk">Հաստատել</button><button class="btn alt" value="cancel" formnovalidate>Չեղարկել</button></div>
   </form>
 </dialog>
 <dialog id="dlgGift">
@@ -389,55 +406,156 @@ function textBlock(t) {
       <label class="chk"><input type="radio" name="use-${t.id}" value="1" ${t.status === "approved" && !t.use_edit ? "" : "checked"}><span>AI-ի տարբերակը (երեք լեզվով)</span></label>
       <label class="chk"><input type="radio" name="use-${t.id}" value="0" ${t.status === "approved" && !t.use_edit ? "checked" : ""}><span>Պատվիրատուի բնօրինակը</span></label></div>` : ""}`;
 }
-// buyer accounts: block / unblock / delete
+// buyer accounts («Պատվիրատուներ» tab): the tools of «Հաճախորդներ» for «Պայմանագրերի վերահսկում» - payment, +7 days, gift,
+// notes with the conversation state, payment history, "the tax ID is correct" - plus block / delete
+const B_PRICE = 4900;   // the price buyers see on contracts.html (CTR_PRICE)
+const B_ST = { trial: "Փորձաշրջան", active: "Ակտիվ", expired: "Ժամկետն անցել է", unused: "Չի սկսել" };
+let bCtr = {}, bCnt = {}, bPays = {}, bNotesBy = {}, bNotesOk = false, bCur = null, bMode = "pay";
+const bOpenNotes = new Set();
+const bToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
+function bEff(b) {
+  const t = bToday();
+  if (b.ctr_paid_until && b.ctr_paid_until >= t) return "active";
+  if (b.ctr_trial_until && b.ctr_trial_until >= t) return "trial";
+  return b.ctr_paid_until || b.ctr_trial_until ? "expired" : "unused";
+}
+const bUntil = b => bEff(b) === "trial" ? b.ctr_trial_until : (b.ctr_paid_until || b.ctr_trial_until);
+const bGift = b => { const p = (bPays[b.id] || [])[0]; return p && +p.amount === 0 && bEff(b) === "active" ? p : null; };
+const bCrm = b => ((bNotesBy[b.id] || []).find(n => n.status) || {}).status || "";
+const bCheck = b => ["notfound", "mismatch"].includes(b.tin_status);
 async function loadBuyers() {
-  const [{ data: b, error }, { data: t }, { data: cs }] = await Promise.all([
+  const [{ data: b, error }, { data: t }, { data: cs }, { data: ps }, nr] = await Promise.all([
     sb.from("buyers").select("*").order("created_at", { ascending: false }),
     sb.from("private_tenders").select("buyer_id,status").not("buyer_id", "is", null),
-    sb.rpc("admin_buyers_ctr_stats")]);
-  const ctr = Object.fromEntries((cs || []).map(x => [x.buyer_id, x]));
+    sb.rpc("admin_buyers_ctr_stats"), sb.rpc("admin_buyer_payments"),
+    sb.from("admin_buyer_notes").select("id,buyer_id,body,status,created_at").order("created_at", { ascending: false })]);
   if (error) return say($("bymsg"), error.message, "err");
   buyersData = b || [];
-  const cnt = {}; (t || []).forEach(x => { const c = cnt[x.buyer_id] ||= { all: 0, ok: 0 }; c.all++; if (x.status === "approved") c.ok++; });
+  bCtr = Object.fromEntries((cs || []).map(x => [x.buyer_id, x]));
+  bCnt = {}; (t || []).forEach(x => { const c = bCnt[x.buyer_id] ||= { all: 0, ok: 0 }; c.all++; if (x.status === "approved") c.ok++; });
+  bPays = {}; (ps || []).forEach(p => (bPays[p.buyer_id] ||= []).push(p));
+  bNotesOk = !nr.error; bNotesBy = {}; (nr.data || []).forEach(n => (bNotesBy[n.buyer_id] ||= []).push(n));
+  drawBuyers(); refreshBadges();
+}
+function bNotesRow(b) {
+  if (!bNotesOk) return "";
+  const ns = bNotesBy[b.id] || [], st = bCrm(b);
+  return `<tr class="notesrow" data-bnotesrow="${b.id}"${bOpenNotes.has(b.id) ? "" : " hidden"}><td colspan="8">
+    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(n.created_at.slice(0, 10))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
+      <button class="linkbtn delbtn" data-bndel="${n.id}">ջնջել</button></div>${n.body ? `<div class="nbody">${esc(n.body)}</div>` : ""}</div>`).join("")
+      || `<span class="small muted">Նշումներ դեռ չկան։</span>`}</div>
+    <div class="nform"><label class="small">Զրույցի վիճակը<select data-bnstatus="${b.id}"><option value="">—</option>${Object.entries(CRM).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v[0]}</option>`).join("")}</select></label>
+      <label class="small">Ինչ ասաց, ինչ պայմանավորվեցինք<textarea data-bnbody="${b.id}" maxlength="2000" rows="2"></textarea></label>
+      <div style="padding-top:20px"><button class="btn" data-bnsave="${b.id}">Պահել նշումը</button></div></div>
+  </td></tr>`;
+}
+function drawBuyers() {
+  const q = $("bq").value.trim().toLowerCase(), fs = $("bfs").value, fc = $("bfcrm").value;
+  const noteText = b => (bNotesBy[b.id] || []).map(n => n.body).join(" ");
+  const list = buyersData.filter(b => (!fs || (fs === "check" ? bCheck(b) : bEff(b) === fs)) && (!fc || (fc === "none" ? !(bNotesBy[b.id] || []).length : bCrm(b) === fc))
+    && (!q || [b.company, b.contact_name, b.tin, b.email, b.phone, b.registry_name, noteText(b)].join(" ").toLowerCase().includes(q)));
+  const cnt = st => buyersData.filter(b => bEff(b) === st).length;
+  const mrr = buyersData.filter(b => bEff(b) === "active" && !bGift(b)).reduce((a, b) => { const p = (bPays[b.id] || []).find(x => +x.amount > 0); return a + (p ? p.amount / p.months : B_PRICE); }, 0);
   $("byN").textContent = `· ${buyersData.length}`;
-  $("buyers").innerHTML = buyersData.map(b => `<tr>
-    <td><b>${esc(b.company)}</b><br><span class="small">ՀՎՀՀ ${esc(b.tin)} · ${b.tin_status === "ok" ? "✓ ռեգիստրում" : esc(b.tin_status)}</span>${b.blocked ? `<br><span class="newtag">Արգելափակված</span>` : ""}</td>
-    <td>${esc(b.contact_name)}<br><span class="small">${esc(b.email)}<br>${esc(b.phone)}</span></td>
-    <td class="small">${(cnt[b.id] || {}).all || 0} (հրապարակված՝ ${(cnt[b.id] || {}).ok || 0})</td>
-    <td class="small">${ctrCell(b, ctr[b.id])}</td>
-    <td class="small">${fmtDate(b.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(b.created_at)}</span></td>
-    <td><button class="linkbtn" data-bblock="${b.id}" data-v="${!b.blocked}">${b.blocked ? "Ապաարգելափակել" : "Արգելափակել"}</button>
+  $("bkpis").innerHTML = [["Բոլորը", buyersData.length], ["Փորձաշրջան", cnt("trial")], ["Ակտիվ", cnt("active")], ["Ժամկետն անցած", cnt("expired")], ["Չի սկսել", cnt("unused")], ["Ստուգման կարիք", buyersData.filter(bCheck).length], ["Ամսական եկամուտ", amd(Math.round(mrr))]]
+    .map(([l, v]) => `<div class="card"><span class="muted small">${l}</span><b>${v}</b></div>`).join("");
+  $("buyers").innerHTML = list.map(b => {
+    const e = bEff(b), c = bCtr[b.id], n = (bNotesBy[b.id] || []).length, h = bPays[b.id] || [];
+    return `<tr>
+    <td><b>${esc(b.company)}</b><br><span class="muted small">ՀՎՀՀ ${esc(b.tin)}</span> ${tinBadge(b)}
+      ${b.registry_name ? `<br><span class="small">Ռեգիստր՝ ${esc(b.registry_name)}</span>` : ""}${b.blocked ? `<br><span class="newtag">Արգելափակված</span>` : ""}</td>
+    <td>${b.contact_name ? `<b>${esc(b.contact_name)}</b><br>` : ""}${esc(b.email)}<br><span class="muted small">${esc(b.phone)}</span></td>
+    <td class="small">${(bCnt[b.id] || {}).all || 0} (հրապարակված՝ ${(bCnt[b.id] || {}).ok || 0})</td>
+    <td class="small">${c ? `${c.contracts} պայմանագիր, ${c.deliveries} մատակարարում${c.late ? `,<br><b style="color:var(--flag)">${c.late} ուշացած</b>` : ""}` : `<span class="muted">—</span>`}</td>
+    <td><span class="status ${e}">${B_ST[e]}</span>${bGift(b) ? `<br><span class="small giftb" title="${esc(bGift(b).note || "")}">🎁 Նվեր</span>` : ""}</td>
+    <td>${bUntil(b) ? fmtDate(bUntil(b)) : "—"}</td>
+    <td class="small">${fmtDate(b.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(b.created_at)}</span>${isNew("buyers", b.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
+    <td><button class="btn" data-bpay="${b.id}">Վճարում</button> <button class="btn alt" data-btrial="${b.id}">+7 օր</button> <button class="btn alt" data-bgift="${b.id}">🎁 Նվեր</button>
+      ${bNotesOk ? `<button class="btn alt" data-bnotes="${b.id}" aria-expanded="${bOpenNotes.has(b.id)}">💬 Նշում${n ? ` (${n})` : ""}</button>` : ""}
+      ${h.length ? `<button class="linkbtn" data-bhist="${b.id}" aria-expanded="false">Պատմություն (${h.length})</button>
+      <div class="small" data-bhistbox="${b.id}" hidden>${h.map(p => `<div>${fmtDate(p.paid_at.slice(0, 10))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս · մինչև ${fmtDate(p.until)}${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
+      ${["notfound", "mismatch", "pending"].includes(b.tin_status) ? `<button class="btn alt" data-btinok="${b.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
+      ${b.ctr_paid_until ? `<button class="linkbtn" data-bpaid="${b.id}" data-m="0">Հանել վճարումը</button>` : ""}
+      <button class="linkbtn" data-bblock="${b.id}" data-v="${!b.blocked}">${b.blocked ? "Ապաարգելափակել" : "Արգելափակել"}</button>
       <button class="linkbtn delbtn" data-bdel="${b.id}">Հեռացնել</button>
       <div class="delbox" data-bdelbox="${b.id}" hidden>
         <span class="small">Հաշիվը կջնջվի ընդմիշտ (նրա մրցույթները կմնան)։ Հաստատելու համար գրեք էլ. հասցեն՝ <b>${esc(b.email)}</b></span>
         <input type="email" data-bdelmail="${b.id}" autocomplete="off" aria-label="Պատվիրատուի էլ. հասցեն">
         <button class="btn danger" data-bdelgo="${b.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-bdelno="${b.id}">Չեղարկել</button>
-      </div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Պատվիրատուներ դեռ չկան</td></tr>`;
-  refreshBadges();
+      </div></td></tr>${bNotesRow(b)}`;
+  }).join("") || `<tr><td colspan="8" class="muted">${buyersData.length ? "Ըստ ֆիլտրի պատվիրատուներ չկան" : "Պատվիրատուներ դեռ չկան"}</td></tr>`;
 }
-// «Պայմանագրեր» (contracts.html): trial / paid-until per buyer, payment by bank transfer
-function ctrCell(b, c) {
-  const t = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
-  const paid = b.ctr_paid_until && b.ctr_paid_until >= t, trial = b.ctr_trial_until && b.ctr_trial_until >= t;
-  const st = paid ? `<b style="color:var(--ok)">վճարված՝ մինչև ${fmtDate(b.ctr_paid_until)}</b>`
-    : trial ? `փորձաշրջան՝ մինչև ${fmtDate(b.ctr_trial_until)}`
-    : b.ctr_paid_until ? `<span style="color:var(--flag)">վճարումն ավարտվել է ${fmtDate(b.ctr_paid_until)}</span>`
-    : b.ctr_trial_until ? `<span style="color:var(--flag)">փորձաշրջանն ավարտվել է ${fmtDate(b.ctr_trial_until)}</span>` : `<span class="muted">չի օգտագործել</span>`;
-  const use = c ? `<br>${c.contracts} պայմանագիր, ${c.deliveries} մատակարարում${c.late ? `, <b style="color:var(--flag)">${c.late} ուշացած</b>` : ""}` : "";
-  const btns = b.ctr_trial_until || b.ctr_paid_until ? `<br><button class="linkbtn" data-bpaid="${b.id}" data-m="1">+1 ամիս</button> <button class="linkbtn" data-bpaid="${b.id}" data-m="12">+1 տարի</button>${b.ctr_paid_until ? ` <button class="linkbtn" data-bpaid="${b.id}" data-m="0">Հանել վճարումը</button>` : ""}` : "";
-  return st + use + btns;
+function bOpen(b, mode) {   // the payment / gift dialog
+  bCur = b; bMode = mode;
+  const f = $("bpayf"), gift = mode === "gift";
+  f.months.value = "1"; f.amount.value = gift ? 0 : B_PRICE; f.note.value = gift ? "Նվեր՝ 1 ամիս" : "";
+  $("bdlgAmt").hidden = gift; f.amount.required = !gift;
+  $("bdlgTitle").textContent = (gift ? "Նվեր՝ " : "Վճարում՝ ") + b.company;
+  $("bdlgHint").textContent = gift ? "Անվճար հասանելիություն «Պայմանագրերի վերահսկում»-ին ընտրված ժամկետով։ Կերևա որպես «🎁 Նվեր», եկամուտների մեջ չի հաշվվի։"
+    : "«Պայմանագրերի վերահսկում»-ը կերկարաձգվի այսօրվանից կամ ընթացիկ վճարված ժամկետի ավարտից։";
+  $("bdlgOk").textContent = gift ? "Տալ նվերը" : "Հաստատել";
+  $("dlgB").showModal();
 }
+$("bpayf").months.onchange = e => { const f = $("bpayf"); if (bMode === "gift") { if (/^Նվեր՝ \d+ ամիս/.test(f.note.value)) f.note.value = `Նվեր՝ ${e.target.value} ամիս`; } else f.amount.value = B_PRICE * +e.target.value; };
+$("dlgB").addEventListener("close", async () => {
+  if ($("dlgB").returnValue !== "ok" || !bCur) return;
+  const f = $("bpayf"), gift = bMode === "gift";
+  const { data, error } = await sb.rpc("admin_buyer_ctr_pay", { p_buyer: bCur.id, p_months: +f.months.value, p_amount: gift ? 0 : +f.amount.value, p_note: f.note.value || (gift ? "Նվեր" : "") });
+  say($("bymsg"), error ? error.message : `${bCur.company}՝ ${gift ? "🎁 նվեր" : "վճարված է"} մինչև ${fmtDate(data)}։`, error ? "err" : "ok");
+  loadBuyers();
+});
+$("bq").oninput = drawBuyers; $("bfs").onchange = drawBuyers; $("bfcrm").onchange = drawBuyers;
+$("bfcrm").insertAdjacentHTML("beforeend", Object.entries(CRM).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(""));
+$("bcsv").onclick = () => {
+  const head = ["company", "contact_name", "tin", "tin_status", "registry_name", "email", "phone", "status", "until", "ctr_trial_until", "ctr_paid_until", "contracts", "deliveries", "private_tenders", "conversation", "blocked", "created_at"];
+  const val = (b, h) => h === "status" ? bEff(b) : h === "until" ? bUntil(b) : h === "contracts" ? (bCtr[b.id] || {}).contracts : h === "deliveries" ? (bCtr[b.id] || {}).deliveries
+    : h === "private_tenders" ? (bCnt[b.id] || {}).all : h === "conversation" ? (CRM[bCrm(b)] || [""])[0] : b[h];
+  const rows = buyersData.map(b => head.map(h => `"${String(val(b, h) ?? "").replace(/"/g, '""')}"`).join(","));
+  const blob = new Blob(["\ufeff" + [head.join(","), ...rows].join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "buyers.csv"; a.click();
+};
 $("buyers").addEventListener("click", async e => {
-  const d = e.target.dataset;
-  if (d.bpaid) {
-    const b = buyersData.find(x => x.id === d.bpaid), t = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
-    let until = null;
-    if (d.m !== "0") {   // from today, or from the end of the period already paid
-      const base = new Date(((b.ctr_paid_until && b.ctr_paid_until >= t) ? b.ctr_paid_until : t) + "T00:00:00Z");
-      base.setUTCMonth(base.getUTCMonth() + Number(d.m)); until = base.toISOString().slice(0, 10);
-    }
-    const { error } = await sb.rpc("admin_buyer_ctr_paid", { p_buyer: b.id, p_until: until });
-    say($("bymsg"), error ? error.message : until ? `${b.company}՝ «Պայմանագրեր»-ը վճարված է մինչև ${fmtDate(until)}։` : `${b.company}՝ վճարումը հանված է։`, error ? "err" : "ok");
+  const d = e.target.dataset, find = id => buyersData.find(x => x.id === id);
+  if (d.bpay) return bOpen(find(d.bpay), "pay");
+  if (d.bgift) return bOpen(find(d.bgift), "gift");
+  if (d.btrial) {
+    const { data, error } = await sb.rpc("admin_buyer_ctr_trial", { p_buyer: d.btrial, p_days: 7 });
+    say($("bymsg"), error ? error.message : `Փորձաշրջանը երկարացվեց 7 օրով՝ մինչև ${fmtDate(data)}։`, error ? "err" : "ok");
+    return loadBuyers();
+  }
+  if (d.btinok) {
+    const { error } = await sb.rpc("admin_buyer_tin_ok", { p_buyer: d.btinok });
+    say($("bymsg"), error ? error.message : "ՀՎՀՀ-ն հաստատված է։", error ? "err" : "ok");
+    return loadBuyers();
+  }
+  if (d.bhist) { const x = document.querySelector(`[data-bhistbox="${d.bhist}"]`); x.hidden = !x.hidden; e.target.setAttribute("aria-expanded", String(!x.hidden)); return; }
+  if (d.bnotes) {
+    const r = document.querySelector(`[data-bnotesrow="${d.bnotes}"]`); r.hidden = !r.hidden;
+    r.hidden ? bOpenNotes.delete(d.bnotes) : bOpenNotes.add(d.bnotes); e.target.setAttribute("aria-expanded", String(!r.hidden));
+    if (!r.hidden) r.querySelector("textarea").focus();
+    return;
+  }
+  if (d.bnsave) {
+    const body = document.querySelector(`[data-bnbody="${d.bnsave}"]`).value.trim(), st = document.querySelector(`[data-bnstatus="${d.bnsave}"]`).value;
+    if (!body && st === bCrm(find(d.bnsave))) return say($("bymsg"), "Գրեք նշումը կամ փոխեք զրույցի վիճակը։", "err");
+    e.target.disabled = true;
+    const { error } = await sb.from("admin_buyer_notes").insert({ buyer_id: d.bnsave, body, status: st || null });
+    e.target.disabled = false;
+    if (error) return say($("bymsg"), error.message, "err");
+    bOpenNotes.add(d.bnsave); await loadBuyers(); say($("bymsg"), "Նշումը պահված է։", "ok");
+    return;
+  }
+  if (d.bndel) {   // two clicks: the first asks, the second deletes
+    if (!d.armed) { e.target.dataset.armed = "1"; e.target.textContent = "Ջնջե՞լ, սեղմեք նորից"; return; }
+    const { error } = await sb.from("admin_buyer_notes").delete().eq("id", +d.bndel);
+    if (error) return say($("bymsg"), error.message, "err");
+    await loadBuyers(); say($("bymsg"), "Նշումը ջնջված է։", "ok");
+    return;
+  }
+  if (d.bpaid) {   // «Հանել վճարումը»
+    const b = find(d.bpaid);
+    const { error } = await sb.rpc("admin_buyer_ctr_paid", { p_buyer: b.id, p_until: null });
+    say($("bymsg"), error ? error.message : `${b.company}՝ վճարումը հանված է։`, error ? "err" : "ok");
     return loadBuyers();
   }
   if (d.bdel || d.bdelno) { const box = document.querySelector(`[data-bdelbox="${d.bdel || d.bdelno}"]`); box.hidden = !!d.bdelno; if (d.bdel) box.querySelector("input").focus(); return; }
@@ -447,7 +565,7 @@ $("buyers").addEventListener("click", async e => {
     return loadBuyers();
   }
   if (d.bdelgo) {
-    const b = buyersData.find(x => x.id === d.bdelgo), typed = document.querySelector(`[data-bdelmail="${d.bdelgo}"]`).value.trim();
+    const b = find(d.bdelgo), typed = document.querySelector(`[data-bdelmail="${d.bdelgo}"]`).value.trim();
     if (typed.toLowerCase() !== (b.email || "").toLowerCase()) return say($("bymsg"), "Էլ. հասցեն չի համընկնում։ Գրեք ճիշտ այնպես, ինչպես նշված է։", "err");
     e.target.disabled = true;
     const { error } = await sb.rpc("admin_delete_buyer", { p_buyer: b.id, p_email: typed });
