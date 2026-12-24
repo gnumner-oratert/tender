@@ -100,7 +100,7 @@ dialog::backdrop{background:#0006}
     <div id="pts"></div>
     <div class="msg" id="ptmsg" role="status"></div>
     <h2 style="margin:28px 0 6px;font-size:24px">Պատվիրատուներ <span class="small muted" id="byN"></span></h2>
-    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>Կապ</th><th>Մրցույթներ</th><th>Պայմանագրեր</th><th>Գրանցվել է</th><th></th></tr></thead><tbody id="buyers"></tbody></table></div>
     <div class="msg" id="bymsg" role="status"></div>
     </div>
     <div data-apane="clients">
@@ -387,9 +387,11 @@ function textBlock(t) {
 // buyer accounts: block / unblock / delete
 let buyersData = [];
 async function loadBuyers() {
-  const [{ data: b, error }, { data: t }] = await Promise.all([
+  const [{ data: b, error }, { data: t }, { data: cs }] = await Promise.all([
     sb.from("buyers").select("*").order("created_at", { ascending: false }),
-    sb.from("private_tenders").select("buyer_id,status").not("buyer_id", "is", null)]);
+    sb.from("private_tenders").select("buyer_id,status").not("buyer_id", "is", null),
+    sb.rpc("admin_buyers_ctr_stats")]);
+  const ctr = Object.fromEntries((cs || []).map(x => [x.buyer_id, x]));
   if (error) return say($("bymsg"), error.message, "err");
   buyersData = b || [];
   const cnt = {}; (t || []).forEach(x => { const c = cnt[x.buyer_id] ||= { all: 0, ok: 0 }; c.all++; if (x.status === "approved") c.ok++; });
@@ -398,6 +400,7 @@ async function loadBuyers() {
     <td><b>${esc(b.company)}</b><br><span class="small">ՀՎՀՀ ${esc(b.tin)} · ${b.tin_status === "ok" ? "✓ ռեգիստրում" : esc(b.tin_status)}</span>${b.blocked ? `<br><span class="newtag">Արգելափակված</span>` : ""}</td>
     <td>${esc(b.contact_name)}<br><span class="small">${esc(b.email)}<br>${esc(b.phone)}</span></td>
     <td class="small">${(cnt[b.id] || {}).all || 0} (հրապարակված՝ ${(cnt[b.id] || {}).ok || 0})</td>
+    <td class="small">${ctrCell(b, ctr[b.id])}</td>
     <td class="small">${fmtDate(b.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(b.created_at)}</span></td>
     <td><button class="linkbtn" data-bblock="${b.id}" data-v="${!b.blocked}">${b.blocked ? "Ապաարգելափակել" : "Արգելափակել"}</button>
       <button class="linkbtn delbtn" data-bdel="${b.id}">Հեռացնել</button>
@@ -405,10 +408,33 @@ async function loadBuyers() {
         <span class="small">Հաշիվը կջնջվի ընդմիշտ (նրա մրցույթները կմնան)։ Հաստատելու համար գրեք էլ. հասցեն՝ <b>${esc(b.email)}</b></span>
         <input type="email" data-bdelmail="${b.id}" autocomplete="off" aria-label="Պատվիրատուի էլ. հասցեն">
         <button class="btn danger" data-bdelgo="${b.id}">Ջնջել ընդմիշտ</button> <button class="linkbtn" data-bdelno="${b.id}">Չեղարկել</button>
-      </div></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Պատվիրատուներ դեռ չկան</td></tr>`;
+      </div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Պատվիրատուներ դեռ չկան</td></tr>`;
+}
+// «Պայմանագրեր» (contracts.html): trial / paid-until per buyer, payment by bank transfer
+function ctrCell(b, c) {
+  const t = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
+  const paid = b.ctr_paid_until && b.ctr_paid_until >= t, trial = b.ctr_trial_until && b.ctr_trial_until >= t;
+  const st = paid ? `<b style="color:var(--ok)">վճարված՝ մինչև ${fmtDate(b.ctr_paid_until)}</b>`
+    : trial ? `փորձաշրջան՝ մինչև ${fmtDate(b.ctr_trial_until)}`
+    : b.ctr_paid_until ? `<span style="color:var(--flag)">վճարումն ավարտվել է ${fmtDate(b.ctr_paid_until)}</span>`
+    : b.ctr_trial_until ? `<span style="color:var(--flag)">փորձաշրջանն ավարտվել է ${fmtDate(b.ctr_trial_until)}</span>` : `<span class="muted">չի օգտագործել</span>`;
+  const use = c ? `<br>${c.contracts} պայմանագիր, ${c.deliveries} մատակարարում${c.late ? `, <b style="color:var(--flag)">${c.late} ուշացած</b>` : ""}` : "";
+  const btns = b.ctr_trial_until || b.ctr_paid_until ? `<br><button class="linkbtn" data-bpaid="${b.id}" data-m="1">+1 ամիս</button> <button class="linkbtn" data-bpaid="${b.id}" data-m="12">+1 տարի</button>${b.ctr_paid_until ? ` <button class="linkbtn" data-bpaid="${b.id}" data-m="0">Հանել վճարումը</button>` : ""}` : "";
+  return st + use + btns;
 }
 $("buyers").addEventListener("click", async e => {
   const d = e.target.dataset;
+  if (d.bpaid) {
+    const b = buyersData.find(x => x.id === d.bpaid), t = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
+    let until = null;
+    if (d.m !== "0") {   // from today, or from the end of the period already paid
+      const base = new Date(((b.ctr_paid_until && b.ctr_paid_until >= t) ? b.ctr_paid_until : t) + "T00:00:00Z");
+      base.setUTCMonth(base.getUTCMonth() + Number(d.m)); until = base.toISOString().slice(0, 10);
+    }
+    const { error } = await sb.rpc("admin_buyer_ctr_paid", { p_buyer: b.id, p_until: until });
+    say($("bymsg"), error ? error.message : until ? `${b.company}՝ «Պայմանագրեր»-ը վճարված է մինչև ${fmtDate(until)}։` : `${b.company}՝ վճարումը հանված է։`, error ? "err" : "ok");
+    return loadBuyers();
+  }
   if (d.bdel || d.bdelno) { const box = document.querySelector(`[data-bdelbox="${d.bdel || d.bdelno}"]`); box.hidden = !!d.bdelno; if (d.bdel) box.querySelector("input").focus(); return; }
   if (d.bblock) {
     const { error } = await sb.rpc("admin_block_buyer", { p_id: d.bblock, p_blocked: d.v === "true" });
@@ -688,7 +714,7 @@ showTab(location.hash.slice(1) || "clients");
       <div><h2 class="fh">Ծառայություն</h2>
         <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Փաթեթներ</a>
         <a href="tools.html">Անվճար գործիքներ</a><a href="signup.html">Գրանցում</a>
-        <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a></div>
+        <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a><a href="contracts.html">Պայմանագրերի վերահսկում</a></div>
       <div><h2 class="fh">Օգտակար</h2>
         <a href="/gnumner/">Գնումներ ըստ ոլորտների</a><a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
         <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>

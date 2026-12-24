@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Պայմանագրերի վերահսկում պատվիրատուների համար — GnumnerAI</title>
+<meta name="description" content="Մուտքագրեք պայմանագրերը և մատակարարման ժամկետները. GnumnerAI-ն կհիշեցնի մատակարարին 7, 3 և 1 օր առաջ, իսկ Ձեզ կտեղեկացնի ուշացման դեպքում։ 7 օր անվճար։">
+<meta property="og:title" content="Պայմանագրերի վերահսկում պատվիրատուների համար — GnumnerAI">
+<meta property="og:description" content="Մատակարարին՝ հիշեցում 7, 3 և 1 օր առաջ, Ձեզ՝ ծանուցում ժամկետի օրը և ուշացման դեպքում։ 7 օր անվճար։">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="GnumnerAI"><meta property="og:url" content="https://gnumnerai.am/contracts.html"><meta property="og:locale" content="hy_AM"><meta property="og:image" content="https://gnumnerai.am/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://gnumnerai.am/contracts.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GnumnerAI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4b3aa8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..800&family=Noto+Sans:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=b843b146">
+<style>
+.cstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 18px}
+.cstats div{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+.cstats b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cstats .is-late b{color:var(--flag)} .cstats .is-today b{color:var(--warn)}
+.banner{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 18px;margin:0 0 18px;background:var(--stamp-soft);border:1px solid #d3cbf4;border-radius:var(--r-sheet);font-size:15.5px}
+.banner.off{background:var(--flag-soft);border-color:#f0c2ba}
+.paybox{margin:0 0 18px}
+.paybox h3{font-size:18px;margin:0 0 10px}
+.ctools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 16px}
+.ctr{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-sheet);padding:18px 18px 12px;margin:0 0 14px}
+.ctr.done{opacity:.72}
+.ctr-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:flex-start}
+.ctr-h h3{font-size:19px;margin:0 0 2px}
+.ctr-meta{font-size:14px;color:var(--ink-2);margin:2px 0 0}
+.ctr-acts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.ctr-note{font-size:14px;margin:8px 0 0}
+.warnline{margin:10px 0 0;padding:8px 12px;border-radius:var(--r-ctl);background:var(--flag-soft);color:var(--flag);font-size:14px;font-weight:600}
+.reach{font-size:14px;color:var(--ok);margin:8px 0 0}
+.dlv{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--rule)}
+.dlv li{display:grid;grid-template-columns:minmax(150px,auto) 1fr auto;gap:6px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.dlv .w{min-width:0} .dlv .w small{display:block;color:var(--ink-2);font-size:13px}
+.dlv .a{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--paper);color:var(--ink-2)}
+.chip.soon{background:var(--stamp-soft);color:var(--stamp)} .chip.today{background:#fff1cf;color:var(--warn)}
+.chip.late{background:var(--flag-soft);color:var(--flag)} .chip.ok{background:#e1f2e9;color:var(--ok)}
+.addrow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:12px 0 4px}
+.addrow label{font-size:13.5px;flex:1 1 140px}
+.addrow label.wide{flex:3 1 220px}
+.addrow input{width:100%}
+.markbox{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.markbox input{width:auto;padding:6px 8px;font-size:14px}
+.empty{padding:22px;text-align:center;color:var(--ink-2);background:var(--sheet);border:1px dashed var(--rule);border-radius:var(--r-sheet)}
+.cform{margin:0 0 20px;max-width:none}
+.cform h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 6px;max-width:none}
+.cform .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.cform fieldset{border:0;padding:0;margin:4px 0 0}
+.cform legend{font-weight:600;font-size:15px;margin:0 0 6px}
+.cform .radios{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+.cform .radios label{display:flex;gap:8px;align-items:center;font-weight:400}
+.cform .radios input[type=number]{width:80px}
+.cform hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.chk input:disabled+span{color:var(--ink-2)}
+.pane h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 6px;max-width:none}
+.sres .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 14px}
+.sres .stats div{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+.sres .stats b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sres h3{margin:16px 0 8px;font-size:18px}
+.slist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.slist button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;background:#fff;cursor:pointer}
+.aires{margin-top:16px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--stamp);border-radius:var(--r-sheet);padding:18px 20px;line-height:1.6}
+.aires h3{font-size:17px;margin:16px 0 6px} .aires h3:first-child{margin-top:0}
+.aires ul{margin:0 0 6px;padding-left:20px} .aires li{margin:5px 0}
+.aires .disc{font-size:13px;color:var(--ink-2);margin-top:14px}
+@media (max-width:640px){
+  .dlv li{grid-template-columns:1fr;gap:6px}
+  .dlv .a{justify-content:flex-start}
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js?v=861ffd2d"></script>
+</head>
+<body data-nochat>
+<a class="skip" href="#main">Անցնել բովանդակությանը</a>
+<div class="promo" data-promo hidden><div class="wrap"><span aria-hidden="true">❄</span> <span data-promo-text></span> <a href="pricing.html">Տեսնել գները</a><button type="button" class="promo-x" data-promo-close aria-label="Փակել">×</button></div></div>
+<div class="topbar"><div class="wrap">
+  <header class="mast">
+    <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+    <a class="btn accent sm mcta" data-guest href="signup.html" aria-label="Փորձել անվճար"><span class="ml">Փորձել անվճար</span><span class="ms">Փորձել</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Մենյու</button>
+    <div class="navbox" id="nav">
+      <nav aria-label="Հիմնական">
+        <a data-nav="features" href="features.html">Հնարավորություններ</a>
+        <a data-nav="pricing" href="pricing.html">Փաթեթներ</a>
+        <a data-nav="tools" href="tools.html">Անվճար գործիքներ</a>
+        <a data-nav="law" href="law-2027.html">Օրենք 2027</a>
+        <a data-nav="gnumner" href="/gnumner/">Նոր մրցույթներ</a>
+      </nav>
+      <div class="acts">
+        <div class="langs" role="group" aria-label="Լեզու"><a href="contracts.html" hreflang="hy" lang="hy" aria-current="true">Հայ</a><a href="ru/" hreflang="ru" lang="ru">Рус</a><a href="en/" hreflang="en" lang="en">Eng</a></div>
+        <a data-nav="account" class="login" href="account.html">Մուտք</a>
+        <a class="btn accent sm shine" data-guest href="signup.html">Փորձել անվճար</a>
+      </div>
+    </div>
+  </header>
+</div></div>
+<main id="main">
+<div class="wrap">
+  <header class="phead">
+    <h1 id="ph">Պայմանագրերի վերահսկում</h1>
+    <p class="lede" id="plede">Մուտքագրեք պայմանագրերը և մատակարարման ժամկետները։ Մենք կհիշեցնենք մատակարարին 7, 3 և 1 օր առաջ, իսկ Ձեզ կտեղեկացնենք ժամկետի օրը և ուշացման դեպքում։</p>
+    <p class="launch-note" id="pnote"><b>7 օր անվճար</b>, առանց քարտի։ Հետո՝ ամսական 6 900 դրամ (մեկնարկային գինը՝ 4 900 դրամ)։</p>
+  </header>
+
+  <!-- not signed in: log in / register -->
+  <div class="contact post hidden" id="vGuest">
+    <div class="formsheet">
+      <div class="seg tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-tab="login" aria-selected="true">Մուտք</button>
+        <button type="button" class="tab" role="tab" data-tab="reg" aria-selected="false">Գրանցում</button>
+      </div>
+      <form id="lf" novalidate>
+        <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
+        <label>Գաղտնաբառ<input type="password" name="password" required autocomplete="current-password"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+          <button class="btn accent" type="submit">Մուտք գործել</button>
+          <button type="button" class="linkbtn" id="forgot">Մոռացե՞լ եք գաղտնաբառը</button>
+        </div>
+        <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+        <p class="small muted">Հաշիվ չունե՞ք։ <button type="button" class="linkbtn" data-goto="reg">Գրանցվել</button></p>
+      </form>
+      <form id="rf" class="hidden" novalidate>
+        <div class="row2">
+          <label>Կազմակերպության անվանում<input type="text" name="company" required autocomplete="organization" maxlength="200" placeholder="Օրինակ՝ «Արևիկ» մանկապարտեզ ՀՈԱԿ"></label>
+          <label>ՀՎՀՀ<input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 թիվ"></label>
+        </div>
+        <div class="row2">
+          <label>Պատասխանատու անձ<input type="text" name="contact" required autocomplete="name" maxlength="120"></label>
+          <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel-national"></label>
+        </div>
+        <div class="row2">
+          <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
+          <label>Կրկնեք էլ. փոստը<input type="email" name="email2" required autocomplete="off"></label>
+        </div>
+        <p class="small muted" id="emailHint" style="margin:0">Այս հասցեին կուղարկենք հաստատման հղումը։</p>
+        <div class="row2">
+          <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Կրկնեք գաղտնաբառը<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+        </div>
+        <p class="small muted" style="margin:0">ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում։ Ձեր անունը, հեռախոսը և էլ. հասցեն կերևան մատակարարին ուղարկվող հիշեցումներում։ Այս հաշիվը պատվիրատուի համար է. մրցույթների ծանուցումների բաժանորդագրությունն առանձին է։</p>
+        <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html#buyers">պատվիրատուների պայմաններին</a>։</span></label>
+        <div><button class="btn accent" type="submit" id="rgo">Գրանցվել</button></div>
+        <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <aside class="card how">
+      <h3>Ինչպես է աշխատում</h3>
+      <ol class="hsteps">
+        <li><b>Գրանցվում եք մեկ անգամ</b> և հաստատում էլ. հասցեն։</li>
+        <li><b>Ավելացնում եք պայմանագիրը.</b> մատակարարը, նրա էլ. հասցեն և մատակարարման ամսաթվերը կամ պատվերից հետո մատակարարման օրերի քանակը։</li>
+        <li><b>Հիշեցնում ենք մատակարարին</b> 7, 3 և 1 օր առաջ՝ Ձեր կազմակերպության անունից. պատասխանները գալիս են Ձեզ։</li>
+        <li><b>Տեղեկացնում ենք Ձեզ</b> ժամկետի օրը և ուշացման դեպքում, իսկ «Բերեց» կոճակով նշում եք մատակարարումը։</li>
+      </ol>
+      <p class="small muted">Նաև՝ մատակարարի ստուգում (սև ցուցակ և աճուրդների պատմություն) և հրավերի կամ պայմանագրի նախագծի ստուգում AI-ով։</p>
+    </aside>
+  </div>
+
+  <!-- signed in buyer -->
+  <div class="hidden" id="vBuyer">
+    <div class="buyerbar">
+      <div><b id="bCompany"></b> <span class="small muted" id="bTin"></span><br><span class="small" id="bContact"></span></div>
+      <div class="acts2">
+        <a class="linkbtn" href="post-tender.html">Մասնավոր մրցույթներ</a>
+        <button type="button" class="linkbtn" id="out">Դուրս գալ</button>
+      </div>
+    </div>
+    <div class="banner hidden" id="banner"></div>
+    <div class="card paybox hidden" id="paybox"></div>
+
+    <div class="seg tabs" role="tablist" id="ptabs">
+      <button type="button" class="tab" role="tab" data-pane="pC" aria-selected="true">Պայմանագրեր</button>
+      <button type="button" class="tab" role="tab" data-pane="pS" aria-selected="false">Մատակարարի ստուգում</button>
+      <button type="button" class="tab" role="tab" data-pane="pD" aria-selected="false">Փաստաթղթի ստուգում</button>
+    </div>
+
+    <div class="pane" id="pC">
+      <div class="cstats" id="cstats"></div>
+      <div class="ctools">
+        <button type="button" class="btn accent" id="newCtr">＋ Նոր պայմանագիր</button>
+        <label class="chk" style="padding:0"><input type="checkbox" id="showDone"><span>Ցույց տալ ավարտվածները</span></label>
+      </div>
+      <div class="msg" id="cmsg" role="status" aria-live="polite"></div>
+
+      <form class="formsheet cform hidden" id="cf" novalidate>
+        <h2 id="cfh">Նոր պայմանագիր</h2>
+        <p class="small muted" style="margin:0 0 14px">Պարտադիր են առարկան և մատակարարի անվանումը։ Մնացածը կարող եք լրացնել հետո։</p>
+        <label>Ինչ եք գնում (պայմանագրի առարկա)<input type="text" name="title" maxlength="300" placeholder="Օրինակ՝ սննդամթերքի մատակարարում"></label>
+        <div class="grid3" style="margin-top:16px">
+          <label>Ծածկագիր<input type="text" name="proc_code" maxlength="80" placeholder="Գնման ընթացակարգի ծածկագիրը"></label>
+          <label>Պայմանագրի համար<input type="text" name="contract_no" maxlength="80"></label>
+          <label>Կնքման օր<input type="date" name="signed_on"></label>
+          <label>Գումար, դրամ<input type="number" name="amount" min="0" step="1" inputmode="numeric"></label>
+        </div>
+        <hr>
+        <div class="grid3">
+          <label>Մատակարար<input type="text" name="supplier_name" maxlength="200" placeholder="Օրինակ՝ «Համով» ՍՊԸ"></label>
+          <label>Մատակարարի ՀՎՀՀ<input type="text" name="supplier_tin" maxlength="8" inputmode="numeric" placeholder="8 թիվ"></label>
+          <label>Մատակարարի էլ. հասցե<input type="email" name="supplier_email" maxlength="200"></label>
+          <label>Մատակարարի հեռախոս<input type="tel" name="supplier_phone" maxlength="40"></label>
+        </div>
+        <hr>
+        <fieldset>
+          <legend>Ինչպես է մատակարարվում</legend>
+          <div class="radios">
+            <label><input type="radio" name="mode" value="dates" checked> Նշված ամսաթվերին</label>
+            <label><input type="radio" name="mode" value="orders"> Պատվերով՝ պատվերից հետո <input type="number" name="order_days" min="1" max="90" value="2" aria-label="Օրերի քանակը"> օրվա ընթացքում</label>
+          </div>
+        </fieldset>
+        <div class="grid3" style="margin-top:14px">
+          <label>Տուժանք՝ օրական %<input type="number" name="penalty_pct" min="0" max="5" step="0.001" placeholder="Պայմանագրում նշվածը">
+            <span class="small muted" style="font-weight:400">Ոչ պարտադիր։ Միայն ուշացման դեպքում տուժանքը հաշվարկելու համար։</span></label>
+        </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" name="remind_supplier" checked><span>Հիշեցնել մատակարարին 7, 3 և 1 օր առաջ (անհրաժեշտ է նրա էլ. հասցեն)</span></label>
+        <label>Նշումներ<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px">
+          <button class="btn accent" type="submit" id="cfgo">Պահպանել</button>
+          <button type="button" class="linkbtn" id="cfno">Չեղարկել</button>
+        </div>
+        <div class="msg" id="cfmsg" role="status" aria-live="polite"></div>
+      </form>
+
+      <div id="clist"></div>
+    </div>
+
+    <div class="pane hidden" id="pS">
+      <div class="formsheet" style="max-width:none">
+        <h2>Մատակարարի ստուգում</h2>
+        <p class="small muted" style="margin:0 0 14px">ՀՎՀՀ-ով ստուգում ենք սև ցուցակը և փոխկապակցված անձանց ցուցակը։ Անվանումով՝ նաև մասնակցությունները էլեկտրոնային աճուրդներում (2026 թ. փետրվարից)՝ քանի անգամ է մասնակցել, քանիսում է հաղթել, որ պատվիրատուների հետ է աշխատել։</p>
+        <form id="sf" class="addrow" novalidate style="margin:0">
+          <label class="wide">ՀՎՀՀ կամ անվանում (հայերեն)<input type="text" id="sq" maxlength="120" placeholder="Օրինակ՝ Համով կամ 02612345"></label>
+          <button class="btn" type="submit">Ստուգել</button>
+        </form>
+        <div class="msg" id="smsg" role="status" aria-live="polite" style="margin-top:12px"></div>
+        <div class="slist" id="slist"></div>
+        <div class="sres" id="sres"></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="pD">
+      <div class="formsheet" style="max-width:none">
+        <h2>Հրավերի կամ պայմանագրի նախագծի ստուգում</h2>
+        <p class="small muted" style="margin:0 0 14px">Ընտրեք Word կամ PDF ֆայլը կամ տեղադրեք տեքստը։ AI-ն ցույց կտա, թե ինչը կարող է հանգեցնել ուշացումների, վեճերի կամ բողոքների, և կառաջարկի ձևակերպումներ։ Ֆայլը չի պահվում։</p>
+        <form id="df" novalidate>
+          <div class="grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+            <label>Ինչ փաստաթուղթ է<select name="kind">
+              <option value="invitation">Հրավեր</option><option value="contract">Պայմանագրի նախագիծ</option>
+              <option value="spec">Տեխնիկական բնութագիր</option><option value="other">Այլ</option></select></label>
+            <label>Ֆայլ (Word, PDF)<input type="file" id="dfile" accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
+          </div>
+          <label style="margin-top:14px">Տեքստը<textarea name="text" id="dtext" rows="10" maxlength="60000" placeholder="Կամ տեղադրեք տեքստն այստեղ"></textarea>
+            <span class="small muted" style="font-weight:400" id="dcount"></span></label>
+          <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px">
+            <button class="btn accent" type="submit" id="dgo">Ստուգել</button>
+            <span class="small muted">Օրական մինչև 10 ստուգում։ Սովորաբար տևում է 20–60 վայրկյան։</span>
+          </div>
+        </form>
+        <div class="msg" id="dmsg" role="status" aria-live="polite" style="margin-top:12px"></div>
+        <div class="aires hidden" id="dres"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- signed in, but as a subscriber -->
+  <div class="formsheet hidden" id="vNotBuyer">
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">Սա բաժանորդի հաշիվ է</h2>
+    <p>Պայմանագրերի վերահսկման համար անհրաժեշտ է պատվիրատուի առանձին հաշիվ՝ այլ էլ. հասցեով։ Դուրս եկեք և գրանցվեք որպես պատվիրատու։</p>
+    <p><button type="button" class="btn" id="out2">Դուրս գալ</button> <a class="btn alt" href="account.html">Իմ բաժանորդային էջը</a></p>
+  </div>
+
+  <div class="formsheet hidden" id="vInfo"><div class="done-box" id="infoBox"></div></div>
+  <form class="formsheet hidden" id="vReset" novalidate>
+    <h2 style="font-size:clamp(24px,2.6vw,32px)">Նոր գաղտնաբառ</h2>
+    <div class="row2">
+      <label>Գաղտնաբառ (առնվազն 8 նիշ)<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+      <label>Կրկնեք գաղտնաբառը<input type="password" name="password2" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <div><button class="btn accent" type="submit">Պահպանել</button></div>
+    <div class="msg" id="rsmsg" role="status"></div>
+  </form>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const A2 = window.APP || {};
+const CTR_PRICE = 4900, CTR_PRICE_FULL = 6900;   // AMD per month: launch price / regular price
+const VIEWS = ["vGuest", "vBuyer", "vNotBuyer", "vInfo", "vReset"];
+const view = id => VIEWS.forEach(v => $(v).classList.toggle("hidden", v !== id));
+const lf = $("lf"), rf = $("rf"), cf = $("cf");
+let me = null, st = null, list = [], BL = null, editing = null;
+const reachCache = {};
+
+// ---------- dates (Yerevan) ----------
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" });
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diff = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 864e5);
+const MON = "հունվարի փետրվարի մարտի ապրիլի մայիսի հունիսի հուլիսի օգոստոսի սեպտեմբերի հոկտեմբերի նոյեմբերի դեկտեմբերի".split(" ");
+const dShort = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MON[m - 1]}` + (y !== +today().slice(0, 4) ? ` ${y}` : ""); };
+const money = n => n == null || n === "" ? "" : amd(Number(n));
+
+function info(html) { $("infoBox").innerHTML = html; view("vInfo"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const ERR = { inactive: "Փորձաշրջանն ավարտվել է։ Շարունակելու համար վճարեք. տվյալները վերևում են։",
+  "email not confirmed": "Նախ հաստատեք էլ. հասցեն՝ սեղմելով նամակի հղումը։", blocked: "Ձեր հաշիվը կասեցված է։ Գրեք մեզ։",
+  "bad tin": "Մատակարարի ՀՎՀՀ-ն 8 թիվ է։", "bad email": "Մատակարարի էլ. հասցեն սխալ է։",
+  "bad order days": "Նշեք, թե պատվերից հետո քանի օրում պետք է մատակարարվի (1–90)։", "bad date": "Ամսաթիվը սխալ է։",
+  "too many": "Սահմանաչափը լրացել է։", "not found": "Չգտնվեց։ Թարմացրեք էջը։", "trial used": "Այս ՀՎՀՀ-ով փորձաշրջանն արդեն օգտագործվել է։",
+  invalid: "Ստուգեք լրացված դաշտերը։", "not a buyer": "Սա պատվիրատուի հաշիվ չէ։" };
+const errText = e => { const m = String(e && e.message || e); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : "Չստացվեց. " + m.slice(0, 160); };
+async function rpc(name, args) { const { data, error } = await sb.rpc(name, args || {}); if (error) { if (/inactive/.test(error.message)) refreshState(); throw error; } return data; }
+
+// ---------- log in / register (buyer account) ----------
+function tab(t) {
+  lf.parentElement.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  lf.classList.toggle("hidden", t !== "login"); rf.classList.toggle("hidden", t !== "reg");
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => tab(b.dataset.goto));
+phoneField(rf.phone);
+const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((v || "").trim());
+rf.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(rf)), m = $("rmsg");
+  if ((d.company || "").trim().length < 2) return say(m, "Նշեք կազմակերպության անվանումը։", "err");
+  if (!/^\d{8}$/.test((d.tin || "").trim())) return say(m, "ՀՎՀՀ-ն 8 թիվ է։", "err");
+  if ((d.contact || "").trim().length < 2) return say(m, "Նշեք պատասխանատու անձին։", "err");
+  if (!phoneValid(rf.phone)) return say(m, "Նշեք հեռախոսահամարը ամբողջությամբ։", "err");
+  if (!emailOk(d.email)) return say(m, "Էլ. հասցեն սխալ է։", "err");
+  if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(m, "Էլ. հասցեները չեն համընկնում։ Ստուգեք տառասխալները։", "err");
+  if ((d.password || "").length < 8) return say(m, "Գաղտնաբառը՝ առնվազն 8 նիշ։", "err");
+  if (d.password !== d.password2) return say(m, "Գաղտնաբառերը չեն համընկնում։", "err");
+  if (!d.agree) return say(m, "Հաստատեք պայմանները։", "err");
+  if (!sb) return say(m, notConfigured, "err");
+  $("rgo").disabled = true; say(m, "Գրանցում ենք…");
+  const { data: s } = await sb.rpc("buyer_email_status", { p_email: d.email.trim() });
+  if (s === "buyer") { $("rgo").disabled = false; tab("login"); lf.email.value = d.email.trim();
+    return say($("lmsg"), "Այս հասցեով արդեն պատվիրատուի հաշիվ կա։ Մուտք գործեք (կամ վերականգնեք գաղտնաբառը)։", "err"); }
+  if (s === "subscriber") { $("rgo").disabled = false;
+    return say(m, "Այս էլ. հասցեով արդեն կա GnumnerAI-ի բաժանորդային հաշիվ։ Պատվիրատուի հաշվի համար օգտագործեք այլ հասցե։", "err"); }
+  const { error } = await sb.auth.signUp({ email: d.email.trim(), password: d.password, options: {
+    emailRedirectTo: new URL("contracts.html", location.href).href,
+    data: { role: "buyer", company: d.company.trim(), tin: d.tin.trim(), contact_name: d.contact.trim(), phone: phoneValue(rf.phone), lang: LANG } } });
+  $("rgo").disabled = false;
+  if (error) return say(m, /registered|exists/i.test(error.message) ? "Այս էլ. հասցեով արդեն հաշիվ կա։ Մուտք գործեք կամ օգտագործեք այլ հասցե։" : "Գրանցումը չստացվեց. " + error.message, "err");
+  info(`<h2>Հաստատեք էլ. հասցեն</h2>
+    <p>Ուղարկեցինք նամակ <b>${esc(d.email.trim())}</b> հասցեին։ Սեղմեք նամակի հղումը, և կկարողանաք ավելացնել պայմանագրերը։</p>
+    <p class="small muted">Նամակը չե՞ք գտնում։ Նայեք «Սպամ» թղթապանակում։</p>`);
+});
+lf.addEventListener("submit", async e => {
+  e.preventDefault(); const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const d = Object.fromEntries(new FormData(lf));
+  say(m, "Մուտք ենք գործում…");
+  const { error } = await sb.auth.signInWithPassword({ email: d.email.trim(), password: d.password });
+  if (error) return say(m, /confirm/i.test(error.message) ? "Նախ հաստատեք էլ. փոստը՝ սեղմելով նամակի հղումը։" : "Էլ. փոստը կամ գաղտնաբառը սխալ է։", "err");
+  say(m, ""); load();
+});
+$("forgot").onclick = async () => {
+  const m = $("lmsg"); if (!sb) return say(m, notConfigured, "err");
+  const email = lf.email.value.trim();
+  if (!email) return say(m, "Նախ գրեք Ձեր էլ. փոստը։", "err");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("contracts.html", location.href).href });
+  say(m, error ? error.message : "Եթե այս հասցեով հաշիվ կա, ուղարկեցինք վերականգնման հղում։", error ? "err" : "ok");
+};
+$("vReset").addEventListener("submit", async e => {
+  e.preventDefault(); const t = e.target, m = $("rsmsg");
+  if (t.password.value.length < 8) return say(m, "Առնվազն 8 նիշ։", "err");
+  if (t.password.value !== t.password2.value) return say(m, "Գաղտնաբառերը չեն համընկնում։", "err");
+  const { error } = await sb.auth.updateUser({ password: t.password.value });
+  if (error) return say(m, error.message, "err");
+  say(m, "Գաղտնաբառը փոխված է։", "ok"); setTimeout(load, 800);
+});
+const logout = async () => { await sb.auth.signOut(); location.replace("contracts.html"); };
+$("out").onclick = logout; $("out2").onclick = logout;
+
+// ---------- tabs inside the buyer area ----------
+function pane(id) {
+  $("ptabs").querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.pane === id));
+  ["pC", "pS", "pD"].forEach(p => $(p).classList.toggle("hidden", p !== id));
+}
+$("ptabs").querySelectorAll(".tab").forEach(b => b.onclick = () => pane(b.dataset.pane));
+
+// ---------- trial / payment ----------
+function payHtml() {
+  const P = A2.PAYEE || {}, ref = `Պայմանագրերի վերահսկում, ${me.company}, ՀՎՀՀ ${me.tin}`;
+  return `<h3>Վճարում բանկային փոխանցումով</h3>
+    <dl class="inv"><dt>Ստացող</dt><dd>${esc(P.name)}</dd><dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd><dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
+    <dt>Հաշվեհամար</dt><dd><b>${esc(P.account)}</b></dd><dt>Գումար</dt><dd><b>${amd(CTR_PRICE)}</b> 1 ամսվա համար (մեկնարկային գին. սովորական գինը՝ ${amd(CTR_PRICE_FULL)})</dd>
+    <dt>Նպատակ</dt><dd>${esc(ref)}</dd></dl>
+    <p class="small muted" style="margin:12px 0 0">Վճարումից հետո գրեք մեզ <a href="mailto:${esc(P.contact || "info@gnumnerai.am")}">${esc(P.contact || "info@gnumnerai.am")}</a> հասցեին կամ զանգեք <a href="tel:+37495122196">+374 95 12 21 96</a>։ Ակտիվացնում ենք մեկ աշխատանքային օրվա ընթացքում։</p>`;
+}
+function showState() {
+  const b = $("banner"), pb = $("paybox"), t = st.today;
+  b.classList.remove("hidden", "off"); pb.classList.add("hidden");
+  const paid = st.paid_until && st.paid_until >= t, trial = st.trial_until && st.trial_until >= t;
+  if (paid) b.innerHTML = `<span>Վճարված է մինչև <b>${fmtDate(st.paid_until)}</b> ներառյալ։</span><button type="button" class="linkbtn" id="payShow">Վճարման տվյալներ</button>`;
+  else if (trial) b.innerHTML = `<span><b>Փորձաշրջան</b>՝ մինչև ${fmtDate(st.trial_until)} ներառյալ։ Մատակարարներին հիշեցումներն աշխատում են։</span><button type="button" class="linkbtn" id="payShow">Վճարման տվյալներ</button>`;
+  else if (st.can_trial) b.innerHTML = `<span><b>Սկսեք 7 օր անվճար փորձաշրջանը</b>՝ պայմանագրեր ավելացնելու և մատակարարներին հիշեցումներ ուղարկելու համար։ Հետո՝ ամսական ${amd(CTR_PRICE_FULL)} (մեկնարկային գինը՝ ${amd(CTR_PRICE)})։</span><button type="button" class="btn accent sm" id="trialGo">Սկսել փորձաշրջանը</button>`;
+  else {
+    b.classList.add("off");
+    b.innerHTML = st.trial_until || st.paid_until
+      ? `<span><b>${st.paid_until ? "Վճարված ժամկետն" : "Փորձաշրջանն"} ավարտվել է.</b> մատակարարներին հիշեցումները դադարեցված են։ Ձեր պայմանագրերը պահված են։</span>`
+      : `<span><b>Այս ՀՎՀՀ-ով փորձաշրջանն արդեն օգտագործվել է։</b> Շարունակելու համար վճարեք։</span>`;
+    pb.innerHTML = payHtml(); pb.classList.remove("hidden");
+  }
+  const ps = $("payShow"); if (ps) ps.onclick = () => { pb.innerHTML = payHtml(); pb.classList.toggle("hidden"); };
+  const tg = $("trialGo"); if (tg) tg.onclick = async () => {
+    tg.disabled = true;
+    try { st = await rpc("buyer_ctr_start_trial"); showState(); say($("cmsg"), "Փորձաշրջանը սկսված է։ Ավելացրեք առաջին պայմանագիրը։", "ok"); }
+    catch (e) { say($("cmsg"), errText(e), "err"); tg.disabled = false; }
+  };
+  const can = !!st.active;
+  $("newCtr").disabled = !can; $("dgo").disabled = !can;
+}
+async function refreshState() { try { st = await rpc("buyer_ctr_state"); showState(); } catch (e) {} }
+
+// ---------- contracts ----------
+function dStatus(c, d) {
+  const t = today();
+  if (d.delivered_on) {
+    const late = diff(d.delivered_on, d.due_on);
+    return { cls: "ok", text: late > 0 ? `✓ ${dShort(d.delivered_on)}, ${late} օր ուշ` : `✓ Բերել են ${dShort(d.delivered_on)}` };
+  }
+  const n = diff(d.due_on, t);
+  if (n < 0) {
+    const pen = c.penalty_pct != null && d.amount != null ? Number(d.amount) * Number(c.penalty_pct) / 100 * -n : null;
+    return { cls: "late", text: `Ուշանում է ${-n} օր`, pen };
+  }
+  if (n === 0) return { cls: "today", text: "Այսօր" };
+  return { cls: n <= 7 ? "soon" : "", text: n === 1 ? "Վաղը" : `${n} օր հետո` };
+}
+const REM = { d7: "7 օր առաջ", d3: "3 օր առաջ", d1: "1 օր առաջ" };
+function dRow(c, d) {
+  const s = dStatus(c, d), sent = (d.reminded || []).filter(x => REM[x]);
+  return `<li data-d="${d.id}">
+    <div><span class="chip ${s.cls}">${esc(s.text)}</span><div class="small muted" style="margin-top:4px">${dShort(d.due_on)}${d.ordered_on ? ` · պատվեր՝ ${dShort(d.ordered_on)}` : ""}</div></div>
+    <div class="w">${esc(d.what || "Մատակարարում")}${d.amount != null ? ` <span class="muted">· ${money(d.amount)}</span>` : ""}
+      ${s.pen ? `<small style="color:var(--flag)">Տուժանք՝ ≈ ${money(s.pen)} (${c.penalty_pct}% × ${-diff(d.due_on, today())} օր)</small>` : ""}
+      ${sent.length && !d.delivered_on ? `<small>🔔 Մատակարարին հիշեցվել է՝ ${sent.map(x => REM[x]).join(", ")}</small>` : ""}</div>
+    <div class="a">${d.delivered_on
+      ? `<button type="button" class="linkbtn" data-unmark="${d.id}">Չեղարկել նշումը</button>`
+      : `<span class="markbox" data-markbox="${d.id}"><button type="button" class="btn sm alt" data-mark="${d.id}">✓ Բերեց</button></span>`}
+      <button type="button" class="linkbtn" data-dedit="${d.id}">Փոխել</button>
+      <button type="button" class="linkbtn" data-ddel="${d.id}">Հեռացնել</button></div></li>`;
+}
+function addRow(c) {
+  const orders = c.mode === "orders";
+  return `<form class="addrow" data-add="${c.id}" novalidate>
+    ${orders ? `<label>Պատվերի օր<input type="date" name="ordered_on" value="${today()}"></label>`
+             : `<label>Մատակարարման օր<input type="date" name="due_on"></label>`}
+    <label class="wide">Ինչ<input type="text" name="what" maxlength="300" placeholder="${orders ? "Օրինակ՝ կաթ 60 լ" : "Օրինակ՝ հաց 100 կգ"}"></label>
+    <label>Արժեք, դրամ<input type="number" name="amount" min="0" step="1" inputmode="numeric"></label>
+    <input type="hidden" name="id" value="">
+    <button class="btn sm" type="submit">${orders ? "Ավելացնել պատվեր" : "Ավելացնել"}</button>
+    <button type="button" class="linkbtn hidden" data-addno="${c.id}">Չեղարկել</button>
+    ${orders ? `<span class="small muted" data-duehint="${c.id}">Ժամկետը՝ ${dShort(addDays(today(), c.order_days))}</span>` : ""}
+  </form><div class="msg" data-addmsg="${c.id}" role="status"></div>`;
+}
+function blHit(c) {
+  if (!BL) return null;
+  const t = today(), tin = (c.supplier_tin || "").trim(), nm = norm(c.supplier_name);
+  const hit = BL.list.find(x => x.until >= t && ((tin && x.tin === tin) || (!tin && nm.length > 4 && norm(x.n) === nm)));
+  return hit ? `Մատակարարը սև ցուցակում է մինչև ${fmtDate(hit.until)}${hit.buyer ? ` (${esc(hit.buyer)})` : ""}։` : null;
+}
+function cCard(c) {
+  const ds = c.deliveries || [], open = ds.filter(d => !d.delivered_on);
+  const meta = [c.supplier_name && `<b>${esc(c.supplier_name)}</b>`, c.supplier_tin && `ՀՎՀՀ ${esc(c.supplier_tin)}`,
+    c.proc_code && esc(c.proc_code), c.contract_no && `պայմ. ${esc(c.contract_no)}`, c.amount != null && money(c.amount),
+    c.mode === "orders" ? `պատվերով՝ ${c.order_days} օրում` : null].filter(Boolean).join(" · ");
+  const rem = !c.remind_supplier ? "Մատակարարին հիշեցումներ չեն ուղարկվում" : !c.supplier_email ? "Նշեք մատակարարի էլ. հասցեն, որ հիշեցումներն ուղարկվեն" : `Հիշեցումներ՝ ${esc(c.supplier_email)}`;
+  const bl = blHit(c);
+  return `<article class="ctr${c.status === "done" ? " done" : ""}" data-c="${c.id}">
+    <div class="ctr-h"><div><h3>${esc(c.title)}</h3><p class="ctr-meta">${meta}</p>
+      <p class="ctr-meta" style="font-size:13px">${c.status === "done" ? "Ավարտված է" : rem}</p></div>
+      <div class="ctr-acts">
+        <button type="button" class="linkbtn" data-cedit="${c.id}">Խմբագրել</button>
+        <button type="button" class="linkbtn" data-cstatus="${c.id}" data-v="${c.status === "done" ? "active" : "done"}">${c.status === "done" ? "Վերաբացել" : "Ավարտված է"}</button>
+        <button type="button" class="linkbtn" data-ccheck="${c.id}">Ստուգել մատակարարին</button>
+        <button type="button" class="linkbtn" data-cdel="${c.id}">Ջնջել</button></div></div>
+    ${bl ? `<p class="warnline">⚠ ${bl}</p>` : ""}
+    ${c.note ? `<p class="ctr-note">${esc(c.note)}</p>` : ""}
+    <p class="reach hidden" data-reach="${c.id}"></p>
+    ${ds.length ? `<ul class="dlv">${ds.map(d => dRow(c, d)).join("")}</ul>` : `<p class="small muted" style="margin:10px 0 0">${c.mode === "orders" ? "Պատվեր դեռ չկա։ Պատվեր տալիս ավելացրեք այն ներքևում. ժամկետը կհաշվարկվի ավտոմատ։" : "Ավելացրեք մատակարարման ամսաթվերը ներքևում։"}</p>`}
+    ${c.status === "done" ? "" : addRow(c)}
+  </article>`;
+}
+function stats() {
+  const t = today(), act = list.filter(c => c.status !== "done");
+  let late = 0, tod = 0, week = 0;
+  act.forEach(c => (c.deliveries || []).forEach(d => { if (d.delivered_on) return; const n = diff(d.due_on, t); if (n < 0) late++; else if (n === 0) tod++; else if (n <= 7) week++; }));
+  $("cstats").innerHTML = `<div class="${tod ? "is-today" : ""}">Այսօր<b>${tod}</b></div><div class="${late ? "is-late" : ""}">Ուշանում են<b>${late}</b></div>
+    <div>Մոտակա 7 օրում<b>${week}</b></div><div>Ակտիվ պայմանագրեր<b>${act.length}</b></div>`;
+}
+function draw() {
+  stats();
+  const show = $("showDone").checked, rows = list.filter(c => show || c.status !== "done");
+  const urgent = c => Math.min(...(c.deliveries || []).filter(d => !d.delivered_on).map(d => diff(d.due_on, today())), 9999);
+  rows.sort((a, b) => (a.status === "done") - (b.status === "done") || urgent(a) - urgent(b));
+  $("clist").innerHTML = rows.map(cCard).join("") || (list.length
+    ? `<div class="empty">Ակտիվ պայմանագրեր չկան։</div>`
+    : `<div class="empty">Դեռ պայմանագիր չունեք։ ${st && st.active ? "Ավելացրեք առաջինը՝ «Նոր պայմանագիր» կոճակով։" : ""}</div>`);
+  rows.forEach(c => { if (c.proc_code && st && st.active) reach(c); });
+}
+async function reach(c) {
+  const el = document.querySelector(`[data-reach="${c.id}"]`); if (!el) return;
+  try {
+    const r = reachCache[c.proc_code] ??= await rpc("buyer_reach", { p_code: c.proc_code });
+    if (r && r.subs) { el.textContent = `📨 Այս մրցույթի ծանուցումը GnumnerAI-ով ստացել է ${r.subs} մատակարար (${fmtDate(r.first_day)})։`; el.classList.remove("hidden"); }
+  } catch (e) {}
+}
+async function loadList() {
+  try { list = await rpc("buyer_ctr_list"); draw(); }
+  catch (e) { say($("cmsg"), errText(e), "err"); }
+}
+
+// contract form
+const FIELDS = ["title", "proc_code", "contract_no", "signed_on", "amount", "supplier_name", "supplier_tin", "supplier_email", "supplier_phone", "penalty_pct", "note"];
+function openForm(c) {
+  editing = c ? c.id : null; cf.reset(); say($("cfmsg"), "");
+  $("cfh").textContent = c ? "Պայմանագրի խմբագրում" : "Նոր պայմանագիր";
+  if (c) {
+    FIELDS.forEach(k => { cf.elements[k].value = c[k] ?? ""; });
+    cf.querySelector(`[name=mode][value=${c.mode}]`).checked = true;
+    cf.elements.order_days.value = c.order_days || 2; cf.elements.remind_supplier.checked = !!c.remind_supplier;
+  }
+  cf.classList.remove("hidden"); cf.elements.title.focus(); cf.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("newCtr").onclick = () => openForm(null);
+$("cfno").onclick = () => { cf.classList.add("hidden"); editing = null; };
+$("showDone").onchange = draw;
+cf.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(cf)), m = $("cfmsg"), errs = [];
+  d.remind_supplier = cf.elements.remind_supplier.checked;
+  if ((d.title || "").trim().length < 2) errs.push("Գրեք, թե ինչ եք գնում։");
+  if ((d.supplier_name || "").trim().length < 2) errs.push("Գրեք մատակարարի անվանումը։");
+  if (d.supplier_tin && !/^\d{8}$/.test(d.supplier_tin.trim())) errs.push("Մատակարարի ՀՎՀՀ-ն 8 թիվ է։");
+  if (d.supplier_email && !emailOk(d.supplier_email)) errs.push("Մատակարարի էլ. հասցեն սխալ է։");
+  if (d.mode === "orders" && !(+d.order_days >= 1 && +d.order_days <= 90)) errs.push("Նշեք պատվերից հետո մատակարարման օրերի քանակը (1–90)։");
+  if (d.remind_supplier && !(d.supplier_email || "").trim()) errs.push("Հիշեցումների համար նշեք մատակարարի էլ. հասցեն (կամ անջատեք հիշեցումները)։");
+  if (errs.length) { m.style.whiteSpace = "pre-line"; return say(m, errs.length > 1 ? errs.map(x => "• " + x).join("\n") : errs[0], "err"); }
+  if (editing) d.id = editing;
+  $("cfgo").disabled = true;
+  try {
+    const id = await rpc("buyer_ctr_save", { p: d });
+    cf.classList.add("hidden"); const wasNew = !editing; editing = null;
+    await loadList();
+    say($("cmsg"), wasNew ? "Պայմանագիրը պահպանված է։ Հիմա ավելացրեք մատակարարման ամսաթվերը կամ պատվերները։" : "Պահպանված է։", "ok");
+    const card = document.querySelector(`[data-c="${id}"]`);
+    if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); const f = card.querySelector(".addrow input"); if (f && wasNew) f.focus(); }
+  } catch (err) { say(m, errText(err), "err"); }
+  finally { $("cfgo").disabled = false; }
+});
+
+// actions inside the list
+const findC = id => list.find(c => c.id === id);
+const findD = id => { for (const c of list) { const d = (c.deliveries || []).find(x => x.id === id); if (d) return [c, d]; } return []; };
+$("clist").addEventListener("input", e => {
+  const f = e.target.closest("form[data-add]"); if (!f || e.target.name !== "ordered_on") return;
+  const c = findC(f.dataset.add), h = document.querySelector(`[data-duehint="${c.id}"]`);
+  if (h && e.target.value) h.textContent = `Ժամկետը՝ ${dShort(addDays(e.target.value, c.order_days))}`;
+});
+$("clist").addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-add]"); if (!f) return;
+  e.preventDefault();
+  const c = findC(f.dataset.add), m = document.querySelector(`[data-addmsg="${c.id}"]`), d = Object.fromEntries(new FormData(f));
+  const p = { contract_id: c.id, what: d.what, amount: d.amount, id: d.id || null };
+  if (c.mode === "orders" && !d.due_on) {
+    if (!d.ordered_on) return say(m, "Նշեք պատվերի օրը։", "err");
+    p.ordered_on = d.ordered_on; p.due_on = addDays(d.ordered_on, c.order_days);
+  } else {
+    p.due_on = d.due_on; if (d.ordered_on) p.ordered_on = d.ordered_on;
+    if (!p.due_on) return say(m, "Նշեք մատակարարման օրը։", "err");
+  }
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+  try { await rpc("buyer_dlv_save", { p }); say(m, ""); await loadList(); }
+  catch (err) { say(m, errText(err), "err"); btn.disabled = false; }
+});
+$("clist").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const ds = t.dataset, m = $("cmsg");
+  try {
+    if (ds.cedit) return openForm(findC(ds.cedit));
+    if (ds.ccheck) { const c = findC(ds.ccheck); pane("pS"); $("sq").value = c.supplier_tin || c.supplier_name; return check($("sq").value); }
+    if (ds.cstatus) { await rpc("buyer_ctr_set_status", { p_id: ds.cstatus, p_status: ds.v }); say(m, ds.v === "done" ? "Պայմանագիրը նշված է ավարտված. հիշեցումներն այլևս չեն ուղարկվի։" : "Պայմանագիրը վերաբացված է։", "ok"); return loadList(); }
+    if (ds.cdel) {
+      if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "Հաստատե՞լ ջնջումը"; t.style.color = "var(--flag)"; return; }
+      await rpc("buyer_ctr_delete", { p_id: ds.cdel }); say(m, "Պայմանագիրը ջնջված է։", "ok"); return loadList();
+    }
+    if (ds.mark) {
+      const box = document.querySelector(`[data-markbox="${ds.mark}"]`);
+      box.innerHTML = `<input type="date" value="${today()}" max="${today()}" aria-label="Մատակարարման օրը"><button type="button" class="btn sm" data-markgo="${ds.mark}">Հաստատել</button>`;
+      return;
+    }
+    if (ds.markgo) {
+      const v = t.previousElementSibling.value || today();
+      await rpc("buyer_dlv_mark", { p_id: ds.markgo, p_on: v }); return loadList();
+    }
+    if (ds.unmark) { await rpc("buyer_dlv_mark", { p_id: ds.unmark, p_on: null }); return loadList(); }
+    if (ds.ddel) {
+      if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "Հաստատե՞լ"; t.style.color = "var(--flag)"; return; }
+      await rpc("buyer_dlv_delete", { p_id: ds.ddel }); return loadList();
+    }
+    if (ds.dedit) {
+      const [c, d] = findD(ds.dedit), f = document.querySelector(`form[data-add="${c.id}"]`); if (!f) return;
+      if (c.mode === "orders") {   // an order: change the date of the order or the due date itself
+        f.querySelector("[name=ordered_on]").value = d.ordered_on || "";
+        if (!f.querySelector("[name=due_on]")) f.insertAdjacentHTML("afterbegin", `<label>Ժամկետ<input type="date" name="due_on"></label>`);
+      }
+      f.querySelector("[name=due_on]").value = d.due_on; f.elements.what.value = d.what || ""; f.elements.amount.value = d.amount ?? ""; f.elements.id.value = d.id;
+      f.querySelector("button[type=submit]").textContent = "Պահպանել";
+      f.querySelector(`[data-addno]`).classList.remove("hidden");
+      f.scrollIntoView({ behavior: "smooth", block: "center" }); f.elements.what.focus();
+      return;
+    }
+    if (ds.addno) return draw();
+  } catch (err) { say(m, errText(err), "err"); }
+});
+
+// ---------- supplier check: blacklist + e-auction history ----------
+const norm = s => (s || "").toUpperCase().replace(/Ա\/Ձ|Ա\.Ձ\.?/g, " ").replace(/(^|[^\p{L}])(ՍՊԸ|ՓԲԸ|ԲԲԸ|ԲԸ|ՀՁ|ԱՁ|ՀՈԱԿ|LLC|CJSC)(?=$|[^\p{L}])/gu, "$1 ").replace(/[^\p{L}\p{N}]/gu, "");
+async function loadBL() { if (!BL) BL = await (await fetch(`${A2.DATA_URL}/blacklist.json`, { cache: "no-cache" })).json(); return BL; }
+let RI = null; const RS = {};
+async function supShow(id) {
+  const sh = String(parseInt(id, 16) % 64).padStart(2, "0");
+  RS[sh] = RS[sh] || await (await fetch(`${A2.DATA_URL}/sup/${sh}.json`, { cache: "no-cache" })).json();
+  const d = RS[sh][id]; if (!d) return "";
+  const pct = d.bids ? Math.round(d.wins * 100 / d.bids) + "%" : "—";
+  return `<h3>${esc(d.n)}: աճուրդների պատմություն</h3>
+    <div class="stats"><div>Մասնակցություններ<b>${fmtNum(d.bids)}</b></div><div>Հաղթանակներ<b>${fmtNum(d.wins)}</b></div>
+    <div>Հաղթանակի տոկոս<b>${pct}</b></div><div>Պատվիրատուներ<b>${fmtNum(d.nb)}</b></div><div>Հաղթած գումար<b>${fmtNum(d.won)} դր.</b></div></div>
+    <p class="small muted" style="margin:0 0 8px">${esc(fmtDate(d.first))} – ${esc(fmtDate(d.last))}${d.cats.length ? " · " + d.cats.slice(0, 4).map(([c, k]) => esc(catName(c)) + ` (${k})`).join(", ") : ""}</p>
+    ${d.buyers.length ? `<div class="tablewrap"><table><thead><tr><th>Հիմնական պատվիրատուները</th><th class="num">Մասնակցել է</th><th class="num">Հաղթել է</th></tr></thead><tbody>` +
+      d.buyers.slice(0, 6).map(b => `<tr><td class="small">${esc(b[0])}</td><td class="num">${b[1]}</td><td class="num">${b[2]}</td></tr>`).join("") + `</tbody></table></div>` : ""}
+    <p class="small" style="margin-top:10px"><a href="tools.html#rival=${id}" target="_blank" rel="noopener">Ամբողջական պատմությունը՝ մրցակիցներով և վերջին աճուրդներով</a></p>`;
+}
+async function check(raw) {
+  const q = (raw || "").trim(), m = $("smsg"); $("sres").innerHTML = ""; $("slist").innerHTML = "";
+  const isTin = /^\d{8}$/.test(q);
+  if (!isTin && q.length < 3) return say(m, "Գրեք ՀՎՀՀ-ն (8 թիվ) կամ անվանման առնվազն 3 տառ։", "err");
+  say(m, "Ստուգում ենք…");
+  let out = "";
+  try {
+    const bl = await loadBL(), t = today(), nq = norm(q);
+    const hit = x => isTin ? x.tin === q : norm(x.n).includes(nq);
+    const L = bl.list.filter(hit), aff = bl.aff.filter(x => isTin ? (x.tin === q || x.of_tin === q) : (norm(x.n).includes(nq) || norm(x.of).includes(nq)));
+    const active = L.filter(x => x.until >= t);
+    say(m, active.length ? "⚠ Ընկերությունը սև ցուցակում է։" : aff.length ? "⚠ Ընկերությունը կապված է սև ցուցակում ներառված մասնակցի հետ։" : "Սև ցուցակում և փոխկապակցված անձանց ցուցակում չգտնվեց։", active.length || aff.length ? "err" : "ok");
+    if (L.length) out += `<h3>Սև ցուցակ</h3><div class="tablewrap"><table><thead><tr><th>Մասնակից</th><th>ՀՎՀՀ</th><th>Մինչև</th><th>Պատվիրատու և ընթացակարգ</th></tr></thead><tbody>` +
+      L.map(x => `<tr><td>${esc(x.n)}</td><td>${esc(x.tin || "—")}</td><td>${fmtDate(x.until)}${x.until >= t ? "" : " (ավարտված)"}</td><td class="small">${esc([x.buyer, x.code, x.item].filter(Boolean).join(", ") || "—")}</td></tr>`).join("") + "</tbody></table></div>";
+    if (aff.length) out += `<h3>Փոխկապակցված անձինք</h3><div class="tablewrap"><table><thead><tr><th>Կազմակերպություն</th><th>ՀՎՀՀ</th><th>Կապված է</th></tr></thead><tbody>` +
+      aff.map(x => `<tr><td>${esc(x.n)}</td><td>${esc(x.tin)}</td><td>${esc(x.of)} (${esc(x.of_tin)})</td></tr>`).join("") + "</tbody></table></div>";
+  } catch (e) { say(m, "Սև ցուցակը չբեռնվեց։ Փորձեք մի փոքր ուշ։", "err"); }
+  if (isTin) {
+    const c = list.find(x => x.supplier_tin === q && x.supplier_name);
+    out += `<p class="small muted" style="margin-top:12px">Աճուրդների տվյալներում ՀՎՀՀ չկա. պատմությունը տեսնելու համար գրեք անվանումը${c ? ` (<button type="button" class="linkbtn" data-sname="${esc(c.supplier_name)}">${esc(c.supplier_name)}</button>)` : ""}։</p>`;
+  } else {
+    try {
+      RI = RI || await (await fetch(`${A2.DATA_URL}/sup/index.json`, { cache: "no-cache" })).json();
+      const nq = norm(q), hits = RI.rows.filter(r => norm(r[1]).includes(nq));
+      hits.sort((a, b) => (norm(b[1]) === nq) - (norm(a[1]) === nq) || b[2] - a[2]);
+      if (hits.length === 1 || (hits.length && norm(hits[0][1]) === nq)) out += await supShow(hits[0][0]);
+      else if (hits.length) $("slist").innerHTML = `<span class="small muted" style="width:100%">Աճուրդներում գտնվեց ${hits.length} ընկերություն. ընտրեք՝</span>` + hits.slice(0, 12).map(r => `<button type="button" data-sid="${r[0]}">${esc(r[1])} · ${r[2]}</button>`).join("");
+      else out += `<p class="small muted" style="margin-top:12px">Էլեկտրոնային աճուրդներում այս անվանմամբ մասնակից չգտնվեց։</p>`;
+    } catch (e) { out += `<p class="small muted">Աճուրդների տվյալները չբեռնվեցին։</p>`; }
+  }
+  $("sres").innerHTML = out;
+}
+$("sf").addEventListener("submit", e => { e.preventDefault(); check($("sq").value); });
+$("slist").addEventListener("click", async e => { const id = e.target.dataset && e.target.dataset.sid; if (id) { $("slist").innerHTML = ""; $("sres").innerHTML += await supShow(id); } });
+$("sres").addEventListener("click", e => { const n = e.target.dataset && e.target.dataset.sname; if (n) { $("sq").value = n; check(n); } });
+
+// ---------- document check (AI) ----------
+const dtext = $("dtext");
+const count = () => { $("dcount").textContent = dtext.value.length ? `${fmtNum(dtext.value.length)} նիշ` + (dtext.value.length > 60000 ? " · առավելագույնը 60 000" : "") : ""; };
+dtext.addEventListener("input", count);
+function loadScript(src, integrity) {
+  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.integrity = integrity; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+$("dfile").addEventListener("change", async e => {
+  const f = e.target.files[0], m = $("dmsg"); if (!f) return;
+  if (f.size > 15 * 1048576) return say(m, "Ֆայլը 15 ՄԲ-ից մեծ է։", "err");
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  say(m, "Կարդում ենք ֆայլը…");
+  try {
+    let text = "";
+    if (ext === "txt") text = await f.text();
+    else if (ext === "docx") {
+      if (!window.mammoth) await loadScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", "sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y");
+      text = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+    } else if (ext === "pdf") {
+      if (!window.pdfjsLib) await loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+      for (let i = 1; i <= Math.min(pdf.numPages, 80); i++) text += (await (await pdf.getPage(i)).getTextContent()).items.map(x => x.str).join(" ") + "\n";
+    } else return say(m, "Ընտրեք Word (.docx), PDF կամ .txt ֆայլ։ Հին .doc ֆայլը պահպանեք որպես .docx։", "err");
+    text = text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (text.length < 200) return say(m, "Ֆայլից տեքստ չհաջողվեց կարդալ (գուցե սկանավորված է)։ Պատճենեք տեքստը և տեղադրեք դաշտում։", "err");
+    dtext.value = text.slice(0, 60000); count();
+    say(m, text.length > 60000 ? "Ֆայլը երկար է. կստուգվի առաջին 60 000 նիշը։" : "Տեքստը կարդացված է։ Սեղմեք «Ստուգել»։", "ok");
+  } catch (err) { say(m, "Ֆայլը չհաջողվեց կարդալ։ Պատճենեք տեքստը և տեղադրեք դաշտում։", "err"); }
+});
+function aiHtml(t) {
+  const lines = t.split("\n"); let h = "", inUl = false;
+  const close = () => { if (inUl) { h += "</ul>"; inUl = false; } };
+  for (const raw of lines) {
+    const l = raw.trim(); if (!l) { close(); continue; }
+    if (l.startsWith("## ")) { close(); h += `<h3>${esc(l.slice(3))}</h3>`; }
+    else if (/^[-•]\s/.test(l)) { if (!inUl) { h += "<ul>"; inUl = true; } h += `<li>${esc(l.slice(2))}</li>`; }
+    else if (/^Սա AI-ի ավտոմատ ստուգում է/.test(l)) { close(); h += `<p class="disc">${esc(l)}</p>`; }
+    else { close(); h += `<p>${esc(l)}</p>`; }
+  }
+  close(); return h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+$("df").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("dmsg"), text = dtext.value.trim(), kind = $("df").kind.value;
+  if (text.length < 200) return say(m, "Տեղադրեք փաստաթղթի տեքստը (առնվազն 200 նիշ) կամ ընտրեք ֆայլը։", "err");
+  if (text.length > 60000) return say(m, "Տեքստը շատ երկար է (առավելագույնը 60 000 նիշ)։ Թողեք միայն ստուգվող մասը։", "err");
+  $("dgo").disabled = true; $("dres").classList.add("hidden"); say(m, "Ստուգում ենք… սա կարող է տևել մինչև մեկ րոպե։");
+  try {
+    const { data, error } = await sb.functions.invoke("doccheck", { body: { kind, text } });
+    if (error) {
+      let code = ""; try { code = (await error.context.json()).error; } catch (_) {}
+      throw new Error(code || error.message);
+    }
+    $("dres").innerHTML = aiHtml(data.answer) + (data.cut ? `<p class="disc">Պատասխանը կրճատված է։ Ստուգեք փաստաթուղթը մասերով։</p>` : "");
+    $("dres").classList.remove("hidden");
+    say(m, `Պատրաստ է։ Այսօր մնացել է ${Math.max(0, data.left)} ստուգում։`, "ok");
+  } catch (err) {
+    const c = String(err.message || err);
+    say(m, c === "limit" ? "Այսօրվա ստուգումների սահմանաչափը լրացել է։ Փորձեք վաղը։" : c === "inactive" ? ERR.inactive
+      : c === "too_long" ? "Տեքստը շատ երկար է։" : c === "too_short" ? "Տեքստը շատ կարճ է։"
+      : "Ստուգումը չստացվեց։ Փորձեք մի փոքր ուշ։", "err");
+  } finally { $("dgo").disabled = !(st && st.active); }
+});
+
+// ---------- start ----------
+async function load() {
+  if (!sb) { view("vGuest"); return say($("lmsg"), notConfigured, "err"); }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { view("vGuest"); return; }
+  const { data } = await sb.from("buyers").select("*").eq("id", session.user.id).maybeSingle();
+  if (!data) { view("vNotBuyer"); return; }
+  me = data;
+  $("bCompany").textContent = me.company;
+  $("bTin").textContent = `ՀՎՀՀ ${me.tin}`;
+  $("bContact").textContent = `${me.contact_name} · ${me.phone} · ${me.email}`;
+  $("ph").textContent = "Պայմանագրեր"; $("plede").textContent = "Մատակարարման ժամկետները, հիշեցումները և ուշացումները՝ մեկ տեղում։"; $("pnote").classList.add("hidden");
+  view("vBuyer");
+  try { st = await rpc("buyer_ctr_state"); showState(); } catch (e) { say($("cmsg"), errText(e), "err"); }
+  loadBL().catch(() => {}).then(() => { if (list.length) draw(); });
+  loadList();
+}
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") view("vReset"); });
+if (/type=recovery/.test(location.hash)) view("vReset"); else load();
+</script>
+
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="./"><img class="mark" src="logo.svg" alt="" width="44" height="44"><span data-brand>GnumnerAI</span></a>
+        <p class="small">Պետական գնումների ծանուցումներ մատակարարների համար՝ ըստ ոլորտի, ամեն առավոտ։</p>
+        <p class="small indep">GnumnerAI-ն անկախ մասնավոր ծառայություն է։ Այն պետական մարմին չէ և կապ չունի ՀՀ ֆինանսների նախարարության կամ gnumner.minfin.am պաշտոնական կայքի հետ։</p>
+        <p class="small fcontact" data-fcontact><span>Երևան, Մովսես Խորենացու փողոց 15</span><a href="tel:+37495122196">+374 95 12 21 96</a><a href="mailto:info@gnumnerai.am">info@gnumnerai.am</a></p>
+      </div>
+      <div><h2 class="fh">Ծառայություն</h2>
+        <a href="features.html">Հնարավորություններ</a><a href="pricing.html">Փաթեթներ</a>
+        <a href="tools.html">Անվճար գործիքներ</a><a href="signup.html">Գրանցում</a>
+        <a href="post-tender.html">Հայտարարել մրցույթ անվճար</a><a href="contracts.html">Պայմանագրերի վերահսկում</a></div>
+      <div><h2 class="fh">Օգտակար</h2>
+        <a href="/gnumner/">Գնումներ ըստ ոլորտների</a><a href="law-2027.html">Նոր օրենք 2027</a><a href="faq.html">Հարցեր և պատասխաններ</a>
+        <a href="about.html">Մեր մասին</a><a href="contact.html">Կապ</a></div>
+      <div><h2 class="fh">Իրավական</h2>
+        <a href="terms.html">Օգտագործման պայմաններ</a><a href="terms.html#privacy">Գաղտնիություն</a></div>
+    </div>
+    <div class="fend"></div>
+  </div>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d90e3e3ead7748718b6ebc4c67e49672"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
