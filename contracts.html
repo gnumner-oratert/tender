@@ -346,6 +346,7 @@ function tab(t) {
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => tab(b.dataset.goto));
+if (/^#reg\b/.test(location.hash)) tab("reg");   // "Փորձել անվճար" links open the registration form, not the log-in form
 phoneField(rf.phone);
 const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test((v || "").trim());
 rf.addEventListener("submit", async e => {
