@@ -126,7 +126,7 @@
   <header class="phead">
     <h1 id="ph">Պայմանագրերի վերահսկում</h1>
     <p class="lede" id="plede">Մուտքագրեք պայմանագրերը և մատակարարման ժամկետները։ Մենք կհիշեցնենք մատակարարին 7, 3 և 1 օր առաջ, իսկ Ձեզ կտեղեկացնենք ժամկետի օրը և ուշացման դեպքում։</p>
-    <p class="launch-note" id="pnote"><b>7 օր անվճար</b>, առանց քարտի։ Հետո՝ ամսական 6 900 դրամ (մեկնարկային գինը՝ 4 900 դրամ)։</p>
+    <p class="launch-note" id="pnote"><b>7 օր անվճար</b>, առանց քարտի։ Հետո՝ ամսական 6 900 դրամ (մեկնարկային գինը՝ 4 900 դրամ) կամ տարեկան 69 000 դրամ (մեկնարկային գինը՝ 49 000 դրամ)։</p>
   </header>
 
   <!-- not signed in: log in / register -->
@@ -314,6 +314,7 @@
 const $ = id => document.getElementById(id);
 const A2 = window.APP || {};
 const CTR_PRICE = 4900, CTR_PRICE_FULL = 6900;   // AMD per month: launch price / regular price
+const CTR_PRICE_Y = 49000, CTR_PRICE_Y_FULL = 69000;   // AMD per year (12 months), launch / regular
 const VIEWS = ["vGuest", "vBuyer", "vNotBuyer", "vInfo", "vReset"];
 const view = id => VIEWS.forEach(v => $(v).classList.toggle("hidden", v !== id));
 const lf = $("lf"), rf = $("rf"), cf = $("cf");
@@ -423,7 +424,7 @@ function payHtml() {
   const P = A2.PAYEE || {}, ref = `Պայմանագրերի վերահսկում, ${me.company}, ՀՎՀՀ ${me.tin}`;
   return `<h3>Վճարում բանկային փոխանցումով</h3>
     <dl class="inv"><dt>Ստացող</dt><dd>${esc(P.name)}</dd><dt>ՀՎՀՀ</dt><dd>${esc(P.tin)}</dd><dt>Բանկ</dt><dd>${esc(P.bank)}</dd>
-    <dt>Հաշվեհամար</dt><dd><b>${esc(P.account)}</b></dd><dt>Գումար</dt><dd><b>${amd(CTR_PRICE)}</b> 1 ամսվա համար (մեկնարկային գին. սովորական գինը՝ ${amd(CTR_PRICE_FULL)})</dd>
+    <dt>Հաշվեհամար</dt><dd><b>${esc(P.account)}</b></dd><dt>Գումար</dt><dd><b>${amd(CTR_PRICE)}</b> 1 ամսվա համար (սովորական գինը՝ ${amd(CTR_PRICE_FULL)})<br>կամ <b>${amd(CTR_PRICE_Y)}</b> 12 ամսվա համար (սովորական գինը՝ ${amd(CTR_PRICE_Y_FULL)})<br><span class="small muted">Մեկնարկային գներ</span></dd>
     <dt>Նպատակ</dt><dd>${esc(ref)}</dd></dl>
     <p class="small muted" style="margin:12px 0 0">Վճարումից հետո գրեք մեզ <a href="mailto:${esc(P.contact || "info@gnumnerai.am")}">${esc(P.contact || "info@gnumnerai.am")}</a> հասցեին կամ զանգեք <a href="tel:+37495122196">+374 95 12 21 96</a>։ Ակտիվացնում ենք մեկ աշխատանքային օրվա ընթացքում։</p>`;
 }
@@ -433,7 +434,7 @@ function showState() {
   const paid = st.paid_until && st.paid_until >= t, trial = st.trial_until && st.trial_until >= t;
   if (paid) b.innerHTML = `<span>Վճարված է մինչև <b>${fmtDate(st.paid_until)}</b> ներառյալ։</span><button type="button" class="linkbtn" id="payShow">Վճարման տվյալներ</button>`;
   else if (trial) b.innerHTML = `<span><b>Փորձաշրջան</b>՝ մինչև ${fmtDate(st.trial_until)} ներառյալ։ Մատակարարներին հիշեցումներն աշխատում են։</span><button type="button" class="linkbtn" id="payShow">Վճարման տվյալներ</button>`;
-  else if (st.can_trial) b.innerHTML = `<span><b>Սկսեք 7 օր անվճար փորձաշրջանը</b>՝ պայմանագրեր ավելացնելու և մատակարարներին հիշեցումներ ուղարկելու համար։ Հետո՝ ամսական ${amd(CTR_PRICE_FULL)} (մեկնարկային գինը՝ ${amd(CTR_PRICE)})։</span><button type="button" class="btn accent sm" id="trialGo">Սկսել փորձաշրջանը</button>`;
+  else if (st.can_trial) b.innerHTML = `<span><b>Սկսեք 7 օր անվճար փորձաշրջանը</b>՝ պայմանագրեր ավելացնելու և մատակարարներին հիշեցումներ ուղարկելու համար։ Հետո՝ ամսական ${amd(CTR_PRICE_FULL)} (մեկնարկային գինը՝ ${amd(CTR_PRICE)}) կամ տարեկան ${amd(CTR_PRICE_Y_FULL)} (մեկնարկային գինը՝ ${amd(CTR_PRICE_Y)})։</span><button type="button" class="btn accent sm" id="trialGo">Սկսել փորձաշրջանը</button>`;
   else {
     b.classList.add("off");
     b.innerHTML = st.trial_until || st.paid_until

@@ -116,19 +116,29 @@
     <p class="small muted" style="max-width:760px;margin-top:18px">Մոնիտորինգը չի ներառում ոլորտներով զտում, նախկին գներ, հիշեցումներ և պատվիրատուին նամակի պատրաստում. դրանք մատակարարների փաթեթներում են։ Նշումը ավտոմատ (AI) գնահատական է, ոչ թե իրավական եզրակացություն կամ խախտման փաստ. հրապարակելուց առաջ ստուգեք հրավերի բնօրինակը։</p>
   </section>
 
+  <style>#monitoring{padding-bottom:48px}#contracts{padding-top:0;padding-bottom:0}#contracts+section{padding-top:64px}</style>
   <section aria-labelledby="ctr-h" id="contracts">
     <h2 id="ctr-h">Պատվիրատուների համար</h2>
     <p class="lede" style="max-width:760px">Պայմանագրերի և մատակարարման ժամկետների վերահսկում՝ պատվիրատուի ղեկավարի կամ պատասխանատու աշխատակցի համար։ Մատակարարին հիշեցնում ենք ժամկետից 7, 3 և 1 օր առաջ, իսկ Ձեզ տեղեկացնում ենք ժամկետի օրը և ուշացման դեպքում։</p>
+    <div class="offer" data-ctr-box>
+      <b>Մեկնարկային առաջարկ.</b> «Պայմանագրերի վերահսկում»-ի առաջին 50 բաժանորդները վճարում են ավելի ցածր գին ամբողջ 12 ամիս։
+      <span data-ctr-seats-line hidden>Մնացել է՝ <b data-ctr-seats></b></span>
+    </div>
+    <div class="billing" role="radiogroup" aria-label="Վճարման պարբերականություն">
+    <button type="button" role="radio" aria-checked="true" data-bill="m">Ամսական</button>
+    <button type="button" role="radio" aria-checked="false" data-bill="y">Տարեկան <span class="bill-save shine">2 ամիս անվճար</span></button>
+  </div>
     <div class="plans plans2">
     <div class="plan"><h3>Պայմանագրերի վերահսկում</h3>
-      <div class="price">6,900 դրամ</div><div class="per">ամսական</div><div class="launch">Մեկնարկային գին՝ <b>4,900 դրամ</b></div>
+      <div class="pm"><div class="price">6,900 դրամ</div><div class="per">ամսական</div><div class="launch" data-ctr-box>Մեկնարկային գին՝ <b>4,900 դրամ</b></div></div>
+      <div class="py"><div class="price">69,000 դրամ</div><div class="per">տարեկան՝ մեկ վճարումով<span class="save">խնայում եք 13,800 դրամ</span></div><div class="launch" data-ctr-box>Մեկնարկային գին՝ <b>49,000 դրամ</b></div></div>
       <ul><li>7 օր անվճար, առանց քարտի</li><li>Հիշեցումներ մատակարարին՝ 7, 3 և 1 օր առաջ, Ձեր կազմակերպության անունով</li><li>Ծանուցում Ձեզ՝ ժամկետի օրը և ուշացման դեպքում, տուժանքի հաշվարկով</li><li>Մատակարարի ստուգում՝ սև ցուցակ, մասնակցած և շահած մրցույթներ</li><li>Հրավերի կամ պայմանագրի նախագծի AI ստուգում</li></ul>
       <p style="margin-top:18px"><a class="btn alt" href="contracts.html">Փորձել անվճար</a></p></div>
     </div>
   </section>
 
   <section aria-labelledby="cmp-h">
-    <h2 id="cmp-h">Ինչ է ներառված փաթեթներում</h2>
+    <h2 id="cmp-h">Ի՞նչ է ներառված փաթեթներում</h2>
     <details class="cmpbox" open><summary>Ցույց տալ փաթեթների համեմատությունը</summary>
     <div class="tablewrap"><table class="cmp">
       <thead><tr><td></td><th><span class="lg">Մատակարար</span><span class="sm" aria-hidden="true">Մատ.</span></th><th><span class="lg">Հաշվապահ</span><span class="sm" aria-hidden="true">Հաշվ.</span></th><th><span class="lg">Խորհրդատու</span><span class="sm" aria-hidden="true">Խորհ.</span></th><th><span class="lg">Խորհրդատու PRO</span><span class="sm" aria-hidden="true">PRO</span></th></tr></thead>
@@ -212,6 +222,15 @@ document.querySelectorAll(".billing").forEach(sw => {
     card.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
     card.classList.add("is-picked"); setTimeout(() => card.classList.remove("is-picked"), 2600);
   });
+})();
+// «Պայմանագրերի վերահսկում» launch offer: its own seat count (buyers who have paid); hidden when none are left
+(async () => {
+  if (typeof sb === "undefined" || !sb) return;
+  const { data: n, error } = await sb.rpc("launch_seats_left_ctr");
+  if (error || n === null || n === undefined) return;
+  document.querySelectorAll("[data-ctr-box]").forEach(b => b.hidden = n === 0);
+  document.querySelectorAll("[data-ctr-seats]").forEach(e => e.textContent = n);
+  document.querySelectorAll("[data-ctr-seats-line]").forEach(e => e.hidden = false);
 })();
 </script>
 

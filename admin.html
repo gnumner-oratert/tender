@@ -408,7 +408,7 @@ function textBlock(t) {
 }
 // buyer accounts («Պատվիրատուներ» tab): the tools of «Հաճախորդներ» for «Պայմանագրերի վերահսկում» - payment, +7 days, gift,
 // notes with the conversation state, payment history, "the tax ID is correct" - plus block / delete
-const B_PRICE = 4900;   // the price buyers see on contracts.html (CTR_PRICE)
+const B_PRICE = 4900, B_PRICE_Y = 49000;   // the prices buyers see on contracts.html (CTR_PRICE, CTR_PRICE_Y): month / 12 months
 const B_ST = { trial: "Փորձաշրջան", active: "Ակտիվ", expired: "Ժամկետն անցել է", unused: "Չի սկսել" };
 let bCtr = {}, bCnt = {}, bPays = {}, bNotesBy = {}, bNotesOk = false, bCur = null, bMode = "pay";
 const bOpenNotes = new Set();
@@ -496,7 +496,7 @@ function bOpen(b, mode) {   // the payment / gift dialog
   $("bdlgOk").textContent = gift ? "Տալ նվերը" : "Հաստատել";
   $("dlgB").showModal();
 }
-$("bpayf").months.onchange = e => { const f = $("bpayf"); if (bMode === "gift") { if (/^Նվեր՝ \d+ ամիս/.test(f.note.value)) f.note.value = `Նվեր՝ ${e.target.value} ամիս`; } else f.amount.value = B_PRICE * +e.target.value; };
+$("bpayf").months.onchange = e => { const f = $("bpayf"); if (bMode === "gift") { if (/^Նվեր՝ \d+ ամիս/.test(f.note.value)) f.note.value = `Նվեր՝ ${e.target.value} ամիս`; } else f.amount.value = e.target.value === "12" ? B_PRICE_Y : B_PRICE * +e.target.value; };
 $("dlgB").addEventListener("close", async () => {
   if ($("dlgB").returnValue !== "ok" || !bCur) return;
   const f = $("bpayf"), gift = bMode === "gift";
