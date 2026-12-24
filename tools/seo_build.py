@@ -57,6 +57,10 @@ CATS = {
     "other": ("Այլ (չդասակարգված)", "Այլ"),
 }
 KIND = {"gnanshum": "Գնանշման հարցում", "bac": "Բաց մրցույթ", "achurd": "Էլեկտրոնային աճուրդ"}
+# region of a notice (backend scripts/regions.py): key -> name; "" = not clear; no key = notice from before regions were added
+REG = {"yerevan": "Երևան", "aragatsotn": "Արագածոտն", "ararat": "Արարատ", "armavir": "Արմավիր", "gegharkunik": "Գեղարքունիք",
+       "kotayk": "Կոտայք", "lori": "Լոռի", "shirak": "Շիրակ", "syunik": "Սյունիք", "tavush": "Տավուշ", "vayots_dzor": "Վայոց ձոր"}
+REG_NONE = "մարզը պարզ չէ"
 MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"]
 MON_N = ["Հունվար", "Փետրվար", "Մարտ", "Ապրիլ", "Մայիս", "Հունիս", "Հուլիս", "Օգոստոս", "Սեպտեմբեր", "Հոկտեմբեր", "Նոյեմբեր", "Դեկտեմբեր"]
 WD = ["երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ", "կիրակի"]
@@ -135,6 +139,7 @@ def merge(days_file):
             arch[key] = {"key": key, "d": d["date"], "k": t.get("kind", ""), "c": code, "s": clean(t.get("subj")),
                          "b": clean(t.get("cust")), "dl": (t.get("dl") or "").strip(),
                          "cats": t.get("cats") or ["other"], "v": "risk" if t.get("v") == "risk" else ""}
+            if "reg" in t: arch[key]["g"] = t["reg"] or ""
     # one name per buyer (raw spellings differ in quotes, case and endings)
     groups = defaultdict(Counter)
     for r in arch.values():
@@ -208,6 +213,10 @@ def page(path, title, desc, body, crumbs, cta_cat=""):
     return path
 
 
+def reg_html(r):
+    return f' · <span class="nreg" style="white-space:nowrap">📍 {e(REG.get(r["g"], REG_NONE))}</span>' if "g" in r else ""
+
+
 def row(r, slugs, show_date=False, hide_dl=False):
     flagged = r["v"] == "risk"
     op = is_open(r)
@@ -222,7 +231,7 @@ def row(r, slugs, show_date=False, hide_dl=False):
     if show_date:
         meta.append(f'Հրապարակվել է՝ <a href="/gnumner/{r["d"]}.html">{day(r["d"])}</a>' if r["d"] in PUBLISHED else f'Հրապարակվել է՝ {day(r["d"])}')
     return (f'<article class="{cls}"><div class="nmeta">' + "".join(f"<span>{m}</span>" for m in meta if m) + '</div>'
-            f'<h3>{e(r["s"][:160])}</h3><p class="ncust">{bl}</p>'
+            f'<h3>{e(r["s"][:160])}</h3><p class="ncust">{bl}{reg_html(r)}</p>'
             f'<div class="nfoot"><span class="ndl">{dl}</span>'
             + ('<span class="tag red">AI․ խտրական բնութագիր</span>' if flagged else "")
             + f'<a class="nmore" href="signup.html?cat={r["cats"][0]}">Մանրամասներ ու նախկին գներ՝ բաժանորդներին</a></div>'
@@ -329,6 +338,8 @@ UNLOCK = r"""<script>
 (function () {
   var box = document.getElementById("glist"); if (!box || !window.sb) return;
   var KIND = { gnanshum: "Գնանշման հարցում", bac: "Բաց մրցույթ", achurd: "Էլեկտրոնային աճուրդ" };
+  var REG = { yerevan: "Երևան", aragatsotn: "Արագածոտն", ararat: "Արարատ", armavir: "Արմավիր", gegharkunik: "Գեղարքունիք", kotayk: "Կոտայք",
+              lori: "Լոռի", shirak: "Շիրակ", syunik: "Սյունիք", tavush: "Տավուշ", vayots_dzor: "Վայոց ձոր" };
   var MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
   var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var day = function (s) { var p = s.slice(0, 10).split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + (s.length > 10 ? ", " + s.slice(11, 16) : ""); };
@@ -341,7 +352,7 @@ UNLOCK = r"""<script>
   var sc = box.dataset.scope || "", ci = sc.indexOf(":"), kind = sc.slice(0, ci), val = sc.slice(ci + 1);
   sb.auth.getSession().then(function (res) {
     if (!(res && res.data && res.data.session)) return null;
-    var q = sb.from("notices").select("key,day,kind,code,subj,cust,dl,v,cats");
+    var q = sb.from("notices").select("key,day,kind,code,subj,cust,dl,v,cats,reg");
     if (kind === "cat") q = q.contains("cats", [val]).gt("dl", now.slice(0, 10)).order("dl").limit(1000);
     else if (kind === "day") q = q.eq("day", val).limit(1000);
     else if (kind === "buyer") { var names = []; try { names = JSON.parse(box.dataset.names || "[]"); } catch (e) {}
@@ -350,7 +361,7 @@ UNLOCK = r"""<script>
     return Promise.all([q, fetch("/gnumner/data/buyers.json").then(function (r) { return r.json(); }).catch(function () { return {}; })]);
   }).then(function (x) {
     if (!x || x[0].error || !x[0].data || !x[0].data.length) return;
-    show(x[0].data.map(function (n) { return { d: n.day, k: n.kind, c: n.code, s: n.subj, b: n.cust, dl: n.dl || "", v: n.v, cats: n.cats || [] }; }), x[1]);
+    show(x[0].data.map(function (n) { return { d: n.day, k: n.kind, c: n.code, s: n.subj, b: n.cust, dl: n.dl || "", v: n.v, cats: n.cats || [], g: n.reg }; }), x[1]);
   }).catch(function () {});
   function show(recs, slugs) {
     var list;
@@ -363,7 +374,7 @@ UNLOCK = r"""<script>
       var bl = slugs[b] ? '<a href="/gnumner/patvirator/' + slugs[b] + '.html">' + esc(b) + "</a>" : esc(b);
       var dl = dated(r.dl) ? "Վերջնաժամկետ՝ <b>" + day(r.dl) + "</b>" + (op ? "" : " · <span>ավարտված</span>") : (r.dl ? "Վերջնաժամկետ՝ <b>" + esc(r.dl) + "</b>" : "");
       return '<article class="nrow' + (f ? " flagged" : "") + (op || !dated(r.dl) ? "" : " closed") + '"><div class="nmeta"><span>' + esc(KIND[r.k] || "") + "</span><span>" + esc(r.c) +
-        "</span><span>Հրապարակվել է՝ " + day(r.d) + "</span></div><h3>" + esc(r.s) + '</h3><p class="ncust">' + bl + '</p><div class="nfoot"><span class="ndl">' + dl + "</span>" +
+        "</span><span>Հրապարակվել է՝ " + day(r.d) + "</span></div><h3>" + esc(r.s) + '</h3><p class="ncust">' + bl + (r.g == null ? "" : ' · <span class="nreg" style="white-space:nowrap">📍 ' + esc(REG[r.g] || "մարզը պարզ չէ") + "</span>") + '</p><div class="nfoot"><span class="ndl">' + dl + "</span>" +
         (f ? '<span class="tag red">AI․ խտրական բնութագիր</span>' : "") + '<a class="nmore" href="/account.html">Մանրամասները՝ Ձեր ծանուցումներում</a></div></article>';
     };
     var head = kind === "cat" ? "Բոլոր բաց հայտարարությունները" : "Բոլոր հայտարարությունները";
