@@ -51,7 +51,7 @@
   </header>
 </div></div>
 <main id="main">
-<style>.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
+<style>.prof{max-width:760px;margin:14px 0 6px;border-left:4px solid var(--stamp)}.prof h2{font-size:clamp(20px,2.4vw,24px)!important;margin:0}.profhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.pbar{height:8px;background:var(--stamp-soft);border-radius:99px;margin:10px 0 12px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--stamp);border-radius:99px;transition:width .3s}.psteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;font-size:14.5px;color:var(--ink-2)}.psteps li::before{content:"○";margin-right:6px;color:var(--rule)}.psteps li.is-done{color:var(--ok)}.psteps li.is-done::before{content:"✓";color:var(--ok);font-weight:700}.prof .regbox{margin-top:14px}.prof .tinnote{font-size:13.5px;color:var(--ink-2);margin:10px 0 12px}.pacts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.orline{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;margin:4px 0}.orline::before,.orline::after{content:"";flex:1;border-top:1px solid var(--rule)}.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
 .note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
 #acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
 <div class="wrap">
@@ -61,6 +61,9 @@
       <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
       <div><button class="btn" type="submit">Log in</button></div>
+      <div class="orline">or</div>
+      <div><button class="btn alt" type="button" id="magic">Log in without a password</button></div>
+      <p class="small muted" style="margin:0">We will e-mail you a login link. No password needed.</p>
       <p class="small"><button type="button" class="linkbtn" id="forgot">Forgot password?</button> · <a href="signup.html">Sign up</a></p>
       <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
     </form>
@@ -81,6 +84,21 @@
       <h1 id="hello">My account</h1>
       <p><span class="status" id="st"></span> <span class="muted" id="stline"></span></p>
       <div id="notes"></div>
+      <form id="prof" class="card prof hidden" novalidate>
+        <div class="profhead"><h2>Complete your profile in 1 minute</h2><span class="small muted" id="profN"></span></div>
+        <div class="pbar" aria-hidden="true"><i id="profBar"></i></div>
+        <ol class="psteps"><li class="is-done">E-mail and phone</li><li id="stCo">Organisation and tax ID</li><li id="stReg">Regions</li></ol>
+        <div class="row2">
+          <label>Organisation name<input type="text" name="company" autocomplete="organization" placeholder="Example LLC"></label>
+          <label>Tax ID (ՀՎՀՀ)<input type="text" name="tin" inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
+        </div>
+        <fieldset id="pregBox" class="regbox"><legend>Which regions’ tenders to receive</legend>
+          <div class="regmode"><label class="chk"><input type="radio" name="pregmode" value="all"><span>All of Armenia</span></label><label class="chk"><input type="radio" name="pregmode" value="some"><span>Only selected regions</span></label></div>
+          <div class="chks regs hidden"></div></fieldset>
+        <p class="tinnote" id="tinNote"></p>
+        <div class="pacts"><button class="btn" type="submit">Save</button><button type="button" class="linkbtn" id="profLater">Later</button></div>
+        <div class="msg hidden" id="profMsg" role="status" aria-live="polite" style="margin-top:12px"></div>
+      </form>
       <p><button class="btn alt" id="pause"></button> <button class="btn alt" id="out">Log out</button></p>
     </section>
 
@@ -412,7 +430,70 @@ function render() {
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
   checkboxes($("kinds"), A.KINDS, "kind", me.kinds || []);
   regionsField($("regBox"), "reg", me.regions);
+  renderProfile();
 }
+
+// Short sign-up: company, TIN and regions are filled in here after the first login
+const TIN_TAKEN = "This tax ID is already registered. If it is your organisation, log in to that account or write to us at info@gnumnerai.am.";
+function prefsErr(err) { return /tax id already used/.test(err.message) ? TIN_TAKEN : T.fail + " " + err.message; }
+function profLater() { try { return sessionStorage.getItem("profLater") === "1"; } catch (e) { return false; } }
+function profNeeded() { return !(isWatch(me.plan) && !isOrgWatch(me.plan)) && (!me.company || !me.tin); }
+function renderProfile() {
+  const f = $("prof"), ac = isAcc(me.plan), hide = !profNeeded() || profLater();
+  f.classList.toggle("hidden", hide);
+  if (hide) return;
+  f.company.value = me.company || ""; f.tin.value = me.tin || "";
+  $("pregBox").classList.toggle("hidden", ac); $("stReg").classList.toggle("hidden", ac);
+  const box = $("pregBox"), some = !!(me.regions && me.regions.length);
+  box.querySelectorAll('input[name="pregmode"]').forEach(r => r.checked = some && r.value === "some");
+  checkboxes(box.querySelector(".regs"), REGIONS, "preg", me.regions || []);
+  box.querySelector(".regs").classList.toggle("hidden", !some);
+  $("tinNote").textContent = "We check the organisation in the state register by its tax ID" +
+    (me.status === "trial" && me.trial_until ? `. Please enter it before your free trial ends on ${fmtDate(me.trial_until)}.` : ".");
+  profProgress();
+}
+function profProgress() {
+  const f = $("prof"), ac = isAcc(me.plan), mode = f.querySelector('input[name="pregmode"]:checked');
+  const co = f.company.value.trim().length > 1 && /^\d{8}$/.test(f.tin.value.trim());
+  const rg = ac || (mode && (mode.value === "all" || checked(f, "preg").length > 0));
+  $("stCo").classList.toggle("is-done", co); $("stReg").classList.toggle("is-done", !!rg);
+  const total = ac ? 2 : 3, done = 1 + co + (ac ? 0 : !!rg);
+  $("profN").textContent = `${done} / ${total}`; $("profBar").style.width = Math.round(done / total * 100) + "%";
+}
+$("prof").addEventListener("input", profProgress);
+$("prof").addEventListener("change", profProgress);
+$("profLater").onclick = () => { try { sessionStorage.setItem("profLater", "1"); } catch (e) {} $("prof").classList.add("hidden"); };
+$("prof").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, msg = $("profMsg"), tin = f.tin.value.replace(/\D/g, "");
+  msg.classList.remove("hidden");
+  if (f.company.value.trim().length < 2) return say(msg, "Enter the organisation name.", "err");
+  if (tin.length !== 8) return say(msg, "The tax ID must be 8 digits.", "err");
+  const mode = f.querySelector('input[name="pregmode"]:checked'), regs = mode && mode.value === "some" ? checked(f, "preg") : [];
+  if (mode && mode.value === "some" && !regs.length) return say(msg, T.oneReg, "err");
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+  const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: tin, p_phone: me.phone, p_categories: me.categories || [], p_kinds: me.kinds || [], p_only_flagged: !!me.only_flagged });
+  const re = error || isAcc(me.plan) ? null : (await sb.rpc("set_my_regions", { p_regions: regs })).error;
+  btn.disabled = false;
+  if (error || re) return say(msg, prefsErr(error || re), "err");
+  say(msg, "Profile complete. Thank you!", "ok");
+  setTimeout(load, 1200);
+});
+document.querySelector("#pregBox").addEventListener("change", e => {
+  if (e.target.type === "radio") e.currentTarget.querySelector(".regs").classList.toggle("hidden", e.target.value !== "some");
+});
+
+// Login without a password: a one-time link by e-mail (existing accounts only)
+$("magic").onclick = async () => {
+  if (!sb) return say($("lmsg"), notConfigured, "err");
+  const email = $("lf").email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("lf").email.focus(); return say($("lmsg"), "Enter your e-mail above, then press the button.", "err"); }
+  $("magic").disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: new URL("account.html", location.href).href } });
+  setTimeout(() => $("magic").disabled = false, 60000);
+  if (error) { $("magic").disabled = false; return say($("lmsg"), /signups not allowed|not found/i.test(error.message) ? "No account with this address. Check it or sign up." : /rate|seconds/i.test(error.message) ? "The link was already sent. You can ask again in a minute." : "Could not send, try again.", "err"); }
+  say($("lmsg"), `We sent a login link to ${email}. Open the e-mail and press the link. If you cannot find it, check your Spam folder.`, "ok");
+};
 
 // Regions: none chosen = whole Armenia; notices whose region is not clear are always sent
 const REGIONS = [["yerevan", "Yerevan"], ["aragatsotn", "Aragatsotn"], ["ararat", "Ararat"], ["armavir", "Armavir"], ["gegharkunik", "Gegharkunik"], ["kotayk", "Kotayk"], ["lori", "Lori"], ["shirak", "Shirak"], ["syunik", "Syunik"], ["tavush", "Tavush"], ["vayots_dzor", "Vayots Dzor"]];
@@ -496,7 +577,7 @@ $("pf").addEventListener("submit", async e => {
   if (!phoneValid(f.phone)) return say($("pmsg"), "Enter the full phone number: pick the country code and type the number (8 digits for Armenia).", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
   const re = error ? null : (await sb.rpc("set_my_regions", { p_regions: regs })).error;
-  say($("pmsg"), error || re ? T.fail + " " + (error || re).message : T.saved, error || re ? "err" : "ok");
+  say($("pmsg"), error || re ? prefsErr(error || re) : T.saved, error || re ? "err" : "ok");
   if (!error && !re) load();
 });
 $("pause").onclick = async () => { const { error } = await sb.rpc("set_my_paused", { p_paused: me.status !== "paused" }); if (!error) load(); };
