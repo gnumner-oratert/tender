@@ -428,7 +428,7 @@ function render() {
   const dupWhat = { tin: "ИНН", phone: "номером телефона", email: "адресом почты" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `Пробный период с этим ${dupWhat} уже использован. Чтобы начать получать уведомления, оплатите подписку ниже.`]);
   if (me.tin_status === "pending") notes.push(["", "ИНН проверяется в госреестре (несколько минут)."]);
-  if (me.tin_status === "notfound") notes.push(["bad", "ИНН не найден в госреестре (e-register.moj.am), поэтому уведомления пробного периода остановлены. Проверьте его ниже в «Настройках». Если вы ИП (ԱՁ), напишите нам через страницу «Контакты» — подтвердим вручную."]);
+  if (me.tin_status === "notfound") notes.push(["", "ИНН не найден в госреестре (e-register.moj.am). Уведомления продолжают приходить. Проверьте, что ИНН указан верно, ниже в «Настройках». ИП (ԱՁ) часто нет в этом реестре, это не проблема."]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `В госреестре: <b>${esc(me.registry_name)}</b>`]);
   if (hasLaunch(me)) notes.push(["", `Для вас действует стартовая цена до ${fmtDate(me.launch_until)}`]);
   $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
