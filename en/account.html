@@ -98,7 +98,7 @@
           <div class="regmode"><label class="chk"><input type="radio" name="pregmode" value="all"><span>All of Armenia</span></label><label class="chk"><input type="radio" name="pregmode" value="some"><span>Only selected regions</span></label></div>
           <div class="chks regs hidden"></div></fieldset>
         <p class="tinnote" id="tinNote"></p>
-        <div class="pacts"><button class="btn" type="submit">Save</button><button type="button" class="linkbtn" id="profLater">Later</button></div>
+        <div class="pacts"><button class="btn" type="submit">Save</button></div>
         <div class="msg hidden" id="profMsg" role="status" aria-live="polite" style="margin-top:12px"></div>
       </form>
       <p><button class="btn alt" id="pause"></button> <button class="btn alt" id="out">Log out</button></p>
@@ -215,6 +215,7 @@
 
     <section class="page" id="paybox">
       <h2>Payment</h2>
+      <div class="note bad hidden" id="payNeed">Before paying, complete your profile: the organisation name and tax ID, or your full name if you are an individual. We need these details to process the payment correctly.<p style="margin:10px 0 0"><button class="btn" type="button" id="payNeedBtn">Complete my profile</button></p></div>
       <p class="muted" id="payline"></p>
       <div class="card" id="inv"></div>
       <div id="claimState" class="note hidden" role="status" style="margin-top:14px"></div>
@@ -419,6 +420,10 @@ function render() {
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "To continue, make a bank transfer using the details below." : "To extend, make a new transfer with the same details.";
   $("inv").innerHTML = invoiceHtml(me);
+  const gate = profNeeded();   // payment details only once the profile is complete, so the payment is made out correctly
+  ["payline", "inv"].forEach(id => $(id).classList.toggle("hidden", gate));
+  $("paidBtn").parentElement.classList.toggle("hidden", gate); $("payNeed").classList.toggle("hidden", !gate);
+  if (gate) $("claimF").classList.add("hidden");
   const notes = [];
   const dupWhat = { tin: "tax ID", phone: "phone number", email: "e-mail address" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `The free trial for this ${dupWhat} has already been used. To start receiving alerts, make a payment below.`]);
@@ -457,7 +462,7 @@ function profLater() { try { return sessionStorage.getItem("profLater") === "1";
 function profNeeded() { return !(isWatch(me.plan) && !isOrgWatch(me.plan)) && (me.entity === "person" ? !me.full_name : (!me.company || !me.tin)); }
 const person = () => $("prof").querySelector('input[name="pent"]:checked').value === "person";
 function renderProfile() {
-  const f = $("prof"), ac = isAcc(me.plan), hide = !profNeeded() || profLater();
+  const f = $("prof"), ac = isAcc(me.plan), hide = !profNeeded();
   f.classList.toggle("hidden", hide);
   if (hide) return;
   f.company.value = me.company || ""; f.tin.value = me.tin || ""; f.fname.value = me.full_name || "";
@@ -489,7 +494,6 @@ function profProgress() {
 $("prof").addEventListener("change", e => { if (e.target.name === "pent") entityUi(); });
 $("prof").addEventListener("input", profProgress);
 $("prof").addEventListener("change", profProgress);
-$("profLater").onclick = () => { try { sessionStorage.setItem("profLater", "1"); } catch (e) {} $("prof").classList.add("hidden"); };
 $("prof").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, msg = $("profMsg"), tin = f.tin.value.replace(/\D/g, "");
@@ -564,7 +568,12 @@ async function loadClaim() {
     : c.status === "confirmed" ? `✅ Payment confirmed (${amd(c.amount)})։ Thank you!`
     : `We could not find the payment (${amd(c.amount)}, ${fmtDate(c.paid_on)})${c.reason ? ": " + esc(c.reason) : ""}։ Check the transfer and press «I have paid» again, or write to us.`;
 }
+$("payNeedBtn").onclick = () => {
+  const f = $("prof"); f.classList.remove("hidden"); f.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => (person() ? f.fname : f.company).focus(), 400);
+};
 function openClaim() {
+  if (profNeeded()) return $("payNeedBtn").click();
   const f = $("claimF"); f.classList.remove("hidden");
   f.paid_on.value = new Date().toISOString().slice(0, 10); f.paid_on.max = f.paid_on.value;
   f.amount.value = priceOf(me.plan, me); say($("claimMsg"), "");

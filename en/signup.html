@@ -74,6 +74,8 @@
 .chips label:has(input:focus-visible){outline:3px solid var(--stamp);outline-offset:2px}
 .more{font:inherit;font-size:14.5px;color:var(--stamp);background:none;border:1px dashed #c9c0ef;border-radius:999px;padding:7px 12px;cursor:pointer}
 .go{width:100%;margin-top:16px;font-size:18px}
+.ent{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 8px;font-size:15px}.ent label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}.ent input{accent-color:var(--stamp);width:18px;height:18px;margin:0}
+#nameBox{display:block}#nameBox.hidden{display:none}
 .fine{font-size:13.5px;color:var(--ink-2);margin:10px 0 0}
 .ticks{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ok);font-weight:600;margin:6px 0 0}
 .sample h2{font-size:15px;font-weight:700;color:var(--ink-2);margin:4px 0 10px;font-variation-settings:var(--norm);max-width:none}
@@ -102,6 +104,15 @@
           <label class="fld">Phone<input type="tel" name="phone" required autocomplete="tel-national"></label>
         </div>
         <p class="typo" id="typo" aria-live="polite"></p>
+        <div class="ent" id="entBox" role="radiogroup" aria-label="Who you are">
+          <label><input type="radio" name="entity" value="org" checked><span>Organisation or sole trader</span></label>
+          <label><input type="radio" name="entity" value="person"><span>Individual</span></label>
+        </div>
+        <div class="row2" id="orgBox">
+          <label class="fld">Organisation name<input type="text" name="company" autocomplete="organization" placeholder="Example LLC"></label>
+          <label class="fld">Tax ID (ՀՎՀՀ)<input type="text" name="tin" inputmode="numeric" maxlength="8" placeholder="8 digits"></label>
+        </div>
+        <label class="fld hidden" id="nameBox">Full name<input type="text" name="full_name" autocomplete="name"></label>
         <fieldset id="catsBox" style="border:0;padding:0;margin:12px 0 0">
           <legend style="font-weight:600;font-size:15px;padding:0">Industries <span class="small muted" style="font-weight:400">(one or more)</span></legend>
           <div class="chips" id="cats"></div>
@@ -156,9 +167,17 @@ function planUi() {
   f.querySelector(`input[name=pbase][value="${b}"]`).checked = true;
   document.querySelectorAll("#planPick [data-p]").forEach(e => { const v = yearly() ? YR[e.dataset.p] : e.dataset.p, pr = priceOf(v); e.textContent = amd(pr.launch || pr.full) + (yearly() ? "/year" : "/month"); });
   $("catsBox").classList.toggle("hidden", b !== "month");   // only Supplier picks industries here
+  // Monitoring plans fix the type: an individual or an organisation; the other plans let the subscriber choose
+  if (b === "watch" || b === "watch_org") f.querySelector(`input[name=entity][value="${b === "watch" ? "person" : "org"}"]`).checked = true;
+  $("entBox").classList.toggle("hidden", b === "watch" || b === "watch_org");
+  entUi();
   const pr = priceOf(plan), per = yearly() ? "a year" : "a month";
   $("priceLine").innerHTML = `<b><span data-trial>7</span> days free</b>, then ${pr.launch ? `<b>${amd(pr.launch)}</b> ${per} <span class="muted">(launch price, regular ${amd(pr.full)})</span>` : `<b>${amd(pr.full)}</b> ${per}`}. You pay only if you decide to continue.`;
 }
+// a company or sole trader gives its name and TIN, an individual gives a full name (needed to make out the payment)
+const isPerson = () => f.querySelector("input[name=entity]:checked").value === "person";
+function entUi() { $("orgBox").classList.toggle("hidden", isPerson()); $("nameBox").classList.toggle("hidden", !isPerson()); }
+f.addEventListener("change", e => { if (e.target.name === "entity") entUi(); });
 $("planChange").onclick = () => { const p = $("planPick"), open = p.hidden; p.hidden = !open; $("planChange").setAttribute("aria-expanded", open); };
 $("planPick").addEventListener("change", e => { const v = e.target.value; plan = yearly() ? YR[v] : v; planUi(); });
 // industries as chips: the 8 most frequent in the notices first, the rest behind a button
@@ -200,22 +219,27 @@ f.addEventListener("submit", async e => {
   const email = f.email.value.trim(), cats = checked(f, "cat");
   if (!/^\S+@\S+\.\S+$/.test(email)) return say(msg, "The e-mail address is not valid, for example name@company.am", "err");
   if (!phoneValid(f.phone)) return say(msg, "Enter the full phone number (8 digits for Armenia).", "err");
+  const pers = isPerson(), company = f.company.value.trim(), tin = f.tin.value.replace(/\D/g, ""), fullName = f.full_name.value.trim().replace(/\s+/g, " ");
+  if (pers && fullName.length < 3) return say(msg, "Enter your full name.", "err");
+  if (!pers && company.length < 2) return say(msg, "Enter the organisation name.", "err");
+  if (!pers && tin.length !== 8) return say(msg, "The tax ID must be 8 digits.", "err");
   if (base() === "month" && !cats.length) return say(msg, "Choose at least one industry.", "err");
   if (!sb) return say(msg, notConfigured, "err");
   const phone = phoneValue(f.phone), btn = $("go"); btn.disabled = true; say(msg, "Sending…");
-  try {   // one account per phone number (the e-mail is checked by sign-up itself)
-    const { data: taken } = await sb.rpc("signup_taken", { p_phone: phone, p_tin: "" });
+  try {   // one account per phone number and TIN (the e-mail is checked by sign-up itself)
+    const { data: taken } = await sb.rpc("signup_taken", { p_phone: phone, p_tin: pers ? "" : tin });
     if (taken === "phone") { btn.disabled = false; return say(msg, "This phone number is already registered. Log in to your account or write to us on the Contact page.", "err"); }
+    if (taken === "tin") { btn.disabled = false; return say(msg, "This tax ID is already registered. Log in to your account or write to us on the Contact page.", "err"); }
   } catch (x) { /* the database still refuses a repeat sign-up */ }
   tgClaim = crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
   const w = isWatch(plan);
-  meta = { tg_claim: tgClaim, entity: plan === "watch" || plan === "watch_y" ? "person" : "org", full_name: "", company: "", tin: "", phone,
+  meta = { tg_claim: tgClaim, entity: pers ? "person" : "org", full_name: pers ? fullName : "", company: pers ? "" : company, tin: pers ? "" : tin, phone,
     categories: base() === "month" ? cats : [], kinds: A.KINDS.map(k => k[0]), plan, lang: LANG, ref: (window.refCode && refCode()) || undefined,
     legal_topics: hasLegal(plan) ? (/^consult/.test(plan) ? [...LEGAL_DEFAULT, "procurement"] : LEGAL_DEFAULT) : undefined };
   const { error } = await sendLink(email);
   btn.disabled = false;
   if (error) {
-    const m = /already used|Database error/i.test(error.message) ? "This phone number is already registered. Log in to your account or write to us."
+    const m = /already used|Database error/i.test(error.message) ? "This phone number or tax ID is already registered. Log in to your account or write to us."
       : /security purposes|rate limit|after \d+ seconds/i.test(error.message) ? "Too fast. Wait a minute and press again."
       : "Could not send. Try again or write to us on the Contact page.";
     return say(msg, m, "err");
