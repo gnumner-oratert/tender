@@ -436,6 +436,21 @@ function render() {
 // Short sign-up: company, TIN and regions are filled in here after the first login
 const TIN_TAKEN = "Этот ИНН уже зарегистрирован. Если это Ваша организация, войдите в тот аккаунт или напишите нам: info@gnumnerai.am.";
 function prefsErr(err) { return /tax id already used/.test(err.message) ? TIN_TAKEN : T.fail + " " + err.message; }
+// A save that comes back as "not signed in" (seen on phones right after the e-mail link): refresh the session once and
+// retry; if there is no session to refresh, show the login form with the e-mail filled in.
+async function rpcAuthed(name, args) {
+  let r = await sb.rpc(name, args);
+  if (r.error && (r.status === 401 || /permission denied|JWT/i.test(r.error.message || ""))) {
+    let fresh = null;
+    try { fresh = (await sb.auth.refreshSession()).data.session; } catch (x) {}
+    if (fresh) r = await sb.rpc(name, args); else r.error.relogin = true;
+  }
+  return r;
+}
+function relogin() {
+  show("login"); $("lf").email.value = (me && me.email) || ""; window.scrollTo(0, 0);
+  say($("lmsg"), "Сессия истекла. Нажмите «Войти без пароля», чтобы получить новую ссылку, и сохраните изменения ещё раз.", "err");
+}
 function profLater() { try { return sessionStorage.getItem("profLater") === "1"; } catch (e) { return false; } }
 function profNeeded() { return !(isWatch(me.plan) && !isOrgWatch(me.plan)) && (!me.company || !me.tin); }
 function renderProfile() {
@@ -445,7 +460,7 @@ function renderProfile() {
   f.company.value = me.company || ""; f.tin.value = me.tin || "";
   $("pregBox").classList.toggle("hidden", ac); $("stReg").classList.toggle("hidden", ac);
   const box = $("pregBox"), some = !!(me.regions && me.regions.length);
-  box.querySelectorAll('input[name="pregmode"]').forEach(r => r.checked = some && r.value === "some");
+  box.querySelectorAll('input[name="pregmode"]').forEach(r => r.checked = r.value === (some ? "some" : "all"));
   checkboxes(box.querySelector(".regs"), REGIONS, "preg", me.regions || []);
   box.querySelector(".regs").classList.toggle("hidden", !some);
   $("tinNote").textContent = "По ИНН мы проверяем организацию в госреестре" +
@@ -472,9 +487,10 @@ $("prof").addEventListener("submit", async e => {
   const mode = f.querySelector('input[name="pregmode"]:checked'), regs = mode && mode.value === "some" ? checked(f, "preg") : [];
   if (mode && mode.value === "some" && !regs.length) return say(msg, T.oneReg, "err");
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: tin, p_phone: me.phone, p_categories: me.categories || [], p_kinds: me.kinds || [], p_only_flagged: !!me.only_flagged });
-  const re = error || isAcc(me.plan) ? null : (await sb.rpc("set_my_regions", { p_regions: regs })).error;
+  const { error } = await rpcAuthed("update_my_prefs", { p_company: f.company.value.trim(), p_tin: tin, p_phone: me.phone, p_categories: me.categories || [], p_kinds: me.kinds || [], p_only_flagged: !!me.only_flagged });
+  const re = error || isAcc(me.plan) ? null : (await rpcAuthed("set_my_regions", { p_regions: regs })).error;
   btn.disabled = false;
+  if ((error || re) && (error || re).relogin) return relogin();
   if (error || re) return say(msg, prefsErr(error || re), "err");
   say(msg, "Профиль заполнен. Спасибо!", "ok");
   setTimeout(load, 1200);
@@ -575,8 +591,9 @@ $("pf").addEventListener("submit", async e => {
   const regs = regionsValue($("regBox"), "reg");
   if (!regs.length && $("regBox").querySelector('input[value="some"]').checked) return say($("pmsg"), T.oneReg, "err");
   if (!phoneValid(f.phone)) return say($("pmsg"), "Укажите номер телефона полностью: выберите код страны и введите номер (для Армении — 8 цифр).", "err");
-  const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
-  const re = error ? null : (await sb.rpc("set_my_regions", { p_regions: regs })).error;
+  const { error } = await rpcAuthed("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
+  const re = error ? null : (await rpcAuthed("set_my_regions", { p_regions: regs })).error;
+  if ((error || re) && (error || re).relogin) return relogin();
   say($("pmsg"), error || re ? prefsErr(error || re) : T.saved, error || re ? "err" : "ok");
   if (!error && !re) load();
 });
