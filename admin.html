@@ -644,7 +644,7 @@ function effective(s) {
   const t = new Date().toISOString().slice(0, 10);
   if (s.status === "paused") return "paused";
   if (s.paid_until && s.paid_until >= t) return "active";
-  if (s.trial_until >= t && !s.paid_until) return s.tin_status === "notfound" ? "expired" : "trial";
+  if (s.trial_until >= t && !s.paid_until) return "trial";   // a ՀՎՀՀ missing from the register no longer stops the trial (shown with ✗)
   return "expired";
 }
 
