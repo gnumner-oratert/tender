@@ -428,7 +428,7 @@ function render() {
   const dupWhat = { tin: "tax ID", phone: "phone number", email: "e-mail address" }[me.dup_of];
   if (dupWhat && !me.paid_until) notes.push(["bad", `The free trial for this ${dupWhat} has already been used. To start receiving alerts, make a payment below.`]);
   if (me.tin_status === "pending") notes.push(["", "Your tax ID is being checked in the state register (a few minutes)."]);
-  if (me.tin_status === "notfound") notes.push(["bad", "Your tax ID was not found in the state register (e-register.moj.am), so trial alerts are paused. Check it under Settings below. If you are a sole trader (ԱՁ), write to us via the Contact page and we will confirm it manually."]);
+  if (me.tin_status === "notfound") notes.push(["", "Your tax ID was not found in the state register (e-register.moj.am). Your alerts continue. Check that the tax ID is correct under Settings below. Sole traders (ԱՁ) are often not in that register, so this is not a problem."]);
   if (["ok", "mismatch", "manual"].includes(me.tin_status) && me.registry_name) notes.push(["", `In the state register: <b>${esc(me.registry_name)}</b>`]);
   if (hasLaunch(me)) notes.push(["", `Your launch price applies until ${fmtDate(me.launch_until)}`]);
   $("notes").innerHTML = notes.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join("");
