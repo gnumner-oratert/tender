@@ -51,7 +51,7 @@
   </header>
 </div></div>
 <main id="main">
-<style>.prof{max-width:760px;margin:14px 0 6px;border-left:4px solid var(--stamp)}.prof h2{font-size:clamp(20px,2.4vw,24px)!important;margin:0}.profhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.pbar{height:8px;background:var(--stamp-soft);border-radius:99px;margin:10px 0 12px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--stamp);border-radius:99px;transition:width .3s}.psteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;font-size:14.5px;color:var(--ink-2)}.psteps li::before{content:"○";margin-right:6px;color:var(--rule)}.psteps li.is-done{color:var(--ok)}.psteps li.is-done::before{content:"✓";color:var(--ok);font-weight:700}.prof .regbox{margin-top:14px}.prof .tinnote{font-size:13.5px;color:var(--ink-2);margin:10px 0 12px}.pacts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.orline{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;margin:4px 0}.orline::before,.orline::after{content:"";flex:1;border-top:1px solid var(--rule)}.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
+<style>.prof{max-width:760px;margin:14px 0 6px;border-left:4px solid var(--stamp)}.prof h2{font-size:clamp(20px,2.4vw,24px)!important;margin:0}.profhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.pbar{height:8px;background:var(--stamp-soft);border-radius:99px;margin:10px 0 12px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--stamp);border-radius:99px;transition:width .3s}.psteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;font-size:14.5px;color:var(--ink-2)}.psteps li::before{content:"○";margin-right:6px;color:var(--rule)}.psteps li.is-done{color:var(--ok)}.psteps li.is-done::before{content:"✓";color:var(--ok);font-weight:700}.prof .regbox{margin-top:14px}#pent{margin:0 0 6px}#pname{display:block;max-width:420px}.prof .tinnote{font-size:13.5px;color:var(--ink-2);margin:10px 0 12px}.pacts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.orline{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;margin:4px 0}.orline::before,.orline::after{content:"";flex:1;border-top:1px solid var(--rule)}.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
 .note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
 #acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
 <div class="wrap">
@@ -88,10 +88,12 @@
         <div class="profhead"><h2>Լրացրեք պրոֆիլը՝ 1 րոպե</h2><span class="small muted" id="profN"></span></div>
         <div class="pbar" aria-hidden="true"><i id="profBar"></i></div>
         <ol class="psteps"><li class="is-done">Էլ. փոստ և հեռախոս</li><li id="stCo">Կազմակերպություն և ՀՎՀՀ</li><li id="stReg">Մարզեր</li></ol>
-        <div class="row2">
+        <div class="regmode" id="pent"><label class="chk"><input type="radio" name="pent" value="org" checked><span>Կազմակերպություն կամ ԱՁ</span></label><label class="chk"><input type="radio" name="pent" value="person"><span>Ֆիզիկական անձ</span></label></div>
+        <div class="row2" id="pco">
           <label>Կազմակերպության անվանումը<input type="text" name="company" autocomplete="organization" placeholder="«Օրինակ» ՍՊԸ"></label>
           <label>ՀՎՀՀ<input type="text" name="tin" inputmode="numeric" maxlength="8" placeholder="8 թիվ"></label>
         </div>
+        <label id="pname" class="hidden">Անուն, ազգանուն<input type="text" name="fname" autocomplete="name"></label>
         <fieldset id="pregBox" class="regbox"><legend>Որ մարզերի մրցույթներն եք ուզում ստանալ</legend>
           <div class="regmode"><label class="chk"><input type="radio" name="pregmode" value="all"><span>Ամբողջ Հայաստան</span></label><label class="chk"><input type="radio" name="pregmode" value="some"><span>Միայն ընտրված մարզերը</span></label></div>
           <div class="chks regs hidden"></div></fieldset>
@@ -452,12 +454,14 @@ function relogin() {
   say($("lmsg"), "Մուտքի ժամկետն անցել է։ Սեղմեք «Մուտք առանց գաղտնաբառի»՝ նոր հղում ստանալու համար, և փոփոխությունները պահպանեք նորից։", "err");
 }
 function profLater() { try { return sessionStorage.getItem("profLater") === "1"; } catch (e) { return false; } }
-function profNeeded() { return !(isWatch(me.plan) && !isOrgWatch(me.plan)) && (!me.company || !me.tin); }
+function profNeeded() { return !(isWatch(me.plan) && !isOrgWatch(me.plan)) && (me.entity === "person" ? !me.full_name : (!me.company || !me.tin)); }
+const person = () => $("prof").querySelector('input[name="pent"]:checked').value === "person";
 function renderProfile() {
   const f = $("prof"), ac = isAcc(me.plan), hide = !profNeeded() || profLater();
   f.classList.toggle("hidden", hide);
   if (hide) return;
-  f.company.value = me.company || ""; f.tin.value = me.tin || "";
+  f.company.value = me.company || ""; f.tin.value = me.tin || ""; f.fname.value = me.full_name || "";
+  f.querySelector(`input[name="pent"][value="${me.entity === "person" ? "person" : "org"}"]`).checked = true;
   $("pregBox").classList.toggle("hidden", ac); $("stReg").classList.toggle("hidden", ac);
   const box = $("pregBox"), some = !!(me.regions && me.regions.length);
   box.querySelectorAll('input[name="pregmode"]').forEach(r => r.checked = r.value === (some ? "some" : "all"));
@@ -465,16 +469,24 @@ function renderProfile() {
   box.querySelector(".regs").classList.toggle("hidden", !some);
   $("tinNote").textContent = "ՀՎՀՀ-ով ստուգում ենք կազմակերպությունը պետական ռեգիստրում" +
     (me.status === "trial" && me.trial_until ? `։ Խնդրում ենք նշել այն մինչև փորձաշրջանի ավարտը՝ ${fmtDate(me.trial_until)}։` : "։");
+  entityUi();
   profProgress();
+}
+// an individual gives a full name; a company or sole trader gives its name and TIN
+function entityUi() {
+  const pe = person();
+  $("pco").classList.toggle("hidden", pe); $("pname").classList.toggle("hidden", !pe); $("tinNote").classList.toggle("hidden", pe);
+  $("stCo").textContent = pe ? "Անուն, ազգանուն" : "Կազմակերպություն և ՀՎՀՀ";
 }
 function profProgress() {
   const f = $("prof"), ac = isAcc(me.plan), mode = f.querySelector('input[name="pregmode"]:checked');
-  const co = f.company.value.trim().length > 1 && /^\d{8}$/.test(f.tin.value.trim());
+  const co = person() ? f.fname.value.trim().length > 2 : f.company.value.trim().length > 1 && /^\d{8}$/.test(f.tin.value.trim());
   const rg = ac || (mode && (mode.value === "all" || checked(f, "preg").length > 0));
   $("stCo").classList.toggle("is-done", co); $("stReg").classList.toggle("is-done", !!rg);
   const total = ac ? 2 : 3, done = 1 + co + (ac ? 0 : !!rg);
   $("profN").textContent = `${done} / ${total}`; $("profBar").style.width = Math.round(done / total * 100) + "%";
 }
+$("prof").addEventListener("change", e => { if (e.target.name === "pent") entityUi(); });
 $("prof").addEventListener("input", profProgress);
 $("prof").addEventListener("change", profProgress);
 $("profLater").onclick = () => { try { sessionStorage.setItem("profLater", "1"); } catch (e) {} $("prof").classList.add("hidden"); };
@@ -482,6 +494,19 @@ $("prof").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, msg = $("profMsg"), tin = f.tin.value.replace(/\D/g, "");
   msg.classList.remove("hidden");
+  if (person()) {
+    const name = f.fname.value.trim();
+    if (name.length < 3) return say(msg, "Նշեք անունը և ազգանունը։", "err");
+    const pm = f.querySelector('input[name="pregmode"]:checked'), pregs = pm && pm.value === "some" ? checked(f, "preg") : [];
+    if (pm && pm.value === "some" && !pregs.length) return say(msg, T.oneReg, "err");
+    const b = f.querySelector("button[type=submit]"); b.disabled = true;
+    const { error } = await rpcAuthed("set_my_person", { p_name: name });
+    const re = error || isAcc(me.plan) ? null : (await rpcAuthed("set_my_regions", { p_regions: pregs })).error;
+    b.disabled = false;
+    if ((error || re) && (error || re).relogin) return relogin();
+    if (error || re) return say(msg, prefsErr(error || re), "err");
+    say(msg, "Պրոֆիլը լրացված է։ Շնորհակալություն։", "ok"); return setTimeout(load, 1200);
+  }
   if (f.company.value.trim().length < 2) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
   if (tin.length !== 8) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
   const mode = f.querySelector('input[name="pregmode"]:checked'), regs = mode && mode.value === "some" ? checked(f, "preg") : [];
