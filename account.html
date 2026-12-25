@@ -51,7 +51,8 @@
   </header>
 </div></div>
 <main id="main">
-<style>.note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
+<style>.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
+.note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
 #acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
 <div class="wrap">
   <section id="login" class="page hidden">
@@ -179,6 +180,10 @@
           <label class="chk" style="align-self:end"><input type="checkbox" name="send_copy"><span><b>Ծանուցումներն ուղարկել նաև հաճախորդին՝ Ձեր ընկերության անունից</b><small style="display:block;color:var(--ink-2);margin-top:3px">Հաճախորդը էլ. փոստով կստանա միայն իրեն վերաբերող հայտարարությունները՝ այն օրերին, երբ դրանք կան։ Նրա պատասխանները կգան Ձեզ։</small></span></label></div>
         <fieldset><legend>Ոլորտներ</legend><div class="chks" id="ccats"></div></fieldset>
         <fieldset><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="ckinds"></div></fieldset>
+        <fieldset id="cregBox" class="regbox"><legend>Մարզեր</legend>
+          <div class="regmode"><label class="chk"><input type="radio" name="cregmode" value="all"><span>Ամբողջ Հայաստան</span></label><label class="chk"><input type="radio" name="cregmode" value="some"><span>Միայն ընտրված մարզերը</span></label></div>
+          <div class="chks regs hidden"></div>
+          <p class="regnote">Եթե հայտարարության մարզը պարզ չէ (օրինակ՝ նախարարության գնում՝ առանց մատակարարման վայրի), այն միշտ կուղարկվի, որ ոչինչ բաց չթողնեք։</p></fieldset>
         <fieldset class="hidden" id="clegal"><legend>⚖️ Օրենսդրական փոփոխություններ հաճախորդին (PRO)</legend>
           <label class="chk"><input type="checkbox" name="legal_copy"><span><b>Ուղարկել հաճախորդին ընտրված թեմաներով փոփոխությունները՝ Ձեր ընկերության անունից</b></span></label>
           <div class="chks" id="clgtopics"></div></fieldset>
@@ -239,6 +244,10 @@
         </div>
         <fieldset id="catsBox"><legend>Ոլորտներ</legend><div class="chks" id="cats"></div></fieldset>
         <fieldset id="kindsBox"><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
+        <fieldset id="regBox" class="regbox"><legend>Մարզեր</legend>
+          <div class="regmode"><label class="chk"><input type="radio" name="regmode" value="all"><span>Ամբողջ Հայաստան</span></label><label class="chk"><input type="radio" name="regmode" value="some"><span>Միայն ընտրված մարզերը</span></label></div>
+          <div class="chks regs hidden"></div>
+          <p class="regnote">Եթե հայտարարության մարզը պարզ չէ (օրինակ՝ նախարարության գնում՝ առանց մատակարարման վայրի), այն միշտ կուղարկվի, որ ոչինչ բաց չթողնեք։</p></fieldset>
         <label class="chk" id="onlyFl"><input type="checkbox" name="only_flagged"><span>Ուղարկել միայն այն հայտարարությունները, որոնց բնութագիրը նշված է որպես խտրական կամ կասկածելի</span></label>
         <div><button class="btn" type="submit">Պահպանել</button></div>
         <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
@@ -263,7 +272,8 @@ const T = {
   saved: "Պահպանված է։",
   fail: "Չստացվեց պահպանել.",
   oneCat: "Ընտրեք առնվազն մեկ ոլորտ։",
-  oneKind: "Ընտրեք առնվազն մեկ տեսակ։"
+  oneKind: "Ընտրեք առնվազն մեկ տեսակ։",
+  oneReg: "Նշեք առնվազն մեկ մարզ կամ ընտրեք «Ամբողջ Հայաստան»։"
 };
 
 // legal-change topics (Խորհրդատու plans); keys match legal.py / clean_legal_topics()
@@ -384,7 +394,7 @@ function render() {
   $("stline").textContent = line + " · " + planLabel(me.plan) + " · " + me.email;
   const w = isWatch(me.plan), ac = isAcc(me.plan);
   ["catsBox", "onlyFl", "partnersBox", "tracked", "followBox"].forEach(id => $(id).classList.toggle("hidden", w || ac));
-  ["kindsBox", "flagged"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
+  ["kindsBox", "flagged", "regBox"].forEach(id => $(id).classList.toggle("hidden", ac));   // «Հաշվապահ»: legal changes only, no tenders
   $("pause").textContent = me.status === "paused" ? "Վերսկսել ծանուցումները" : "Դադարեցնել ծանուցումները";
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Շարունակելու համար կատարեք բանկային փոխանցում ստորև նշված տվյալներով։" : "Ժամկետը երկարացնելու համար կատարեք նոր փոխանցում նույն տվյալներով։";
@@ -401,7 +411,24 @@ function render() {
   f.company.value = me.company; f.tin.value = me.tin; phoneField(f.phone); phoneSet(f.phone, me.phone); f.only_flagged.checked = me.only_flagged;
   checkboxes($("cats"), A.CATEGORIES, "cat", me.categories || []);
   checkboxes($("kinds"), A.KINDS, "kind", me.kinds || []);
+  regionsField($("regBox"), "reg", me.regions);
 }
+
+// Regions: none chosen = whole Armenia; notices whose region is not clear are always sent
+const REGIONS = [["yerevan", "Երևան"], ["aragatsotn", "Արագածոտն"], ["ararat", "Արարատ"], ["armavir", "Արմավիր"], ["gegharkunik", "Գեղարքունիք"],
+  ["kotayk", "Կոտայք"], ["lori", "Լոռի"], ["shirak", "Շիրակ"], ["syunik", "Սյունիք"], ["tavush", "Տավուշ"], ["vayots_dzor", "Վայոց ձոր"]];
+function regionsField(box, name, selected) {
+  const some = !!(selected && selected.length), list = box.querySelector(".regs");
+  box.querySelector(`input[name="${name}mode"][value="${some ? "some" : "all"}"]`).checked = true;
+  checkboxes(list, REGIONS, name, selected || []);
+  list.classList.toggle("hidden", !some);
+}
+function regionsValue(box, name) {
+  return box.querySelector(`input[name="${name}mode"]:checked`).value === "all" ? [] : checked(box, name);
+}
+document.querySelectorAll(".regbox").forEach(box => box.addEventListener("change", e => {
+  if (e.target.type === "radio") box.querySelector(".regs").classList.toggle("hidden", e.target.value !== "some");
+}));
 
 // "I have paid": the subscriber reports a transfer; the admin confirms it in the admin page
 async function loadClaim() {
@@ -465,10 +492,13 @@ $("pf").addEventListener("submit", async e => {
   const f = e.target, cats = checked(f, "cat"), kinds = checked(f, "kind");
   if (!cats.length && !isWatch(me.plan) && !isAcc(me.plan)) return say($("pmsg"), T.oneCat, "err");
   if (!kinds.length) return say($("pmsg"), T.oneKind, "err");
+  const regs = regionsValue($("regBox"), "reg");
+  if (!regs.length && $("regBox").querySelector('input[value="some"]').checked) return say($("pmsg"), T.oneReg, "err");
   if (!phoneValid(f.phone)) return say($("pmsg"), "Նշեք հեռախոսահամարը ամբողջությամբ. ընտրեք երկրի կոդը և գրեք համարը (Հայաստանի համար՝ 8 թիվ)։", "err");
   const { error } = await sb.rpc("update_my_prefs", { p_company: f.company.value.trim(), p_tin: f.tin.value.trim(), p_phone: phoneValue(f.phone), p_categories: cats, p_kinds: kinds, p_only_flagged: f.only_flagged.checked });
-  say($("pmsg"), error ? T.fail + " " + error.message : T.saved, error ? "err" : "ok");
-  if (!error) load();
+  const re = error ? null : (await sb.rpc("set_my_regions", { p_regions: regs })).error;
+  say($("pmsg"), error || re ? T.fail + " " + (error || re).message : T.saved, error || re ? "err" : "ok");
+  if (!error && !re) load();
 });
 $("pause").onclick = async () => { const { error } = await sb.rpc("set_my_paused", { p_paused: me.status !== "paused" }); if (!error) load(); };
 $("out").onclick = async () => { await sb.auth.signOut(); show("login"); };
@@ -519,12 +549,13 @@ async function loadExtras() {
     $("clegal").classList.toggle("hidden", !isPro(me.plan));
     $("clientsBox").classList.remove("hidden"); $("climit").textContent = clientLimit(me);
     checkboxes($("ccats"), A.CATEGORIES, "ccat", []); checkboxes($("ckinds"), A.KINDS, "ckind", A.KINDS.map(k => k[0]));
+    regionsField($("cregBox"), "creg", []);
     const { data: cl } = await sb.from("clients").select("*").eq("owner", me.id).order("created_at");
     window.CLIENTS = cl || [];
     const left = Math.max(0, clientLimit(me) - CLIENTS.length);
     $("climit").innerHTML = `${clientLimit(me)} <b>(ավելացված է ${CLIENTS.length}, մնացել է ${left})</b>`;
     $("clist").innerHTML = CLIENTS.length ? `<div class="tablewrap"><table><thead><tr><th>Հաճախորդ</th><th>Ոլորտներ</th><th></th></tr></thead><tbody>` +
-      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}${c.legal_copy && c.email ? `<br>⚖️ ${(c.legal_topics || []).map(t => esc(LEGAL_NAME[t] || t)).join(", ")}` : ""}</td>
+      CLIENTS.map(c => `<tr><td><b>${esc(c.company)}</b><br><span class="small muted">${esc(c.tin)}</span></td><td class="small">${c.categories.map(catName).map(esc).join(", ")}${c.regions && c.regions.length ? "<br>📍 " + c.regions.map(r => esc((REGIONS.find(x => x[0] === r) || [r, r])[1])).join(", ") : ""}${c.send_copy && c.email ? `<br>✉ ${esc(c.email)}` : ""}${c.legal_copy && c.email ? `<br>⚖️ ${(c.legal_topics || []).map(t => esc(LEGAL_NAME[t] || t)).join(", ")}` : ""}</td>
       <td><button class="linkbtn" data-cedit="${c.id}">Խմբագրել</button> · <button class="linkbtn" data-cdel="${c.id}">Ջնջել</button></td></tr>`).join("") + "</tbody></table></div>"
       : `<p class="muted">Հաճախորդներ դեռ չկան։</p>`;
   }
@@ -572,6 +603,7 @@ function clientForm(c) {
   cf.id.value = c ? c.id : ""; cf.company.value = c ? c.company : ""; cf.tin.value = c ? c.tin : "";
   cf.email.value = c ? (c.email || "") : ""; cf.send_copy.checked = !!(c && c.send_copy); cf.partners.value = c ? (c.partners || []).join("\n") : "";
   checkboxes($("ccats"), A.CATEGORIES, "ccat", c ? c.categories : []); checkboxes($("ckinds"), A.KINDS, "ckind", c ? c.kinds : A.KINDS.map(k => k[0]));
+  regionsField($("cregBox"), "creg", c ? c.regions : []);
   cf.legal_copy.checked = !!(c && c.legal_copy); checkboxes($("clgtopics"), LEGAL_TOPICS, "clgt", c && c.legal_topics && c.legal_topics.length ? c.legal_topics : ["tax", "labor", "accounting"]);
   $("cfTitle").textContent = c ? "Խմբագրել՝ " + c.company : "Նոր հաճախորդ";
 }
@@ -592,6 +624,8 @@ cf.addEventListener("submit", async e => {
   const cats = checked(cf, "ccat"), kinds = checked(cf, "ckind");
   if (!cf.company.value.trim()) return say($("cmsg"), "Նշեք անվանումը։", "err");
   if (!cats.length) return say($("cmsg"), T.oneCat, "err");
+  const cregs = regionsValue($("cregBox"), "creg");
+  if (!cregs.length && $("cregBox").querySelector('input[value="some"]').checked) return say($("cmsg"), T.oneReg, "err");
   const lgOn = isPro(me.plan) && cf.legal_copy.checked, lgT = checked(cf, "clgt");
   if (lgOn && !lgT.length) return say($("cmsg"), "Ընտրեք օրենսդրական թեմաներից գոնե մեկը։", "err");
   if ((cf.send_copy.checked || lgOn) && !/^\S+@\S+\.\S+$/.test(cf.email.value.trim())) return say($("cmsg"), "Նշեք հաճախորդի էլ. փոստը։", "err");
@@ -601,6 +635,10 @@ cf.addEventListener("submit", async e => {
   const { data: cid, error } = await sb.rpc("upsert_client", { p_id: cf.id.value ? +cf.id.value : null, p_company: cf.company.value.trim(), p_tin: cf.tin.value.trim(), p_categories: cats, p_kinds: kinds,
     p_email: cf.email.value.trim(), p_send_copy: cf.send_copy.checked, p_partners: partners });
   if (error) return say($("cmsg"), /limit/.test(error.message) ? "Հասել եք հաճախորդների առավելագույն քանակին։" : error.message, "err");
+  if (cid) {
+    const { error: re } = await sb.rpc("set_client_regions", { p_id: cid, p_regions: cregs });
+    if (re) return say($("cmsg"), T.fail + " " + re.message, "err");
+  }
   if (isPro(me.plan) && cid) {
     const { error: le } = await sb.rpc("set_client_legal", { p_id: cid, p_on: lgOn, p_topics: lgT });
     if (le) return say($("cmsg"), T.fail + " " + le.message, "err");
