@@ -51,88 +51,85 @@
   </header>
 </div></div>
 <main id="main">
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,48px);align-items:start;padding:clamp(16px,3vw,32px) 0 48px}
+.sform{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-sheet);padding:clamp(18px,3.4vw,32px)}
+.sform h1{font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0 0 6px;max-width:none}
+.sform .lede{font-size:16.5px;margin:0 0 14px}
+.planline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;margin:0 0 14px;padding:8px 12px;background:var(--stamp-soft);border-radius:var(--r-ctl)}
+.planline b{color:var(--stamp)}
+.planpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin:0 0 14px}
+.planpick label{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--r-ctl);font-size:14.5px;line-height:1.3;cursor:pointer}
+.planpick label:has(input:checked){border-color:var(--stamp);background:var(--stamp-soft)}
+.planpick small{grid-column:2;color:var(--ink-2);font-size:13px}
+.sform .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sform label.fld{display:block;font-weight:600;font-size:15px}
+.sform label.fld input{width:100%}
+.typo{font-size:14px;margin:6px 0 0}.typo:empty{display:none}.sform .row2{margin:0}.sform label.fld{margin:0}
+.typo button{font:inherit;color:var(--stamp);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.chips label{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--rule);border-radius:999px;font-size:14.5px;cursor:pointer;background:var(--sheet);user-select:none}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label:has(input:checked){background:var(--stamp);border-color:var(--stamp);color:#fff}
+.chips label:has(input:focus-visible){outline:3px solid var(--stamp);outline-offset:2px}
+.more{font:inherit;font-size:14.5px;color:var(--stamp);background:none;border:1px dashed #c9c0ef;border-radius:999px;padding:7px 12px;cursor:pointer}
+.go{width:100%;margin-top:16px;font-size:18px}
+.fine{font-size:13.5px;color:var(--ink-2);margin:10px 0 0}
+.ticks{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ok);font-weight:600;margin:6px 0 0}
+.sample h2{font-size:15px;font-weight:700;color:var(--ink-2);margin:4px 0 10px;font-variation-settings:var(--norm);max-width:none}
+.sample .slip{margin:0}
+.sample .reg{white-space:nowrap}
+.sample .price{margin:14px 0 0;font-size:15px}
+.sample ul{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--ink-2)}
+.sdone{max-width:620px}
+.sdone .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+@media(max-width:820px){.sgrid{grid-template-columns:1fr;padding-top:8px}.sform .row2{grid-template-columns:1fr;gap:6px}.sample ul{display:none}}
+@media(max-width:560px){.sform{padding:16px 14px}.sform h1{font-size:26px;margin-bottom:4px}.sform .lede{font-size:15px;margin-bottom:10px}
+  .planline{font-size:14px;padding:6px 10px;margin-bottom:10px;flex-wrap:nowrap;justify-content:space-between}.planline .linkbtn{white-space:nowrap}
+  .sform label.fld{font-size:14px}.chips{gap:6px}.chips label,.more{padding:6px 10px;font-size:13.5px}.go{margin-top:12px}.fine,.ticks{font-size:13px}
+  .gchat{right:10px;bottom:10px}.gchat-fab{width:46px;height:46px;font-size:19px}}
+</style>
 <div class="wrap">
-  <header class="phead">
-    <h1>Գրանցում</h1>
-    <p class="lede"><span data-trial>7</span> օր անվճար։ Առաջին ծանուցումը կստանաք էլ. հասցեն հաստատելուց հետո՝ հաջորդ առավոտյան։</p>
-  </header>
-  <div class="formsheet" id="fsheet">
-    <form id="f" novalidate>
-      <fieldset class="who"><legend>Գրանցվում եմ որպես</legend>
-        <div class="seg">
-          <label class="chk"><input type="radio" name="entity" value="org" checked><span>Կազմակերպություն կամ ԱՁ</span></label>
-          <label class="chk"><input type="radio" name="entity" value="person"><span>Ֆիզիկական անձ</span></label>
+  <div class="sgrid" id="fsheet">
+    <section class="sform" aria-labelledby="h">
+      <h1 id="h">Ստացեք մրցույթները Ձեր ոլորտում</h1>
+      <p class="lede"><span data-trial>7</span> օր անվճար։ Առաջին ծանուցումը՝ հաջորդ առավոտյան։</p>
+      <form id="f" novalidate>
+        <p class="planline"><span>Փաթեթ՝ <b id="planName">Մատակարար</b></span><button type="button" class="linkbtn" id="planChange" aria-expanded="false" aria-controls="planPick">Փոխել փաթեթը</button></p>
+        <div class="planpick" id="planPick" hidden role="radiogroup" aria-label="Փաթեթ"></div>
+        <div class="row2">
+          <label class="fld">Էլ. փոստ<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="name@company.am"></label>
+          <label class="fld">Հեռախոս<input type="tel" name="phone" required autocomplete="tel-national"></label>
         </div>
-      </fieldset>
-      <div class="row2" id="orgRow">
-        <label id="coBox"><span id="coL">Կազմակերպության անվանում</span><input type="text" name="company" required autocomplete="organization"></label>
-        <label id="tinBox"><span id="tinL">ՀՎՀՀ</span><input type="text" name="tin" required inputmode="numeric" maxlength="8" placeholder="8 թիվ"></label>
-      </div>
-      <div class="row2">
-        <label><span id="fnL">Անուն, ազգանուն</span><input type="text" name="full_name" required autocomplete="name"></label>
-        <label>Հեռախոս<input type="tel" name="phone" required autocomplete="tel-national"></label>
-      </div>
-      <div class="row2">
-        <label>Էլ. փոստ<input type="email" name="email" required autocomplete="email"></label>
-        <label>Կրկնեք էլ. փոստը<input type="email" name="email2" required autocomplete="off"></label>
-      </div>
-      <p class="small muted" style="margin:-4px 0 0">Այս հասցեին կուղարկենք հաստատման հղումը և ծանուցումները։</p>
-      <div class="row2">
-        <label>Ծանուցումների լեզու<select name="lang" id="lang"></select></label>
-      </div>
-      <div class="row2">
-        <label>Գաղտնաբառ (առնվազն 8 նիշ)<span class="pwrow"><input type="password" name="password" id="pw" required minlength="8" autocomplete="new-password"><button type="button" class="pweye" id="pweye" aria-pressed="false" aria-controls="pw">Ցույց տալ</button></span></label>
-      </div>
-      <fieldset><legend>Փաթեթ</legend>
-        <div class="bill2" role="radiogroup" aria-label="Վճարման պարբերականություն">
-          <label><input type="radio" name="bill" value="m" checked><span>Ամսական</span></label>
-          <label><input type="radio" name="bill" value="y"><span>Տարեկան<em>խնայողություն</em></span></label>
-        </div>
-        <div class="pgrid" data-bill="m" role="radiogroup" aria-label="Փաթեթ">
-          <label class="pcard"><input type="radio" name="pbase" value="month"><b>Մատակարար</b><span class="pp" data-m><b data-price="month">6,900 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="year">59,000 դրամ</b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="month">4,900 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="year">39,000 դրամ</b></span></span><small>Մրցույթներ Ձեր ոլորտներով, նախկին գներ, հիշեցումներ</small></label>
-          <label class="pcard"><input type="radio" name="pbase" value="acc"><b>Հաշվապահ</b><span class="pp" data-m><b data-price="acc">4,900 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="acc_y">49,000 դրամ</b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="acc">3,900 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="acc_y">39,000 դրամ</b></span></span><small>Օրենսդրական փոփոխություններ Ձեր թեմաներով</small></label>
-          <label class="pcard"><input type="radio" name="pbase" value="consult"><b>Խորհրդատու</b><span class="pp" data-m><b data-price="consult">24,900 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="consult_y">212,900 դրամ</b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="consult">19,900 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="consult_y">158,900 դրամ</b></span></span><small>Մինչև 6 հաճախորդ ընկերություն</small></label>
-          <label class="pcard"><input type="radio" name="pbase" value="consult_pro"><b>Խորհրդատու PRO</b><span class="pp" data-m><b data-price="consult_pro">49,800 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="consult_pro_y">425,900 դրամ</b> / տարի</span><span class="pl" data-launch-box><span data-m>մեկնարկային՝ <b data-launch="consult_pro">39,800 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="consult_pro_y">317,900 դրամ</b></span></span><small>Մինչև 15 հաճախորդ, յուրաքանչյուրին՝ իր թեմաները</small></label>
-          <p class="pgrp">Մոնիտորինգ՝ լրագրողների, ՀԿ-ների և իրավաբանների համար</p>
-          <label class="pcard"><input type="radio" name="pbase" value="watch"><b>Մոնիտորինգ՝ անհատ</b><span class="pp" data-m><b data-price="watch">3,000 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="watch_y">25,500 դրամ</b> / տարի</span><span class="pl" data-launch-box data-w><span data-m>մեկնարկային՝ <b data-launch="watch">2,000 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="watch_y">15,900 դրամ</b></span></span><small>Մեկ էլ. հասցե</small></label>
-          <label class="pcard"><input type="radio" name="pbase" value="watch_org"><b>Մոնիտորինգ՝ կազմակերպություն</b><span class="pp" data-m><b data-price="watch_org">9,900 դրամ</b> / ամիս</span><span class="pp" data-y><b data-price="watch_org_y">84,900 դրամ</b> / տարի</span><span class="pl" data-launch-box data-w><span data-m>մեկնարկային՝ <b data-launch="watch_org">6,900 դրամ</b></span><span data-y>մեկնարկային՝ <b data-launch="watch_org_y">54,900 դրամ</b></span></span><small>Մինչև 6 էլ. հասցե</small></label>
-        </div>
-        <div class="chks hidden" aria-hidden="true">
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="month" checked><span>Մատակարար, ամսական — <b data-price="month">6,900 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="month">4,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="year"><span>Մատակարար, տարեկան — <b data-price="year">59,000 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="year">39,000 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult"><span>Խորհրդատու, ամսական — <b data-price="consult">24,900 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult">19,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_y"><span>Խորհրդատու, տարեկան — <b data-price="consult_y">212,900 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_y">158,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_pro"><span>Խորհրդատու PRO, ամսական — <b data-price="consult_pro">49,800 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro">39,800 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="consult_pro_y"><span>Խորհրդատու PRO, տարեկան — <b data-price="consult_pro_y">425,900 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="consult_pro_y">317,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="acc"><span>Հաշվապահ, ամսական — <b data-price="acc">4,900 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc">3,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="acc_y"><span>Հաշվապահ, տարեկան — <b data-price="acc_y">49,000 դրամ</b><span data-launch-box> · մեկնարկային՝ <b data-launch="acc_y">39,000 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch"><span>Մոնիտորինգ, անհատ, ամսական — <b data-price="watch">3,000 դրամ</b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch">2,000 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_org"><span>Մոնիտորինգ, կազմակերպություն, ամսական — <b data-price="watch_org">9,900 դրամ</b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org">6,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_y"><span>Մոնիտորինգ, անհատ, տարեկան — <b data-price="watch_y">25,500 դրամ</b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_y">15,900 դրամ</b></span></span></label>
-          <label class="chk"><input type="radio" tabindex="-1" name="plan" value="watch_org_y"><span>Մոնիտորինգ, կազմակերպություն, տարեկան — <b data-price="watch_org_y">84,900 դրամ</b><span data-launch-box data-w> · մեկնարկային՝ <b data-launch="watch_org_y">54,900 դրամ</b></span></span></label>
-        </div>
-        <p class="small" style="margin:10px 0 0"><a href="pricing.html#cmp-h" target="_blank" rel="noopener">Տեսնել, թե ինչ է ներառված յուրաքանչյուր փաթեթում</a></p>
-        <p class="small muted hidden" id="watchNote" style="margin:8px 0 0">Մոնիտորինգ. բոլոր ոլորտների միայն նշված (հնարավոր սահմանափակող պահանջով) հայտարարությունները։<a href="pricing.html#monitoring">Մանրամասն</a></p>
-      </fieldset>
-      <fieldset id="lgBox" class="hidden"><legend>⚖️ Օրենսդրական թեմաներ</legend>
-        <p class="small muted" style="margin:0 0 6px">Կստանաք միայն ընտրված թեմաների փոփոխությունները։ Հետո կարող եք փոխել «Իմ էջ»-ում։</p>
-        <div class="chks" id="lgt-f"></div>
-      </fieldset>
-      <fieldset id="catsBox"><legend>Ոլորտներ</legend>
-        <p class="small muted" style="margin:0 0 6px">Ընտրեք մեկ կամ մի քանիսը։ <button type="button" class="linkbtn" id="all">Ընտրել բոլորը</button></p>
-        <div class="chks" id="cats-f"></div>
-      </fieldset>
-      <fieldset id="kindsBox"><legend>Ընթացակարգի տեսակներ</legend><div class="chks" id="kinds"></div></fieldset>
-      <p class="small muted" style="margin:0">Մեկ հեռախոսահամարով, էլ. հասցեով և ՀՎՀՀ-ով կարելի է գրանցվել միայն մեկ անգամ։ ՀՎՀՀ-ն ստուգում ենք պետական ռեգիստրում (e-register.moj.am)։</p>
-      <label class="chk"><input type="checkbox" name="agree"><span>Համաձայն եմ <a href="terms.html">օգտագործման պայմաններին</a>, և որ իմ տվյալներն օգտագործվեն միայն ծանուցումներ ուղարկելու և հաշիվ-ապրանքագիր տրամադրելու համար։</span></label>
-      <div><button class="btn accent" type="submit" id="go">Գրանցվել և սկսել փորձաշրջանը</button></div>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-      <p class="small muted">Արդեն գրանցվա՞ծ եք։ <a href="account.html">Մուտք</a></p>
-    </form>
+        <p class="typo" id="typo" aria-live="polite"></p>
+        <fieldset id="catsBox" style="border:0;padding:0;margin:12px 0 0">
+          <legend style="font-weight:600;font-size:15px;padding:0">Ոլորտներ <span class="small muted" style="font-weight:400">(մեկ կամ մի քանիսը)</span></legend>
+          <div class="chips" id="cats"></div>
+        </fieldset>
+        <button class="btn accent go" type="submit" id="go">Ստանալ անվճար →</button>
+        <p class="fine">Սեղմելով՝ համաձայնում եք <a href="terms.html" target="_blank" rel="noopener">օգտագործման պայմաններին</a>։</p>
+        <p class="ticks"><span>✓ Առանց քարտի</span><span>✓ Առանց գաղտնաբառի</span></p>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <p class="small muted" style="margin:10px 0 0">Արդեն գրանցվա՞ծ եք։ <a href="account.html">Մուտք</a></p>
+      </form>
+    </section>
+    <aside class="sample" aria-label="Ծանուցման օրինակ">
+      <h2>Ահա, թե ինչպես է գալիս ծանուցումը</h2>
+      <article class="slip"><div class="code">Գնանշման հարցում · ԼՄԱՀ-ԳՀԱՊՁԲ-27/1</div><div class="subj">Կաթնամթերքի մատակարարում մանկապարտեզներին</div><div class="cust">Ալավերդու համայնքապետարան · <span class="reg">📍 Լոռի</span></div><div class="dl">Վերջնաժամկետ՝ <b>հունվարի 4, 14:30</b></div></article>
+      <p class="small muted" style="margin:6px 0 0">Իրական հայտարարություն՝ 24.12.2026-ից</p>
+      <p class="price" id="priceLine"></p>
+      <ul><li>Ամեն առավոտ՝ միայն Ձեր ոլորտներով և մարզերով</li><li>Էլ. փոստով և Telegram-ով</li><li>AI-ն նշում է հնարավոր խտրական պահանջները</li></ul>
+    </aside>
   </div>
-  <div id="done" class="done hidden" tabindex="-1">
+  <div id="done" class="done sdone hidden" tabindex="-1">
     <h3>Ստուգեք Ձեր էլ. փոստը</h3>
-    <p>Ուղարկեցինք հաստատման հղում։ Սեղմեք այն, և առաջին ծանուցումը կստանաք հաջորդ առավոտյան։</p>
+    <p>Ուղարկեցինք հղում <b id="sentTo"></b> հասցեին։ Սեղմեք այն, և առաջին ծանուցումը կստանաք հաջորդ առավոտյան։</p>
+    <p class="small muted">Եթե արդեն գրանցված եք, այս հղումով պարզապես կմտնեք Ձեր էջ։ Նամակը չե՞ք գտնում. նայեք նաև «Սպամ» թղթապանակում։</p>
+    <div class="acts">
+      <button type="button" class="btn alt" id="resend" disabled>Ուղարկել կրկին</button>
+      <button type="button" class="btn alt" id="edit">Սխալ հասցե՞ է, փոխել</button>
+    </div>
+    <div class="msg" id="msg2" role="status" aria-live="polite"></div>
     <div class="tgnow hidden" id="tgnow">
       <h4>Ստացեք ծանուցումները նաև Telegram-ով</h4>
       <p id="tgnowText">Սեղմեք կոճակը, ապա Telegram-ում՝ «Start»։ Մի քանի րոպեում բոտը կհաստատի միացումը։</p>
@@ -142,132 +139,113 @@
   </div>
 </div>
 <script>
-const A = APP, f = document.getElementById("f"), msg = document.getElementById("msg");
+const A = APP, f = document.getElementById("f"), msg = document.getElementById("msg"), $ = id => document.getElementById(id);
 phoneField(f.phone);
-document.getElementById("lang").innerHTML = A.NOTIFY_LANGS.map(([v, n]) => `<option value="${v}"${v === LANG ? " selected" : ""}>${n}</option>`).join("");
-checkboxes(document.getElementById("cats-f"), A.CATEGORIES, "cat", A.CATEGORIES.some(c => c[0] === qs("cat")) ? [qs("cat")] : []);   // ?cat= from a public industry page
-checkboxes(document.getElementById("kinds"), A.KINDS, "kind", A.KINDS.map(k => k[0]));
-const LEGAL_TOPICS = [["tax", "Հարկեր"], ["labor", "Աշխատանքային"], ["social", "Սոցիալական վճարներ"],
-  ["socexp", "Սոցիալական ծախսերի փոխհատուցում"],
-  ["edu", "Կրթական հաստատություններ"],
-  ["accounting", "Հաշվապահություն և հաշվետվություն"], ["customs", "Մաքսային"],
-  ["procurement", "Գնումներ"], ["business", "Բիզնես և լիցենզիաներ"]];
-const hasLegal = v => isAcc(v) || /^consult/.test(v);   // Accountant and Consultant plans get daily legal changes by topic
-checkboxes(document.getElementById("lgt-f"), LEGAL_TOPICS, "lgt", ["tax", "labor", "social", "socexp", "accounting", "business"]);
-let lgTouched = false; document.getElementById("lgt-f").addEventListener("change", () => lgTouched = true);
-document.getElementById("all").onclick = () => f.querySelectorAll('input[name="cat"]').forEach(i => i.checked = true);
-const p = qs("plan"); if (["month", "year", "consult", "consult_y", "consult_pro", "consult_pro_y", "acc", "acc_y", "watch", "watch_org", "watch_y", "watch_org_y"].includes(p)) f.querySelector(`input[name=plan][value=${p}]`).checked = true;
-// plan cards + monthly/yearly switch drive the (hidden) plan radios that the rest of the form reads
+// plan from ?plan= (default Supplier); the rest of the sign-up is filled in later on «Իմ էջ»
+const PLANS = [["month", "Մատակարար"], ["acc", "Հաշվապահ"], ["consult", "Խորհրդատու"], ["consult_pro", "Խորհրդատու PRO"], ["watch", "Մոնիտորինգ՝ անհատ"], ["watch_org", "Մոնիտորինգ՝ կազմակերպություն"]];
 const YR = { month: "year", consult: "consult_y", consult_pro: "consult_pro_y", acc: "acc_y", watch: "watch_y", watch_org: "watch_org_y" };
 const BASE = Object.fromEntries(Object.entries(YR).map(([m, y]) => [y, m]));
-{ const v = f.plan.value, b = BASE[v] || v;
+let plan = [...Object.keys(YR), ...Object.values(YR)].includes(qs("plan")) ? qs("plan") : "month";
+const yearly = () => !!BASE[plan], base = () => BASE[plan] || plan;
+$("planPick").innerHTML = PLANS.map(([v, n]) => `<label><input type="radio" name="pbase" value="${v}"><span>${n}</span><small data-p="${v}"></small></label>`).join("");
+const amd = n => n.toLocaleString("en-US") + " դրամ";
+function priceOf(p) { return { full: A.PRICES[p], launch: A.LAUNCH_PRICES && A.LAUNCH_PRICES[p] }; }
+function planUi() {
+  const b = base(), name = PLANS.find(x => x[0] === b)[1] + (yearly() ? ", տարեկան" : "");
+  $("planName").textContent = name;
   f.querySelector(`input[name=pbase][value="${b}"]`).checked = true;
-  f.querySelector(`input[name=bill][value="${BASE[v] ? "y" : "m"}"]`).checked = true; }
-function syncPlan() {
-  const b = f.querySelector("input[name=pbase]:checked").value, y = f.querySelector("input[name=bill]:checked").value === "y";
-  f.querySelector(".pgrid").dataset.bill = y ? "y" : "m";
-  const r = f.querySelector(`input[name=plan][value="${y ? YR[b] : b}"]`);
-  if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+  document.querySelectorAll("#planPick [data-p]").forEach(e => { const v = yearly() ? YR[e.dataset.p] : e.dataset.p, pr = priceOf(v); e.textContent = amd(pr.launch || pr.full) + (yearly() ? "/տարի" : "/ամիս"); });
+  $("catsBox").classList.toggle("hidden", b !== "month");   // only Supplier picks industries here
+  const pr = priceOf(plan), per = yearly() ? "տարեկան" : "ամսական";
+  $("priceLine").innerHTML = `<b><span data-trial>7</span> օր անվճար</b>, հետո՝ ${pr.launch ? `<b>${amd(pr.launch)}</b> ${per} <span class="muted">(մեկնարկային գին, սովորական՝ ${amd(pr.full)})</span>` : `<b>${amd(pr.full)}</b> ${per}`}։ Կվճարեք միայն, եթե որոշեք շարունակել։`;
 }
-f.querySelectorAll("input[name=pbase],input[name=bill]").forEach(i => i.addEventListener("change", syncPlan)); syncPlan();
-document.getElementById("pweye").onclick = e => { const pw = document.getElementById("pw"), on = pw.type === "password";
-  pw.type = on ? "text" : "password"; e.currentTarget.setAttribute("aria-pressed", on);
-  e.currentTarget.textContent = on ? "Թաքցնել" : "Ցույց տալ"; };
-const CO = document.getElementById("coL").textContent, TINL = document.getElementById("tinL").textContent;
-const person = () => f.entity.value === "person";
-function planUi() {   // everyone gives a full name, phone and e-mail; a company also its name and ՀՎՀՀ
-  const w = isWatch(f.plan.value), pe = person();
-  const ac = isAcc(f.plan.value);
-  document.getElementById("catsBox").classList.toggle("hidden", w || ac);
-  document.getElementById("kindsBox").classList.toggle("hidden", ac);
-  document.getElementById("lgBox").classList.toggle("hidden", !hasLegal(f.plan.value));
-  if (!lgTouched) { const pr = f.querySelector('input[name="lgt"][value="procurement"]'); if (pr) pr.checked = /^consult/.test(f.plan.value); }   // consultants also follow the procurement law
-  document.getElementById("watchNote").classList.toggle("hidden", !w);
-  document.getElementById("tinBox").classList.toggle("hidden", pe);
-  document.getElementById("orgRow").classList.toggle("hidden", pe && !w);   // a Monitoring individual may name a media outlet
-  document.getElementById("coL").textContent = pe ? "Լրատվամիջոց (ոչ պարտադիր)" : CO;
-  document.getElementById("fnL").textContent = pe ? "Անուն, ազգանուն" : "Կոնտակտային անձի անուն, ազգանուն";
-  if (pe && !w) f.company.value = "";
-  f.company.required = f.tin.required = !pe;
+$("planChange").onclick = () => { const p = $("planPick"), open = p.hidden; p.hidden = !open; $("planChange").setAttribute("aria-expanded", open); };
+$("planPick").addEventListener("change", e => { const v = e.target.value; plan = yearly() ? YR[v] : v; planUi(); });
+// industries as chips: the 8 most frequent in the notices first, the rest behind a button
+const TOP = ["materials", "food", "fuel_auto", "office", "household", "transport", "medical", "events"];
+const pre = A.CATEGORIES.some(c => c[0] === qs("cat")) ? qs("cat") : "";   // ?cat= from a public industry page
+// short chip labels (the full name is the tooltip)
+const SHORT = { food: "Սննդամթերք", medical: "Բժշկական", it: "IT, համակարգիչներ", telecom: "Կապ, ինտերնետ", works: "Շինարարություն",
+  materials: "Շինանյութեր", design: "Նախագծում", fuel_auto: "Վառելիք, ավտո", transport: "Փոխադրում",
+  office: "Գրասենյակային", household: "Տնտեսական", security: "Պահնորդություն", engineering: "Ջեռուցում, օդորակում",
+  equipment: "Սարքավորումներ", events: "Միջոցառումներ", textile: "Հագուստ", services: "Ծառայություններ",
+  agro: "Գյուղատնտեսություն", other: "Այլ" };
+const chip = ([v, n]) => `<label title="${n}"><input type="checkbox" name="cat" value="${v}"${v === pre ? " checked" : ""}><span>${SHORT[v] || n}</span></label>`;
+const topCats = TOP.map(v => A.CATEGORIES.find(c => c[0] === v)).filter(Boolean), rest = A.CATEGORIES.filter(c => !TOP.includes(c[0]));
+const restOpen = pre && !TOP.includes(pre);
+$("cats").innerHTML = topCats.map(chip).join("") + (restOpen ? rest.map(chip).join("") : `<button type="button" class="more" id="more">+ Եվս ${rest.length} ոլորտ</button>`);
+if (!restOpen) $("more").onclick = () => { $("more").insertAdjacentHTML("beforebegin", rest.map(chip).join("")); $("more").remove(); };
+planUi();
+// e-mail typo hint: gmial.com → gmail.com
+const DOMAINS = ["gmail.com", "mail.ru", "yandex.ru", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "list.ru", "bk.ru", "inbox.ru", "rambler.ru", "mail.am"];
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length]; }
+function typoHint() {
+  const v = f.email.value.trim().toLowerCase(), m = v.match(/^([^@\s]+)@([^@\s]+)$/); $("typo").innerHTML = "";
+  if (!m || DOMAINS.includes(m[2])) return;
+  const best = DOMAINS.map(d => [d, lev(m[2], d)]).sort((a, b) => a[1] - b[1])[0];
+  if (best[1] > 0 && best[1] <= 2) { $("typo").innerHTML = `Գուցե՝ <button type="button" id="fix">${m[1]}@${best[0]}</button>`;
+    $("fix").onclick = () => { f.email.value = `${m[1]}@${best[0]}`; $("typo").innerHTML = ""; }; }
 }
-f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", () => {   // Monitoring "individual" / "organisation" picks the matching option
-  const v = f.plan.value;
-  if (v === "watch" || v === "watch_y") f.entity.value = "person";
-  if (v === "watch_org" || v === "watch_org_y") f.entity.value = "org";
-}));
-if (["watch", "watch_y"].includes(p)) f.entity.value = "person";
-f.querySelectorAll("input[name=entity]").forEach(r => r.addEventListener("change", planUi));
-f.querySelectorAll("input[name=plan]").forEach(r => r.addEventListener("change", planUi)); planUi();
-
+f.email.addEventListener("blur", typoHint); f.email.addEventListener("input", () => { if ($("typo").textContent) typoHint(); });
+const LEGAL_DEFAULT = ["tax", "labor", "social", "socexp", "accounting", "business"];
+const hasLegal = v => isAcc(v) || /^consult/.test(v);
+let lastEmail = "", tgClaim = "", meta = null;
+async function sendLink(email) {
+  return sb.auth.signInWithOtp({ email, options: { emailRedirectTo: new URL("account.html", location.href).href, shouldCreateUser: true, data: meta } });
+}
 f.addEventListener("submit", async e => {
   e.preventDefault();
-  const d = Object.fromEntries(new FormData(f));
-  const cats = checked(f, "cat"), kinds = checked(f, "kind");
-  const w = isWatch(d.plan), pers = d.entity === "person";
-  if (pers) d.tin = "";
-  d.full_name = (d.full_name || "").trim().replace(/\s+/g, " ");
-  if (d.full_name.length < 4 || !/\S\s+\S/.test(d.full_name)) return say(msg, "Նշեք անունը և ազգանունը։", "err");
-  if (!pers && !d.company.trim()) return say(msg, "Նշեք կազմակերպության անվանումը։", "err");
-  if (!pers && !/^\d{8}$/.test(d.tin.trim())) return say(msg, "ՀՎՀՀ-ն պետք է լինի 8 թիվ։", "err");
-  if (!phoneValid(f.phone)) return say(msg, "Նշեք հեռախոսահամարը ամբողջությամբ. ընտրեք երկրի կոդը և գրեք համարը (Հայաստանի համար՝ 8 թիվ)։", "err");
-  d.phone = phoneValue(f.phone);
-  if (!/^\S+@\S+\.\S+$/.test(d.email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
-  if (d.email.trim().toLowerCase() !== (d.email2 || "").trim().toLowerCase()) return say(msg, "Էլ. հասցեները չեն համընկնում։ Ստուգեք տառասխալները։", "err");
-  if ((d.password || "").length < 8) return say(msg, "Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։", "err");
-  if (!cats.length && !w && !isAcc(d.plan)) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
-  if (!kinds.length) return say(msg, "Ընտրեք առնվազն մեկ ընթացակարգի տեսակ։", "err");
-  const lgt = checked(f, "lgt");
-  if (hasLegal(d.plan) && !lgt.length) return say(msg, "Ընտրեք օրենսդրական փոփոխությունների առնվազն մեկ թեմա։", "err");
-  if (!d.agree) return say(msg, "Նշեք համաձայնությունը՝ գրանցումը շարունակելու համար։", "err");
+  const email = f.email.value.trim(), cats = checked(f, "cat");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return say(msg, "Էլ. հասցեն սխալ է. օրինակ՝ name@company.am", "err");
+  if (!phoneValid(f.phone)) return say(msg, "Նշեք հեռախոսահամարը ամբողջությամբ (Հայաստանի համար՝ 8 թիվ)։", "err");
+  if (base() === "month" && !cats.length) return say(msg, "Ընտրեք առնվազն մեկ ոլորտ։", "err");
   if (!sb) return say(msg, notConfigured, "err");
-  const btn = document.getElementById("go"); btn.disabled = true; say(msg, "Գրանցում ենք…");
-  try {   // one account per phone number and ՀՎՀՀ (the e-mail is checked by sign-up itself)
-    const { data: taken } = await sb.rpc("signup_taken", { p_phone: d.phone || "", p_tin: d.tin.trim() });
-    if (taken === "phone" || taken === "tin") {
-      btn.disabled = false;
-      return say(msg, (taken === "phone"
-        ? "Այս հեռախոսահամարով արդեն գրանցում կա։"
-        : "Այս ՀՎՀՀ-ով արդեն գրանցում կա։")
-        + " Մուտք գործեք Ձեր էջ կամ գրեք մեզ «Կապ» էջից։", "err");
-    }
+  const phone = phoneValue(f.phone), btn = $("go"); btn.disabled = true; say(msg, "Ուղարկում ենք…");
+  try {   // one account per phone number (the e-mail is checked by sign-up itself)
+    const { data: taken } = await sb.rpc("signup_taken", { p_phone: phone, p_tin: "" });
+    if (taken === "phone") { btn.disabled = false; return say(msg, "Այս հեռախոսահամարով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ կամ գրեք մեզ «Կապ» էջից։", "err"); }
   } catch (x) { /* the database still refuses a repeat sign-up */ }
-  // a token for the "Connect Telegram" button on the next screen; the database makes it this subscriber's tg_token (v9q)
-  const tgClaim = (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
-  const { error } = await sb.auth.signUp({
-    email: d.email.trim(), password: d.password,
-    options: {
-      emailRedirectTo: new URL("account.html", location.href).href,
-      data: { tg_claim: tgClaim, entity: pers ? "person" : "org", full_name: d.full_name, company: d.company.trim(), tin: d.tin.trim(), phone: (d.phone || "").trim(), categories: w || isAcc(d.plan) ? [] : cats, kinds, plan: d.plan, lang: d.lang, ref: (window.refCode && refCode()) || undefined, legal_topics: hasLegal(d.plan) ? lgt : undefined }
-    }
-  });
+  tgClaim = crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  const w = isWatch(plan);
+  meta = { tg_claim: tgClaim, entity: plan === "watch" || plan === "watch_y" ? "person" : "org", full_name: "", company: "", tin: "", phone,
+    categories: base() === "month" ? cats : [], kinds: A.KINDS.map(k => k[0]), plan, lang: LANG, ref: (window.refCode && refCode()) || undefined,
+    legal_topics: hasLegal(plan) ? (/^consult/.test(plan) ? [...LEGAL_DEFAULT, "procurement"] : LEGAL_DEFAULT) : undefined };
+  const { error } = await sendLink(email);
   btn.disabled = false;
   if (error) {
-    const m = /already used|Database error/i.test(error.message) ? "Այս հեռախոսահամարով կամ ՀՎՀՀ-ով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ կամ գրեք մեզ։" : /registered|exists/i.test(error.message) ? "Այս էլ. հասցեով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ։" : "Գրանցումը չստացվեց. " + error.message;
+    const m = /already used|Database error/i.test(error.message) ? "Այս հեռախոսահամարով արդեն գրանցում կա։ Մուտք գործեք Ձեր էջ կամ գրեք մեզ։"
+      : /security purposes|rate limit|after \d+ seconds/i.test(error.message) ? "Շատ արագ փորձեցիք։ Սպասեք մեկ րոպե և նորից սեղմեք։"
+      : "Չհաջողվեց ուղարկել։ Փորձեք նորից կամ գրեք մեզ «Կապ» էջից։";
     return say(msg, m, "err");
   }
-  document.getElementById("fsheet").classList.add("hidden");
-  const done = document.getElementById("done"); done.classList.remove("hidden"); done.focus();
-  showTelegram(tgClaim);
+  lastEmail = email; showDone();
 });
+let timer = 0;
+function showDone() {
+  $("fsheet").classList.add("hidden"); $("sentTo").textContent = lastEmail; say($("msg2"), "");
+  const done = $("done"); done.classList.remove("hidden"); done.focus();
+  let left = 60; const r = $("resend"); r.disabled = true; clearInterval(timer);
+  timer = setInterval(() => { left--; r.textContent = left > 0 ? `Ուղարկել կրկին (${left})` : "Ուղարկել կրկին"; if (left <= 0) { r.disabled = false; clearInterval(timer); } }, 1000);
+  showTelegram(tgClaim);
+}
+$("resend").onclick = async () => { const { error } = await sendLink(lastEmail); say($("msg2"), error ? "Չհաջողվեց։ Փորձեք մեկ րոպեից։" : "Նորից ուղարկեցինք։", error ? "err" : "ok"); if (!error) showDone(); };
+$("edit").onclick = () => { $("done").classList.add("hidden"); $("fsheet").classList.remove("hidden"); f.email.focus(); f.email.select(); };
 async function showTelegram(token) {
   const bot = A.TELEGRAM_BOT && A.TELEGRAM_BOT.indexOf("ԼՐԱՑՆԵԼ") < 0 ? A.TELEGRAM_BOT : "";
-  const box = document.getElementById("tgnow"), txt = document.getElementById("tgnowText"), btn = document.getElementById("tgnowBtn");
+  const box = $("tgnow"), txt = $("tgnowText"), btn = $("tgnowBtn");
   if (!bot) return;
   btn.href = `https://t.me/${bot}?start=${token}`;
-  box.classList.remove("hidden"); document.getElementById("tglater").classList.add("hidden");
-  // signed up inside Telegram (the bot's Mini App): link this Telegram account at once, no button needed
+  box.classList.remove("hidden"); $("tglater").classList.add("hidden");
   let init = ""; try { init = sessionStorage.getItem("gn_tg_init") || ""; } catch (e) {}
   if (!init) return;
   try {
     const { data, error } = await sb.functions.invoke("tg-login", { body: { initData: init, link_token: token } });
-    if (!error && data && data.linked) {
-      txt.textContent = "Ձեր Telegram-ը միացված է։ Ծանուցումները կգան նաև այստեղ։";
-      btn.classList.add("hidden");
-    }
+    if (!error && data && data.linked) { txt.textContent = "Ձեր Telegram-ը միացված է։ Ծանուցումները կգան նաև այստեղ։"; btn.classList.add("hidden"); }
   } catch (e) { /* the button above still works */ }
 }
 </script>
-
 </main>
 <footer class="foot">
   <div class="wrap">
