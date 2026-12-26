@@ -55,6 +55,13 @@
 .kpis .card b{display:block;font-size:28px}#panel .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
 #panel .tools label{min-width:200px}td .btn{min-height:36px;padding:6px 12px;font-size:14px}dialog{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);max-width:460px;width:92vw}
 dialog::backdrop{background:#0006}
+#dlgMsg{max-width:580px}#dlgMsg h2{font-size:24px;margin-bottom:10px}.mwho{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;font-size:14.5px;line-height:1.5}
+.mseg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mseg .btn{min-height:34px;padding:5px 12px;font-size:14px}.mseg .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}.mseg .btn:disabled{opacity:.45;cursor:not-allowed}
+.mch{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--rule);border-radius:9px;overflow:hidden;width:max-content;max-width:100%}.mch button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;padding:8px 14px;cursor:pointer}.mch button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}.mch button:disabled{color:var(--ink-2);cursor:not-allowed;font-weight:400}
+#dlgMsg input[type=text]{width:100%}#mText{display:block;width:100%;min-height:140px;margin-top:4px;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.mcount{text-align:right;font-size:12px;color:var(--ink-2);margin:2px 0 8px}
+.msign{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:14px;line-height:1.5}
+.mhist{display:grid;gap:8px;max-height:170px;overflow:auto;margin:0 0 10px;font-size:13.5px;line-height:1.45}.mhist>div{padding:2px 0 2px 9px;border-left:3px solid var(--rule);white-space:pre-wrap}.mhist>div.in{border-left-color:var(--stamp)}
+.mline{display:block;max-width:220px;margin-top:4px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}.mline.in{color:var(--ink)}td .mbtn{margin-top:6px;white-space:nowrap}
 .ptc{border:1px solid var(--rule);border-left:4px solid var(--stamp);border-radius:4px;background:var(--sheet);padding:16px 18px;margin:0 0 14px;display:grid;gap:10px}
 .ptc.bad{border-left-color:var(--flag)}.ptc.done{opacity:.6}.ptc h3{font-size:20px}.ptc .meta{font-size:14px;color:var(--ink-2)}
 .ptc .flags{margin:0;padding-left:20px;font-size:14.5px}.ptc .flags li.r{color:var(--flag)}.ptc .flags li.w{color:var(--warn)}
@@ -175,6 +182,34 @@ dialog::backdrop{background:#0006}
     <label id="bdlgAmt">Գումար (դրամ)<input type="number" name="amount" min="0" required></label>
     <label>Նշում<input type="text" name="note" maxlength="200"></label>
     <div style="display:flex;gap:10px"><button class="btn accent" value="ok" id="bdlgOk">Հաստատել</button><button class="btn alt" value="cancel" formnovalidate>Չեղարկել</button></div>
+  </form>
+</dialog>
+<dialog id="dlgMsg" aria-labelledby="mTitle">
+  <form id="mf" method="dialog">
+    <h2 id="mTitle">✉️ Հաղորդագրություն բաժանորդին</h2>
+    <div class="mwho" id="mWho"></div>
+    <div class="mch" role="group" aria-label="Ինչով ուղարկել">
+      <button type="button" data-ch="telegram" aria-pressed="true">✈️ Telegram</button>
+      <button type="button" data-ch="email" aria-pressed="false">📧 Էլ. նամակ</button>
+    </div>
+    <p class="small muted" id="mNoTg" style="margin:-4px 0 10px" hidden>Telegram-ը միացված չէ, կարելի է գրել միայն նամակով։</p>
+    <div class="mseg" role="group" aria-label="Ձևանմուշ">
+      <button type="button" class="btn alt" data-tpl="gift" aria-pressed="false">Նվեր ամիս</button>
+      <button type="button" class="btn alt" data-tpl="trial" aria-pressed="false">Փորձաշրջանն ավարտվում է</button>
+      <button type="button" class="btn alt" data-tpl="free" aria-pressed="true">Ազատ տեքստ</button>
+    </div>
+    <p class="small" id="mGiftHint" style="color:var(--warn);margin:0 0 8px" hidden>Հաղորդագրությունը ժամկետը չի երկարացնում։ Նվեր ամիսն ավելացրեք տողի «🎁 Նվեր» կոճակով։</p>
+    <div id="mMailBox" hidden>
+      <label class="small">Նամակի թեման<input type="text" id="mSubj" maxlength="150"></label>
+      <label class="small">Դիմելաձևը (թավ տառերով)<input type="text" id="mHi" maxlength="120"></label>
+    </div>
+    <label for="mText" class="small" id="mTextLbl">Տեքստը՝ պարզ տեքստ, առավելագույնը 2000 նիշ</label>
+    <textarea id="mText" maxlength="2000" rows="7"></textarea>
+    <div class="mcount" id="mCount" aria-live="polite">0 / 2000</div>
+    <div class="msign" id="mSign" hidden><span class="small muted">Նամակի վերջում ավտոմատ կավելանա՝</span><br><b>Հարգանքով,<br>GnumnerAI թիմ<br>gnumnerai.am · +374 95 12 21 96</b></div>
+    <div class="mhist" id="mHist" hidden></div>
+    <div class="msg" id="mMsg" role="status"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn accent" id="mSend">Ուղարկել Telegram-ով</button><button class="btn alt" value="cancel" id="mClose" formnovalidate>Չեղարկել</button></div>
   </form>
 </dialog>
 <dialog id="dlgGift">
@@ -359,7 +394,7 @@ async function load() {
   // payment history (the admin policy lets admins read it); a 0-dram entry is a gift
   const { data: pays } = await sb.from("payments").select("subscriber_id,amount,months,note,paid_at").order("paid_at", { ascending: false });
   payHist = {}; (pays || []).forEach(p => (payHist[p.subscriber_id] = payHist[p.subscriber_id] || []).push(p));
-  await loadNotes();
+  await loadNotes(); await loadMsgsOut();
   all = data; show("panel"); draw(); refreshBadges(); await loadMsgs(); loadPrivate(); loadClaims(); loadBuyers(); loadRefs();
   if (!dataReady) { dataReady = true; if (pendingSeen) { const t = pendingSeen; setTimeout(() => markSeen(t), 1500); } }
 }
@@ -673,7 +708,7 @@ function draw() {
       <td>${s.full_name ? `<b>${esc(s.full_name)}</b><br>` : ""}${esc(s.email)}<br><span class="muted small">${esc(s.phone)}</span></td>
       <td class="small">${scopeCell(s)}</td>
       <td><select data-plan="${s.id}" aria-label="Փաթեթ">${["month","year","acc","acc_y","consult","consult_y","consult_pro","consult_pro_y","watch","watch_org","watch_y","watch_org_y"].map(p => `<option value="${p}"${p === s.plan ? " selected" : ""}>${planLabel(p)}</option>`).join("")}</select></td>
-      <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}</td>
+      <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}${msgOk ? `<br><button class="btn alt mbtn" data-msg="${s.id}">✉️ Գրել</button>${msgLine(s)}` : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span>${giftOf(s) ? `<br><span class="small giftb" title="${esc(giftOf(s).note || "")}">🎁 Նվեր</span>` : ""}</td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
       <td class="small">${fmtDate(s.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
@@ -730,6 +765,7 @@ $("rows").addEventListener("click", async e => {
     if (!error) load();
     return;
   }
+  if (d.msg) { msgOpen(all.find(x => x.id === d.msg)); return; }
   if (d.hist) { const b = document.querySelector(`[data-histbox="${d.hist}"]`); b.hidden = !b.hidden; e.target.setAttribute("aria-expanded", String(!b.hidden)); return; }
   if (d.gift) {
     cur = all.find(s => s.id === d.gift);
@@ -756,6 +792,109 @@ $("rows").addEventListener("click", async e => {
   }
 });
 $("payf").months.onchange = e => { const y = isYearly(cur.plan), base = cur.plan === "year" ? "month" : cur.plan.replace(/_y$/, ""), per = priceOf(y ? base : cur.plan, cur); $("payf").amount.value = e.target.value === "12" && y ? priceOf(cur.plan, cur) : per * +e.target.value; };
+
+// «✉️ Գրել»: a message to one subscriber by Telegram (in the name of the bot) or by e-mail (v10e-admin-messages.sql).
+// The browser only queues it: admin_send_message checks that the caller is an admin and starts the GitHub run
+// (scripts/admin_msg.py), which takes the chat / address from the database by subscriber id, sends the Telegram text as
+// plain text (the bot token never reaches this page) or the e-mail from GnumnerAI with replies to info@gnumnerai.am,
+// and writes the result back. Replies to the bot (tg-hook / tg_link.py) are kept in tg_replies and shown here.
+let outBy = {}, repBy = {}, msgOk = false, mCur = null, mCh = "telegram", mPoll = null;
+const M_TPL = {
+  telegram: {
+    gift: "Բարև Ձեզ։ GnumnerAI թիմն է։ Ձեզ նվիրել ենք ևս 1 ամիս անվճար օգտագործում. ծանուցումները կշարունակեն գալ առանց ընդհատման։ Հարցերի դեպքում գրեք այստեղ կամ զանգահարեք՝ +374 95 12 21 96",
+    trial: "Բարև Ձեզ։ GnumnerAI թիմն է։ Ձեր անվճար փորձաշրջանն ավարտվում է վաղը։ Եթե ժամանակը քիչ էր, պատասխանեք «այո», և կերկարացնենք ևս 1 ամիս անվճար",
+    free: "",
+  },
+  email: {
+    gift: ["GnumnerAI. Ձեզ նվիրել ենք ևս 1 ամիս", "Ձեզ նվիրել ենք ևս 1 ամիս անվճար օգտագործում. ծանուցումները կշարունակեն գալ առանց ընդհատման։ Հարցերի դեպքում պատասխանեք այս նամակին կամ զանգահարեք՝ +374 95 12 21 96։"],
+    trial: ["GnumnerAI. Ձեր փորձաշրջանն ավարտվում է վաղը", "Ձեր անվճար փորձաշրջանն ավարտվում է վաղը։ Եթե ժամանակը քիչ էր, պատասխանեք այս նամակին «այո» բառով, և կերկարացնենք ևս 1 ամիս անվճար։"],
+    free: ["GnumnerAI", ""],
+  },
+};
+let mTplKey = "free";
+async function loadMsgsOut() {
+  const [m, r] = await Promise.all([
+    sb.from("admin_messages").select("id,subscriber_id,channel,subject,body,status,error,created_at,sent_at").order("created_at", { ascending: false }).limit(1000),
+    sb.from("tg_replies").select("id,subscriber_id,body,created_at").order("created_at", { ascending: false }).limit(1000)]);
+  msgOk = !m.error; outBy = {}; repBy = {};
+  (m.data || []).forEach(x => (outBy[x.subscriber_id] = outBy[x.subscriber_id] || []).push(x));
+  (r.data || []).forEach(x => (repBy[x.subscriber_id] = repBy[x.subscriber_id] || []).push(x));
+}
+const mWhen = iso => `${fmtDate(iso.slice(0, 10))}, ${fmtTime(iso)}`;
+const mDay = iso => { const [y, m, d] = new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" }).split("-"); return `${d}.${m}${y === String(new Date().getFullYear()) ? "" : "." + y}, ${fmtTime(iso)}`; };
+const mIcon = c => c === "email" ? "📧" : "✈️";
+const mState = m => m.status === "sent" ? "✓ ուղարկվեց" : m.status === "error" ? "✗ " + (m.error || "չուղարկվեց") : "… ուղարկվում է";
+const mShort = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+function msgLine(s) {   // under the button: the last message we sent and the subscriber's last Telegram reply
+  const m = (outBy[s.id] || [])[0], r = (repBy[s.id] || [])[0];
+  return (m ? `<span class="mline">Վերջինը՝ ${mDay(m.created_at)} ${mIcon(m.channel)} ${m.status === "sent" ? "✓" : m.status === "error" ? "✗ չուղարկվեց" : "… հերթում"}</span>` : "")
+    + (r ? `<span class="mline in">💬 ${mDay(r.created_at)}՝ «${esc(mShort(r.body, 60))}»${isNew("clients", r.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</span>` : "");
+}
+function mFill(keep) {   // put the chosen template into the fields of the chosen channel (keep: free text stays when switching)
+  document.querySelectorAll("#mf [data-tpl]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tpl === mTplKey)));
+  const free = keep && mTplKey === "free";
+  if (mCh === "email") { const [subj, body] = M_TPL.email[mTplKey]; if (!free || !$("mSubj").value) $("mSubj").value = subj; if (!free) $("mText").value = body; }
+  else if (!free) $("mText").value = M_TPL.telegram[mTplKey];
+  $("mGiftHint").hidden = mTplKey !== "gift"; mCount();
+}
+function mChannel(c) {
+  mCh = c;
+  document.querySelectorAll("#mf [data-ch]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ch === c)));
+  $("mMailBox").hidden = $("mSign").hidden = c !== "email";
+  $("mTextLbl").textContent = c === "email" ? "Նամակի տեքստը" : "Տեքստը՝ պարզ տեքստ, առավելագույնը 2000 նիշ";
+  $("mSend").textContent = c === "email" ? "Ուղարկել նամակով" : "Ուղարկել Telegram-ով";
+  mFill(true);
+}
+function mCount() { $("mCount").textContent = `${$("mText").value.length} / 2000`; }
+function mHist(s) {   // the last few messages both ways, newest first
+  const it = [...(outBy[s.id] || []).map(m => ({ t: m.created_at, out: true, c: m.channel, b: m.channel === "email" && m.subject ? `${m.subject}\n${m.body}` : m.body, st: mState(m) })),
+              ...(repBy[s.id] || []).map(r => ({ t: r.created_at, out: false, b: r.body }))].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 4);
+  $("mHist").hidden = !it.length;
+  $("mHist").innerHTML = it.map(i => `<div class="${i.out ? "out" : "in"}"><span class="muted small">${i.out ? `Մենք ${mIcon(i.c)}` : "Բաժանորդը ✈️"} · ${mWhen(i.t)}${i.out ? " · " + esc(i.st) : ""}</span>\n${esc(mShort(i.b, 400))}</div>`).join("");
+}
+function msgOpen(s) {
+  if (!s) return;
+  mCur = s;
+  const e = effective(s), name = s.full_name || s.company, co = s.company && s.company !== name ? s.company : "";
+  $("mWho").innerHTML = `<b>${esc(name)}</b>${co ? `<br>${esc(co)}` : ""}<br>${esc(s.email)}<br><span class="muted">${statusLabel(e)} · մինչև ${fmtDate(s.paid_until || s.trial_until)} · լեզու՝ ${esc(s.lang || "hy")}</span>`;
+  const tg = !!s.telegram_chat_id;
+  document.querySelector('#mf [data-ch="telegram"]').disabled = !tg; $("mNoTg").hidden = tg;
+  $("mHi").value = `Հարգելի ${s.company || s.full_name || "բաժանորդ"},`;
+  mTplKey = "free"; $("mText").value = ""; $("mSubj").value = ""; mChannel(tg ? "telegram" : "email"); mHist(s); say($("mMsg"), "");
+  $("mSend").disabled = false; $("mClose").textContent = "Չեղարկել";
+  $("dlgMsg").showModal(); $("mText").focus();
+}
+const M_ERR = { not_admin: "Այս հաշիվը ադմին չէ։", no_telegram: "Բաժանորդի Telegram-ը միացված չէ։", no_email: "Բաժանորդի էլ. հասցեն նշված չէ։",
+  empty_text: "Գրեք հաղորդագրության տեքստը։", text_too_long: "Տեքստը 2000 նիշից երկար է։", empty_subject: "Գրեք նամակի թեման։",
+  too_many: "Չափազանց շատ ուղարկումներ մեկ րոպեում։ Փորձեք մի փոքր հետո։" };
+const mErr = msg => M_ERR[(String(msg).match(/[a-z_]+/) || [""])[0]] || msg;
+document.querySelector("#mf .mseg").addEventListener("click", e => { if (e.target.dataset.tpl) { mTplKey = e.target.dataset.tpl; mFill(); $("mText").focus(); } });
+document.querySelector("#mf .mch").addEventListener("click", e => { const c = e.target.dataset.ch; if (c && !e.target.disabled && c !== mCh) mChannel(c); });
+$("mText").addEventListener("input", mCount);
+$("mSend").addEventListener("click", async () => {
+  const t = $("mText").value.trim(), btn = $("mSend"), who = mCur, ch = mCh;
+  const subj = $("mSubj").value.trim(), hi = $("mHi").value.trim();
+  if (!t) return say($("mMsg"), M_ERR.empty_text, "err");
+  if (t.length > 2000) return say($("mMsg"), M_ERR.text_too_long, "err");
+  if (ch === "email" && !subj) return say($("mMsg"), M_ERR.empty_subject, "err");
+  btn.disabled = true; say($("mMsg"), "Ուղարկվում է… սովորաբար 1–2 րոպե։");
+  const { data: id, error } = await sb.rpc("admin_send_message", { p_subscriber: who.id, p_channel: ch, p_text: t,
+    p_subject: ch === "email" ? subj : null, p_greeting: ch === "email" ? hi : null });
+  if (error) { btn.disabled = false; return say($("mMsg"), mErr(error.message), "err"); }
+  await loadMsgsOut(); draw(); mHist(who);
+  clearInterval(mPoll); const t0 = Date.now();
+  mPoll = setInterval(async () => {   // the GitHub run writes "sent" or "error" back; stop after 5 minutes
+    const { data } = await sb.from("admin_messages").select("status,error").eq("id", id).maybeSingle();
+    const st = data && data.status, open = $("dlgMsg").open && mCur === who;
+    if (st === "sent" || st === "error" || Date.now() - t0 > 300000) {
+      clearInterval(mPoll); await loadMsgsOut(); draw(); if (open) mHist(who);
+      const label = who.full_name || who.company || who.email, how = ch === "email" ? "Նամակը" : "Telegram-ը";
+      if (st === "sent") { say(open ? $("mMsg") : $("mmsg"), open ? "Ուղարկվեց ✓" : `${how}՝ ${label}-ին ուղարկվեց ✓`, "ok"); if (open) $("mClose").textContent = "Փակել"; }
+      else if (st === "error") { say(open ? $("mMsg") : $("mmsg"), `Չուղարկվեց՝ ${data.error || "անհայտ սխալ"}`, "err"); btn.disabled = false; }
+      else say(open ? $("mMsg") : $("mmsg"), "Դեռ հերթում է։ Արդյունքը կերևա բաժանորդի տողում։", "");
+    }
+  }, 4000);
+});
 $("giftf").months.onchange = e => { const n = $("giftf").note; if (/^Նվեր՝ \d+ ամիս/.test(n.value)) n.value = n.value.replace(/^Նվեր՝ \d+ ամիս/, `Նվեր՝ ${e.target.value} ամիս`); };
 $("dlgGift").addEventListener("close", async () => {
   if ($("dlgGift").returnValue !== "ok" || !cur) return;
