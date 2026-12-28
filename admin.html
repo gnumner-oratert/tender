@@ -55,6 +55,7 @@
 .kpis .card b{display:block;font-size:28px}#panel .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
 #panel .tools label{min-width:200px}td .btn{min-height:36px;padding:6px 12px;font-size:14px}dialog{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);max-width:460px;width:92vw}
 dialog::backdrop{background:#0006}
+#dlgReg{max-width:520px}#dlgReg h2{font-size:24px;margin-bottom:6px}.rmode{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}.rmode label{display:flex;align-items:center;gap:6px;font-weight:700}#regList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:4px 0 12px}#regList.hidden{display:none}.regline{display:block;margin-top:3px}
 #dlgMsg{max-width:580px}#dlgMsg h2{font-size:24px;margin-bottom:10px}.mwho{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;font-size:14.5px;line-height:1.5}
 .mseg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mseg .btn{min-height:34px;padding:5px 12px;font-size:14px}.mseg .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}.mseg .btn:disabled{opacity:.45;cursor:not-allowed}
 .mch{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--rule);border-radius:9px;overflow:hidden;width:max-content;max-width:100%}.mch button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;padding:8px 14px;cursor:pointer}.mch button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}.mch button:disabled{color:var(--ink-2);cursor:not-allowed;font-weight:400}
@@ -165,6 +166,19 @@ dialog::backdrop{background:#0006}
   </form>
 </dialog>
 
+<dialog id="dlgReg" aria-labelledby="regTitle">
+  <form id="regf" method="dialog">
+    <h2 id="regTitle">📍 Մարզեր</h2>
+    <p class="small muted">Բաժանորդը կստանա ծանուցումներ ընտրված մարզերի պատվիրատուներից։ Այն հայտարարությունները, որտեղ մարզը պարզ չէ, միշտ ուղարկվում են։</p>
+    <div class="rmode" role="radiogroup" aria-label="Մարզեր">
+      <label><input type="radio" name="rmode" value="all"> Ամբողջ Հայաստան</label>
+      <label><input type="radio" name="rmode" value="some"> Միայն ընտրված մարզերը</label>
+    </div>
+    <div id="regList"></div>
+    <div class="msg" id="regMsg" role="status"></div>
+    <div style="display:flex;gap:10px"><button class="btn accent" value="ok">Պահել</button><button class="btn alt" value="cancel" formnovalidate>Չեղարկել</button></div>
+  </form>
+</dialog>
 <dialog id="dlgPick">
   <form id="pickf" method="dialog">
     <h2 id="pickTitle">Թեմաներ</h2>
@@ -266,10 +280,42 @@ function scopeCell(s) {   // the sectors column: what this subscriber actually r
   const f = family(s.plan), cats = (s.categories || []).map(catName).map(esc).join(", ");
   const mine = topicsOf(s), tops = LEGAL_TOPICS.filter(t => mine.includes(t[0])).map(t => esc(t[1])).join(", ");
   if (f === "acc") return `<span title="Օրենսդրական փոփոխություններ">⚖️ ${tops}</span><br><button class="linkbtn" data-pick="topics" data-sid="${s.id}">Փոխել թեմաները</button>`;
-  if (f === "consult") return `${cats}<br><span title="Օրենսդրական փոփոխություններ">⚖️ ${tops}</span><br><button class="linkbtn" data-pick="topics" data-sid="${s.id}">Փոխել թեմաները</button>`;
-  if (f === "supplier") return `${cats || '<span style="color:var(--flag)">Ոլորտ ընտրված չէ</span>'}<br><button class="linkbtn" data-pick="cats" data-sid="${s.id}">Փոխել ոլորտները</button>`;
-  return cats;
+  if (f === "consult") return `${cats}${regLine(s)}<br><span title="Օրենսդրական փոփոխություններ">⚖️ ${tops}</span><br><button class="linkbtn" data-pick="topics" data-sid="${s.id}">Փոխել թեմաները</button>${regBtn(s)}`;
+  if (f === "supplier") return `${cats || '<span style="color:var(--flag)">Ոլորտ ընտրված չէ</span>'}${regLine(s)}<br><button class="linkbtn" data-pick="cats" data-sid="${s.id}">Փոխել ոլորտները</button>${regBtn(s)}`;
+  return cats + regLine(s) + regBtn(s, true);
 }
+// Regions (v10f-admin-regions.sql): empty = whole Armenia. Same list and keys as account.html; the filter rule itself
+// lives in scripts/notify.py and is unchanged (a notice whose region is not clear is always sent).
+const REGIONS = [["yerevan", "Երևան"], ["aragatsotn", "Արագածոտն"], ["ararat", "Արարատ"], ["armavir", "Արմավիր"], ["gegharkunik", "Գեղարքունիք"],
+  ["kotayk", "Կոտայք"], ["lori", "Լոռի"], ["shirak", "Շիրակ"], ["syunik", "Սյունիք"], ["tavush", "Տավուշ"], ["vayots_dzor", "Վայոց ձոր"]];
+const regName = r => (REGIONS.find(x => x[0] === r) || [r, r])[1];
+const regLine = s => s.regions && s.regions.length ? `<span class="regline">📍 ${s.regions.map(regName).map(esc).join(", ")}</span>` : "";
+const regBtn = (s, first) => `${first ? "<br>" : " · "}<button class="linkbtn" data-regs="${s.id}">📍 Մարզեր</button>`;
+let regCur = null;
+function openRegs(s) {
+  regCur = s;
+  const some = !!(s.regions && s.regions.length);
+  $("regTitle").textContent = "📍 Մարզեր՝ " + (s.company || s.email);
+  document.querySelector(`#regf input[name="rmode"][value="${some ? "some" : "all"}"]`).checked = true;
+  checkboxes($("regList"), REGIONS, "rg", s.regions || []);
+  $("regList").classList.toggle("hidden", !some);
+  say($("regMsg"), "");
+  $("dlgReg").showModal();
+}
+$("regf").addEventListener("change", e => { if (e.target.name === "rmode") $("regList").classList.toggle("hidden", e.target.value !== "some"); });
+$("regf").addEventListener("submit", async e => {
+  if (e.submitter && e.submitter.value !== "ok") return;
+  e.preventDefault();
+  const s = regCur, all = document.querySelector('#regf input[name="rmode"]:checked').value === "all";
+  const vals = all ? [] : checked($("regf"), "rg");
+  if (!all && !vals.length) return say($("regMsg"), "Ընտրեք առնվազն մեկ մարզ կամ «Ամբողջ Հայաստան»։", "err");
+  const { data, error } = await sb.rpc("admin_set_regions", { p_subscriber: s.id, p_regions: vals });
+  if (error) return say($("regMsg"), error.message, "err");
+  $("dlgReg").close("done");
+  const now = data && data.length ? data.map(regName).join(", ") : "Ամբողջ Հայաստան";
+  say($("mmsg"), `${s.company || s.email}՝ մարզերը պահված են (${now})։ Փոփոխությունը գրանցվեց նշումներում։`, "ok");
+  await loadNotes(); load();
+});
 async function loadNotes() {
   const { data, error } = await sb.from("admin_notes").select("id,subscriber_id,body,status,created_at").order("created_at", { ascending: false });
   notesOk = !error; notesBy = {};
@@ -765,6 +811,7 @@ $("rows").addEventListener("click", async e => {
     if (!error) load();
     return;
   }
+  if (d.regs) { openRegs(all.find(x => x.id === d.regs)); return; }
   if (d.msg) { msgOpen(all.find(x => x.id === d.msg)); return; }
   if (d.hist) { const b = document.querySelector(`[data-histbox="${d.hist}"]`); b.hidden = !b.hidden; e.target.setAttribute("aria-expanded", String(!b.hidden)); return; }
   if (d.gift) {
