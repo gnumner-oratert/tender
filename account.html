@@ -53,7 +53,7 @@
 <main id="main">
 <style>.prof{max-width:760px;margin:14px 0 6px;border-left:4px solid var(--stamp)}.prof h2{font-size:clamp(20px,2.4vw,24px)!important;margin:0}.profhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.pbar{height:8px;background:var(--stamp-soft);border-radius:99px;margin:10px 0 12px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--stamp);border-radius:99px;transition:width .3s}.psteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;font-size:14.5px;color:var(--ink-2)}.psteps li::before{content:"○";margin-right:6px;color:var(--rule)}.psteps li.is-done{color:var(--ok)}.psteps li.is-done::before{content:"✓";color:var(--ok);font-weight:700}.prof .regbox{margin-top:14px}#pent{margin:0 0 6px}#pname{display:block;max-width:420px}.prof .tinnote{font-size:13.5px;color:var(--ink-2);margin:10px 0 12px}.pacts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.orline{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;margin:4px 0}.orline::before,.orline::after{content:"";flex:1;border-top:1px solid var(--rule)}.regmode{display:flex;flex-wrap:wrap;gap:0 26px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:4px 0 2px;padding-top:6px;border-top:1px solid var(--rule)}.regnote{margin:6px 0 4px;font-size:13.5px;color:var(--ink-2);max-width:640px}
 .note{border-left:4px solid var(--stamp);background:var(--sheet);padding:10px 14px;margin:10px 0;max-width:760px;font-size:15.5px}.note.bad{border-color:var(--flag)}
-#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}</style>
+#acc section.page{padding:clamp(24px,4vw,40px) 0;border-bottom:1px solid var(--rule)} #acc h2{font-size:clamp(26px,3vw,34px)}.cardpay{margin-bottom:12px;border-left:4px solid var(--stamp)}.cphead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:17px}.cptest{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff3cd;color:#7a5a00}.cpor{margin:4px 0 8px}</style>
 <div class="wrap">
   <section id="login" class="page hidden">
     <h1>Մուտք</h1>
@@ -217,6 +217,14 @@
       <h2>Վճարում</h2>
       <div class="note bad hidden" id="payNeed">Վճարելուց առաջ լրացրեք պրոֆիլը՝ կազմակերպության անվանումը և ՀՎՀՀ-ն, իսկ ֆիզիկական անձի դեպքում՝ անուն-ազգանունը։ Այս տվյալները պետք են վճարումը ճիշտ ձևակերպելու համար։<p style="margin:10px 0 0"><button class="btn" type="button" id="payNeedBtn">Լրացնել պրոֆիլը</button></p></div>
       <p class="muted" id="payline"></p>
+      <div id="vposState" class="note hidden" role="status" style="margin-bottom:14px"></div>
+      <div class="card cardpay hidden" id="cardPay">
+        <div class="cphead"><b>💳 Վճարել քարտով</b><span class="cptest hidden" id="cpTest">Թեստային ռեժիմ՝ տեսանելի է միայն ադմիններին</span></div>
+        <p class="small muted" style="margin:6px 0 12px">Visa, Mastercard, ArCa։ Քարտի տվյալները մուտքագրում եք Ամերիաբանկի անվտանգ էջում, մենք դրանք չենք տեսնում։ Վճարելուց անմիջապես հետո բաժանորդագրությունը կերկարացվի։</p>
+        <button class="btn accent" type="button" id="cardGo">Վճարել քարտով</button>
+        <div class="msg" id="cardMsg" role="status"></div>
+      </div>
+      <p class="small muted cpor hidden" id="cpOr">կամ բանկային փոխանցումով՝</p>
       <div class="card" id="inv"></div>
       <div id="claimState" class="note hidden" role="status" style="margin-top:14px"></div>
       <p style="margin-top:14px"><button class="btn" type="button" id="paidBtn">✅ Վճարել եմ</button></p>
@@ -394,6 +402,7 @@ async function load() {
   if (location.hash === "#paid") setTimeout(openClaim, 300); else if (location.hash === "#paybox") setTimeout(() => $("paybox").scrollIntoView({ behavior: "smooth" }), 300);
   loadExtras();
   loadRef(session);
+  vposConfig().then(() => { render(); vposReturn(); });   // card payment: no wait for the rest of the page
   const [{ data: pays }, { data: sends }] = await Promise.all([
     sb.from("payments").select("*").eq("subscriber_id", me.id).order("paid_at", { ascending: false }),
     sb.from("sends").select("*").eq("subscriber_id", me.id).order("day", { ascending: false }).limit(14)
@@ -403,6 +412,45 @@ async function load() {
   me._gift = !!(pays && pays[0] && +pays[0].amount === 0); if (me._gift) render();
   $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(p.paid_at.slice(0, 10))}</td><td>${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
   $("sends").innerHTML = (sends || []).map(s => `<tr><td>${fmtDate(s.day)}</td><td>${s.n}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">${T.noSends}</td></tr>`;
+}
+
+// Card payment (Ameriabank vPOS) through the Edge Function "vpos": it opens the payment at the bank and returns the bank's page;
+// back here with ?vpos=<order>, the function asks the bank for the result and only then extends the subscription.
+// Test phase (VPOS_ENV=test): shown to admins only, 10 AMD, nothing is extended.
+let vposMode = null;   // {env, show, amount} from the function
+async function vposConfig() {
+  try { const { data } = await sb.functions.invoke("vpos", { body: { action: "config" } }); vposMode = data || null; } catch (e) { vposMode = null; }
+}
+function cardUi(needPay) {
+  const on = !!(vposMode && vposMode.show) && !profNeeded();
+  $("cardPay").classList.toggle("hidden", !on); $("cpOr").classList.toggle("hidden", !on);
+  if (!on) return;
+  $("cpTest").classList.toggle("hidden", vposMode.env !== "test");
+  if (!profNeeded()) $("payline").textContent = needPay ? "Շարունակելու համար վճարեք քարտով կամ բանկային փոխանցումով։" : "Ժամկետը երկարացնելու համար վճարեք քարտով կամ բանկային փոխանցումով։";
+  const amt = vposMode.env === "test" ? vposMode.amount : priceOf(me.plan, me);
+  $("cardGo").textContent = `Վճարել ${amd(amt)} քարտով`;
+}
+$("cardGo").addEventListener("click", async () => {
+  $("cardGo").disabled = true; say($("cardMsg"), "Բացում ենք բանկի վճարման էջը…");
+  const { data, error } = await sb.functions.invoke("vpos", { body: { action: "init", lang: "hy" } });
+  if (error || !data || !data.url) { $("cardGo").disabled = false; return say($("cardMsg"), (data && data.error) || "Չհաջողվեց բացել վճարման էջը։ Փորձեք մի փոքր հետո կամ վճարեք փոխանցումով։", "err"); }
+  location.href = data.url;
+});
+async function vposReturn() {   // back from the bank: it adds ?orderID=<our order>&paymentID=…&resposneCode=… to BackURL
+  const q = new URLSearchParams(location.search), order = q.get("orderID") || q.get("orderId") || q.get("vpos");
+  if (!order) return;
+  const box = $("vposState"); box.className = "note"; box.textContent = "⏳ Ստուգում ենք վճարումը բանկում…";
+  $("paybox").scrollIntoView({ block: "start" });
+  const { data } = await sb.functions.invoke("vpos", { body: { action: "verify", order_id: Number(order) } });
+  if (data && data.status === "paid") {
+    box.className = "note good"; box.innerHTML = data.env === "test" ? `✅ Թեստային վճարումը հաջողվեց (${amd(data.amount)})։ Թեստային ռեժիմում ժամկետը չի երկարացվում։`
+      : `✅ Վճարումը հաջողվեց (${amd(data.amount)})։ Բաժանորդագրությունը երկարացվեց մինչև <b>${fmtDate(data.paid_until)}</b>։ Շնորհակալություն։`;
+  } else if (data && data.status === "pending") {
+    box.className = "note"; box.textContent = `⏳ ${data.reason || "Վճարումը դեռ ավարտված չէ"}։ Եթե գումարը գանձվել է, մի քանի րոպեից թարմացրեք էջը կամ գրեք մեզ՝ info@gnumnerai.am։`;
+  } else {
+    box.className = "note bad"; box.textContent = `Վճարումը չի կատարվել${data && data.reason ? "՝ " + data.reason : ""}։ Գումար չի գանձվել։ Կարող եք փորձել նորից կամ վճարել բանկային փոխանցումով։`;
+  }
+  history.replaceState(null, "", location.pathname + location.hash);
 }
 
 function render() {
@@ -420,6 +468,7 @@ function render() {
   const needPay = me.status !== "active" || (me.paid_until && me.paid_until < today);
   $("payline").textContent = needPay ? "Շարունակելու համար կատարեք բանկային փոխանցում ստորև նշված տվյալներով։" : "Ժամկետը երկարացնելու համար կատարեք նոր փոխանցում նույն տվյալներով։";
   $("inv").innerHTML = invoiceHtml(me);
+  cardUi(needPay);
   const gate = profNeeded();   // payment details only once the profile is complete, so the payment is made out correctly
   ["payline", "inv"].forEach(id => $(id).classList.toggle("hidden", gate));
   $("paidBtn").parentElement.classList.toggle("hidden", gate); $("payNeed").classList.toggle("hidden", !gate);

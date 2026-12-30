@@ -137,6 +137,10 @@ dialog::backdrop{background:#0006}
     <div class="msg" id="bymsg" role="status" style="margin-top:12px"></div>
     </div>
     <div data-apane="payments" hidden>
+    <h2 style="margin:8px 0 6px;font-size:24px;max-width:none">💳 Քարտային վճարումներ</h2>
+    <div class="note" id="vposTest" hidden style="margin:0 0 10px"></div>
+    <div class="tablewrap" style="margin-bottom:28px"><table><thead><tr><th>Ժամ</th><th>Բաժանորդ</th><th>Գումար</th><th>Կարգավիճակ</th><th>Պատվեր / բանկ</th><th></th></tr></thead><tbody id="vposRows"></tbody></table></div>
+    <div class="msg" id="vposMsg" role="status"></div>
     <h2 style="margin:8px 0 6px;font-size:24px">«Վճարել եմ» հայտեր</h2>
     <p class="small muted" style="margin:0 0 10px">Ստուգեք բանկի քաղվածքում նպատակը կամ գումարը։ «Հաստատել»-ը երկարաձգում է բաժանորդագրությունը (ամսական՝ 1 ամիս, տարեկան՝ 12) և գրանցում վճարումը։</p>
     <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="clAll"><span>Ցույց տալ նաև որոշվածները</span></label>
@@ -344,7 +348,38 @@ const show = id => ["login", "panel"].forEach(x => $(x).classList.toggle("hidden
 
 // "I have paid" claims
 const CL_ST = { pending: "Սպասում է", confirmed: "Հաստատված", rejected: "Մերժված" };
+// Card payments (Ameriabank vPOS, Edge Function "vpos"): refund and cancel go through the same function, admins only.
+const VP_ST = { created: ["Սպասում է", ""], paid: ["Վճարված", "ok"], failed: ["Չհաջողվեց", "bad"], refunded: ["Վերադարձված", ""], cancelled: ["Չեղարկված", ""] };
+async function loadVpos() {
+  const { data, error } = await sb.from("vpos_payments").select("*, subscribers(company,full_name,email)").order("created_at", { ascending: false }).limit(100);
+  if (error) { $("vposRows").innerHTML = ""; return; }
+  const rows = data || [], test = rows.filter(r => r.env === "test");
+  if (test.length) {   // the bank's test requirement: 5 successful payments, a refund and a cancel
+    const paid = test.filter(r => ["paid", "refunded", "cancelled"].includes(r.status)).length, rf = test.filter(r => r.status === "refunded").length, cn = test.filter(r => r.status === "cancelled").length;
+    $("vposTest").hidden = false;
+    $("vposTest").innerHTML = `<b>Թեստային ռեժիմ։</b> Բանկի պահանջը՝ 5 հաջող վճարում, 1 վերադարձ, 1 չեղարկում։ Արված է՝ վճարում <b>${Math.min(paid, 5)}/5</b>, վերադարձ <b>${Math.min(rf, 1)}/1</b>, չեղարկում <b>${Math.min(cn, 1)}/1</b>${paid >= 5 && rf && cn ? " ✅ Կարելի է տեղեկացնել բանկին։" : ""}`;
+  }
+  $("vposRows").innerHTML = rows.map(r => {
+    const s = r.subscribers || {}, st = VP_ST[r.status] || [r.status, ""];
+    return `<tr><td>${fmtDate(r.created_at.slice(0, 10))}, ${fmtTime(r.created_at)}${r.env === "test" ? ' <span class="newtag">թեստ</span>' : ""}</td>
+      <td><b>${esc(s.company || s.full_name || "—")}</b><br><span class="small muted">${esc(s.email || "")}</span></td>
+      <td>${amd(r.amount)}${r.refunded_amount ? `<br><span class="small muted">վերադարձված՝ ${amd(r.refunded_amount)}</span>` : ""}</td>
+      <td><span class="status ${st[1] === "ok" ? "active" : st[1] === "bad" ? "expired" : ""}">${st[0]}</span>${r.reason ? `<br><span class="small muted">${esc(r.reason)}</span>` : ""}</td>
+      <td class="small">${r.order_id}<br><span class="muted">${esc((r.payment_id || "").slice(0, 8))}</span></td>
+      <td>${r.status === "paid" ? `<button class="btn alt sm" data-vprf="${r.id}">↩️ Վերադարձնել</button> <button class="btn alt sm" data-vpcn="${r.id}">✖ Չեղարկել</button>` : ""}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">Քարտային վճարումներ դեռ չկան</td></tr>`;
+}
+$("vposRows").addEventListener("click", async e => {
+  const id = e.target.dataset.vprf || e.target.dataset.vpcn; if (!id) return;
+  const refund = !!e.target.dataset.vprf, r = (await sb.from("vpos_payments").select("amount,order_id").eq("id", id).maybeSingle()).data || {};
+  if (!confirm(refund ? `Վերադարձնե՞լ ${amd(r.amount)} (պատվեր ${r.order_id})։ Գումարը կվերադառնա քարտին։` : `Չեղարկե՞լ գործարքը (պատվեր ${r.order_id})։ Չեղարկումը հնարավոր է միայն նույն օրը։`)) return;
+  e.target.disabled = true;
+  const { data, error } = await sb.functions.invoke("vpos", { body: { action: refund ? "refund" : "cancel", id: Number(id) } });
+  say($("vposMsg"), error || !data || data.error ? `Չհաջողվեց՝ ${(data && data.error) || (error && error.message) || "անհայտ սխալ"}` : (refund ? "Գումարը վերադարձվեց։" : "Գործարքը չեղարկվեց։") + " Բաժանորդագրության ժամկետը, եթե պետք է, ուղղեք ձեռքով։", error || (data && data.error) ? "err" : "ok");
+  loadVpos();
+});
 async function loadClaims() {
+  loadVpos();
   let q = sb.from("payment_claims").select("*, subscribers(company,full_name,email,phone,tin,plan,pay_code,status,paid_until,trial_until,launch,launch_until)").order("created_at", { ascending: false }).limit(100);
   if (!$("clAll").checked) q = q.eq("status", "pending");
   const { data, error } = await q;
