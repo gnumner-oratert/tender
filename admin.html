@@ -334,7 +334,7 @@ function notesRow(s) {
   if (!notesOk) return "";
   const ns = notesBy[s.id] || [], st = crmOf(s);
   return `<tr class="notesrow" data-notesrow="${s.id}"${openNotes.has(s.id) ? "" : " hidden"}><td colspan="9">
-    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(n.created_at.slice(0, 10))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
+    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(ymdYer(n.created_at))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
       <button class="linkbtn delbtn" data-ndel="${n.id}" data-nsub="${s.id}">ջնջել</button></div>${n.body ? `<div class="nbody">${esc(n.body)}</div>` : ""}</div>`).join("")
       || `<span class="small muted">Նշումներ դեռ չկան։</span>`}</div>
     <div class="nform"><label class="small">Զրույցի վիճակը<select data-nstatus="${s.id}"><option value="">—</option>${Object.entries(CRM).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v[0]}</option>`).join("")}</select></label>
@@ -361,7 +361,7 @@ async function loadVpos() {
   }
   $("vposRows").innerHTML = rows.map(r => {
     const s = r.subscribers || {}, st = VP_ST[r.status] || [r.status, ""];
-    return `<tr><td>${fmtDate(r.created_at.slice(0, 10))}, ${fmtTime(r.created_at)}${r.env === "test" ? ' <span class="newtag">թեստ</span>' : ""}</td>
+    return `<tr><td>${fmtDate(ymdYer(r.created_at))}, ${fmtTime(r.created_at)}${r.env === "test" ? ' <span class="newtag">թեստ</span>' : ""}</td>
       <td><b>${esc(s.company || s.full_name || "—")}</b><br><span class="small muted">${esc(s.email || "")}</span></td>
       <td>${amd(r.amount)}${r.refunded_amount ? `<br><span class="small muted">վերադարձված՝ ${amd(r.refunded_amount)}</span>` : ""}</td>
       <td><span class="status ${st[1] === "ok" ? "active" : st[1] === "bad" ? "expired" : ""}">${st[0]}</span>${r.reason ? `<br><span class="small muted">${esc(r.reason)}</span>` : ""}</td>
@@ -390,7 +390,7 @@ async function loadClaims() {
     const s = c.subscribers || {}, sub = { ...s, plan: c.plan || s.plan, pay_code: c.pay_code || s.pay_code };
     const want = priceOf(sub.plan, sub), off = c.amount !== want;
     return `<div class="card ptc" style="margin-bottom:12px${c.status !== "pending" ? ";opacity:.6" : ""}">
-      <div class="meta">${fmtDate(c.created_at.slice(0, 10))}, ${fmtTime(c.created_at)} · <b>${CL_ST[c.status] || c.status}</b>${c.reason ? " · " + esc(c.reason) : ""}</div>
+      <div class="meta">${fmtDate(ymdYer(c.created_at))}, ${fmtTime(c.created_at)} · <b>${CL_ST[c.status] || c.status}</b>${c.reason ? " · " + esc(c.reason) : ""}</div>
       <div style="font-size:17px;margin:4px 0"><b>${esc(s.company || s.full_name || s.email || "—")}</b> ${s.tin ? `<span class="small muted">ՀՎՀՀ ${esc(s.tin)}</span>` : ""}</div>
       <div class="small">${esc(s.email || "")} · ${esc(s.phone || "")} · ${esc(planLabel(sub.plan))} · ${s.paid_until ? "վճարված մինչև " + fmtDate(s.paid_until) : "փորձաշրջան մինչև " + fmtDate(s.trial_until)}</div>
       <div style="margin:8px 0">Գումար՝ <b>${amd(c.amount)}</b>${off ? ` <span class="newtag">սպասվում էր ${amd(want)}</span>` : ""} · Վճարման օր՝ <b>${fmtDate(c.paid_on)}</b>${c.note ? ` · «${esc(c.note)}»` : ""}</div>
@@ -422,11 +422,11 @@ async function loadRefs() {
   const rows = data || [];
   badge("bRefs", rows.filter(r => r.status === "requested").length);
   $("refs").innerHTML = rows.map(r => `<tr${r.status === "requested" ? "" : ' style="opacity:.7"'}>
-    <td>${fmtDate(r.created_at.slice(0, 10))}</td><td>${esc(r.referrer)} <span class="small muted">${esc(r.referrer_code || "")}</span></td>
+    <td>${fmtDate(ymdYer(r.created_at))}</td><td>${esc(r.referrer)} <span class="small muted">${esc(r.referrer_code || "")}</span></td>
     <td>${esc(r.referred)} <span class="small muted">${esc(r.referred_code || "")}</span></td>
     <td>${r.choice === "cash" ? amd(r.amount) : r.choice === "month" ? "1 ամիս" : "—"}</td>
     <td>${r.choice === "cash" ? esc(r.payout_name) + "<br><b>" + esc(r.payout_account) + "</b>" : ""}</td>
-    <td>${RF_ST[r.status] || r.status}${r.paid_at ? " · " + fmtDate(r.paid_at.slice(0, 10)) : ""}</td>
+    <td>${RF_ST[r.status] || r.status}${r.paid_at ? " · " + fmtDate(ymdYer(r.paid_at)) : ""}</td>
     <td>${r.status === "requested" ? `<button class="btn sm" data-refpaid="${r.id}">Վճարված է</button>` : ""}</td></tr>`).join("")
     || `<tr><td colspan="7" class="muted">Պարգևներ դեռ չկան</td></tr>`;
 }
@@ -440,6 +440,7 @@ $("refs").addEventListener("click", async e => {
 
 // Yerevan time of an ISO timestamp
 const fmtTime = iso => new Date(iso).toLocaleTimeString("hy-AM", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit", hour12: false });
+const ymdYer = iso => iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" }) : iso;   // YYYY-MM-DD in Yerevan: slicing the UTC time gave the previous day from 00:00 to 04:00
 // "not looked at yet": per tab, the time this browser last opened it; counts what arrived after that
 const SEEN_KEY = t => "adm_seen_" + t;
 const seenAt = {}, prevSeen = {};
@@ -485,14 +486,14 @@ function gmailReply(m) {
   const hi = { ru: "Здравствуйте", en: "Hello" }[m.lang] || "Բարև Ձեզ";
   const sign = { ru: "С уважением,\nкоманда GnumnerAI", en: "Best regards,\nGnumnerAI team" }[m.lang] || "Հարգանքով՝\nGnumnerAI թիմ";
   const quote = m.body.split("\n").map(l => "> " + l).join("\n");
-  const body = `${hi}, ${m.name},\n\n\n\n${sign}\n\n---\n${m.created_at.slice(0, 10)}, ${m.name} <${m.email}>:\n${quote}`;
+  const body = `${hi}, ${m.name},\n\n\n\n${sign}\n\n---\n${ymdYer(m.created_at)}, ${m.name} <${m.email}>:\n${quote}`;
   const q = new URLSearchParams({ view: "cm", fs: "1", to: m.email, su: `Re: ${TOPICS[m.topic] || m.topic || "Ձեր հարցը"} — GnumnerAI`, body });
   return "https://mail.google.com/mail/?" + q.toString().replace(/\+/g, "%20");
 }
 async function loadMsgs() {
   const { data } = await sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(100);
   msgsData = data || []; refreshBadges();
-  $("msgs").innerHTML = (data || []).map(m => `<tr style="${m.done ? "opacity:.5" : ""}"><td class="small">${fmtDate(m.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(m.created_at)}</span>${!m.done && isNew("messages", m.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
+  $("msgs").innerHTML = (data || []).map(m => `<tr style="${m.done ? "opacity:.5" : ""}"><td class="small">${fmtDate(ymdYer(m.created_at))}<br><span class="muted">${fmtTime(m.created_at)}</span>${!m.done && isNew("messages", m.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
     <td><b>${esc(m.name)}</b><br><a class="small" href="mailto:${esc(m.email)}">${esc(m.email)}</a><br><span class="small muted">${esc(m.company)} · ${esc(m.lang)}</span></td>
     <td class="small">${esc(m.topic)}</td><td class="small" style="white-space:pre-wrap;max-width:46ch">${esc(m.body)}</td>
     <td><div style="display:flex;flex-direction:column;gap:8px;align-items:stretch"><a class="btn sm" href="${gmailReply(m)}" target="_blank" rel="noopener">✉️ Պատասխանել Gmail-ով</a>
@@ -557,7 +558,7 @@ function bNotesRow(b) {
   if (!bNotesOk) return "";
   const ns = bNotesBy[b.id] || [], st = bCrm(b);
   return `<tr class="notesrow" data-bnotesrow="${b.id}"${bOpenNotes.has(b.id) ? "" : " hidden"}><td colspan="8">
-    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(n.created_at.slice(0, 10))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
+    <div class="notes">${ns.map(n => `<div class="note"><div class="nmeta">${fmtDate(ymdYer(n.created_at))}, ${fmtTime(n.created_at)} ${crmChip(n.status)}
       <button class="linkbtn delbtn" data-bndel="${n.id}">ջնջել</button></div>${n.body ? `<div class="nbody">${esc(n.body)}</div>` : ""}</div>`).join("")
       || `<span class="small muted">Նշումներ դեռ չկան։</span>`}</div>
     <div class="nform"><label class="small">Զրույցի վիճակը<select data-bnstatus="${b.id}"><option value="">—</option>${Object.entries(CRM).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v[0]}</option>`).join("")}</select></label>
@@ -585,11 +586,11 @@ function drawBuyers() {
     <td class="small">${c ? `${c.contracts} պայմանագիր, ${c.deliveries} մատակարարում${c.late ? `,<br><b style="color:var(--flag)">${c.late} ուշացած</b>` : ""}` : `<span class="muted">—</span>`}</td>
     <td><span class="status ${e}">${B_ST[e]}</span>${bGift(b) ? `<br><span class="small giftb" title="${esc(bGift(b).note || "")}">🎁 Նվեր</span>` : ""}</td>
     <td>${bUntil(b) ? fmtDate(bUntil(b)) : "—"}</td>
-    <td class="small">${fmtDate(b.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(b.created_at)}</span>${isNew("buyers", b.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
+    <td class="small">${fmtDate(ymdYer(b.created_at))}<br><span class="muted">${fmtTime(b.created_at)}</span>${isNew("buyers", b.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
     <td><button class="btn" data-bpay="${b.id}">Վճարում</button> <button class="btn alt" data-btrial="${b.id}">+7 օր</button> <button class="btn alt" data-bgift="${b.id}">🎁 Նվեր</button>
       ${bNotesOk ? `<button class="btn alt" data-bnotes="${b.id}" aria-expanded="${bOpenNotes.has(b.id)}">💬 Նշում${n ? ` (${n})` : ""}</button>` : ""}
       ${h.length ? `<button class="linkbtn" data-bhist="${b.id}" aria-expanded="false">Պատմություն (${h.length})</button>
-      <div class="small" data-bhistbox="${b.id}" hidden>${h.map(p => `<div>${fmtDate(p.paid_at.slice(0, 10))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս · մինչև ${fmtDate(p.until)}${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
+      <div class="small" data-bhistbox="${b.id}" hidden>${h.map(p => `<div>${fmtDate(ymdYer(p.paid_at))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս · մինչև ${fmtDate(p.until)}${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
       ${["notfound", "mismatch", "pending"].includes(b.tin_status) ? `<button class="btn alt" data-btinok="${b.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
       ${b.ctr_paid_until ? `<button class="linkbtn" data-bpaid="${b.id}" data-m="0">Հանել վճարումը</button>` : ""}
       <button class="linkbtn" data-bblock="${b.id}" data-v="${!b.blocked}">${b.blocked ? "Ապաարգելափակել" : "Արգելափակել"}</button>
@@ -708,7 +709,7 @@ async function loadPrivate() {
     const probs = (sc.problems || []).map(x => `<li class="r">${esc(x)}</li>`).join("");
     const can = ["review", "approved", "rejected", "blocked"].includes(t.status) && !t.alert_day;
     html.push(`<article class="ptc${t.status === "blocked" || ai.recommendation === "reject" ? " bad" : ""}${["approved", "rejected"].includes(t.status) ? " done" : ""}" data-id="${t.id}">
-      <div class="meta">${fmtDate(t.created_at.slice(0, 10))}, ${fmtTime(t.created_at)} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
+      <div class="meta">${fmtDate(ymdYer(t.created_at))}, ${fmtTime(t.created_at)} · <b>${esc(PT_ST[t.status] || t.status)}</b>${t.alert_day ? ` · ուղարկվել է ${fmtDate(t.alert_day)}՝ ${t.sent_count ?? 0} բաժանորդի` : ""}</div>
       <h3>${esc(t.title)}</h3>
       <div>${t.buyer_id ? `<span class="small" style="color:var(--stamp);font-weight:700">👤 գրանցված պատվիրատու</span> · ` : ""}<b>${esc(t.company)}</b> · ՀՎՀՀ ${esc(t.tin)} ${tinBadge(t)}${t.registry_name ? ` <span class="small muted">(ռեգիստրում՝ ${esc(t.registry_name)})</span>` : ""}<br>
         <span class="small">${esc(t.contact_name)} · ${esc(t.phone)} · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · ${esc(t.lang)}</span></div>
@@ -757,7 +758,7 @@ $("pts").addEventListener("click", async e => {
 });
 
 function effective(s) {
-  const t = new Date().toISOString().slice(0, 10);
+  const t = bToday();
   if (s.status === "paused") return "paused";
   if (s.paid_until && s.paid_until >= t) return "active";
   if (s.trial_until >= t && !s.paid_until) return "trial";   // a ՀՎՀՀ missing from the register no longer stops the trial (shown with ✗)
@@ -792,10 +793,10 @@ function draw() {
       <td>${esc(s.lang || "hy")}${s.telegram_chat_id ? " · TG" : ""}${msgOk ? `<br><button class="btn alt mbtn" data-msg="${s.id}">✉️ Գրել</button>${msgLine(s)}` : ""}</td>
       <td><span class="status ${e}">${statusLabel(e)}</span>${giftOf(s) ? `<br><span class="small giftb" title="${esc(giftOf(s).note || "")}">🎁 Նվեր</span>` : ""}</td>
       <td>${fmtDate(s.paid_until || s.trial_until)}</td>
-      <td class="small">${fmtDate(s.created_at.slice(0, 10))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
+      <td class="small">${fmtDate(ymdYer(s.created_at))}<br><span class="muted">${fmtTime(s.created_at)}</span>${isNew("clients", s.created_at) ? ` <span class="newtag">Նոր</span>` : ""}</td>
       <td><button class="btn" data-pay="${s.id}">Վճարում</button> <button class="btn alt" data-addtrial="${s.id}">+7 օր</button> <button class="btn alt" data-gift="${s.id}">🎁 Նվեր</button> ${notesBtn(s)}
         ${(payHist[s.id] || []).length ? `<button class="linkbtn" data-hist="${s.id}" aria-expanded="false">Պատմություն (${payHist[s.id].length})</button>
-        <div class="small" data-histbox="${s.id}" hidden>${payHist[s.id].map(p => `<div>${fmtDate(p.paid_at.slice(0, 10))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
+        <div class="small" data-histbox="${s.id}" hidden>${payHist[s.id].map(p => `<div>${fmtDate(ymdYer(p.paid_at))} · ${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)} · ${p.months} ամիս${p.note ? " · " + esc(p.note) : ""}</div>`).join("")}</div>` : ""}
         ${["notfound", "mismatch", "pending"].includes(s.tin_status) ? `<button class="btn alt" data-tinok="${s.id}">ՀՎՀՀ-ն ճիշտ է</button>` : ""}
         ${s.dup_of ? `<button class="btn alt" data-grant="${s.id}">Տալ փորձաշրջան</button>` : ""}
         <button class="linkbtn delbtn" data-del="${s.id}">Հեռացնել</button>
@@ -869,7 +870,7 @@ $("rows").addEventListener("click", async e => {
     const s = all.find(x => x.id === tr);
     const base = new Date(Math.max(Date.now(), new Date(s.trial_until).getTime()));
     base.setDate(base.getDate() + 7);
-    const { error } = await sb.rpc("admin_set_status", { p_subscriber: tr, p_status: "trial", p_trial_until: base.toISOString().slice(0, 10) });
+    const { error } = await sb.rpc("admin_set_status", { p_subscriber: tr, p_status: "trial", p_trial_until: ymdYer(base.toISOString()) });
     say($("mmsg"), error ? error.message : "Փորձաշրջանը երկարացվեց 7 օրով։", error ? "err" : "ok"); load();
   }
 });
@@ -902,7 +903,7 @@ async function loadMsgsOut() {
   (m.data || []).forEach(x => (outBy[x.subscriber_id] = outBy[x.subscriber_id] || []).push(x));
   (r.data || []).forEach(x => (repBy[x.subscriber_id] = repBy[x.subscriber_id] || []).push(x));
 }
-const mWhen = iso => `${fmtDate(iso.slice(0, 10))}, ${fmtTime(iso)}`;
+const mWhen = iso => `${fmtDate(ymdYer(iso))}, ${fmtTime(iso)}`;
 const mDay = iso => { const [y, m, d] = new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" }).split("-"); return `${d}.${m}${y === String(new Date().getFullYear()) ? "" : "." + y}, ${fmtTime(iso)}`; };
 const mIcon = c => c === "email" ? "📧" : "✈️";
 const mState = m => m.status === "sent" ? "✓ ուղարկվեց" : m.status === "error" ? "✗ " + (m.error || "չուղարկվեց") : "… ուղարկվում է";
