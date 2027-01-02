@@ -410,7 +410,7 @@ async function load() {
   loadClaim();
   // a 0-dram entry is a gift from GnumnerAI: say so instead of "0 dram", and in the status line
   me._gift = !!(pays && pays[0] && +pays[0].amount === 0); if (me._gift) render();
-  $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(p.paid_at.slice(0, 10))}</td><td>${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
+  $("pays").innerHTML = (pays || []).map(p => `<tr><td>${fmtDate(ymdYer(p.paid_at))}</td><td>${+p.amount === 0 ? "🎁 Նվեր" : amd(p.amount)}</td><td>${p.months} ${T.months}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">${T.noPays}</td></tr>`;
   $("sends").innerHTML = (sends || []).map(s => `<tr><td>${fmtDate(s.day)}</td><td>${s.n}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">${T.noSends}</td></tr>`;
 }
 
@@ -453,8 +453,10 @@ async function vposReturn() {   // back from the bank: it adds ?orderID=<our ord
   history.replaceState(null, "", location.pathname + location.hash);
 }
 
+// YYYY-MM-DD in Yerevan (today when no time is given): slicing the UTC time gave the previous day from 00:00 to 04:00
+function ymdYer(iso) { return new Date(iso || Date.now()).toLocaleDateString("en-CA", { timeZone: "Asia/Yerevan" }); }
 function render() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = ymdYer();
   $("hello").textContent = me.company || "Իմ էջը";
   $("st").textContent = statusLabel(me.status); $("st").className = "status " + me.status;
   const line = me.status === "active" ? (me._gift ? `🎁 Նվեր GnumnerAI-ից՝ մինչև ${fmtDate(me.paid_until)}` : `Վճարված է մինչև ${fmtDate(me.paid_until)}`) :
@@ -625,7 +627,7 @@ $("payNeedBtn").onclick = () => {
 function openClaim() {
   if (profNeeded()) return $("payNeedBtn").click();
   const f = $("claimF"); f.classList.remove("hidden");
-  f.paid_on.value = new Date().toISOString().slice(0, 10); f.paid_on.max = f.paid_on.value;
+  f.paid_on.value = ymdYer(); f.paid_on.max = f.paid_on.value;
   f.amount.value = priceOf(me.plan, me); say($("claimMsg"), "");
   f.scrollIntoView({ behavior: "smooth", block: "center" }); f.amount.focus();
 }
@@ -712,7 +714,7 @@ async function loadExtras() {
   if ((lf || []).length) $("lawBox").classList.remove("hidden");
   $("lawRows").innerHTML = (lf || []).map(f => `<tr><td><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title.slice(0, 160))}</a><div class="small muted">${f.source === "parl" ? "Ազգային ժողով" : "e-draft.am"} · ${esc(f.stage)}${f.changed ? " · " + esc(fmtDate(f.changed)) : ""}</div></td><td><button class="linkbtn" data-unlaw="${f.item_id}">Չհետևել</button></td></tr>`).join("");
   const { data: fo } = await sb.from("follows").select("sid,name,created_at").eq("subscriber_id", me.id).order("created_at", { ascending: true });
-  $("frows").innerHTML = (fo || []).map(f => `<tr><td><a href="tools.html#rival=${esc(f.sid)}">${esc(f.name || f.sid)}</a></td><td class="small muted">հետևում եմ՝ ${esc(fmtDate(f.created_at.slice(0, 10)))}</td><td><button class="linkbtn" data-unfollow="${esc(f.sid)}">Չհետևել</button></td></tr>`).join("")
+  $("frows").innerHTML = (fo || []).map(f => `<tr><td><a href="tools.html#rival=${esc(f.sid)}">${esc(f.name || f.sid)}</a></td><td class="small muted">հետևում եմ՝ ${esc(fmtDate(ymdYer(f.created_at)))}</td><td><button class="linkbtn" data-unfollow="${esc(f.sid)}">Չհետևել</button></td></tr>`).join("")
     || `<tr><td class="muted">Դեռ չկան։</td></tr>`;
   $("partners").value = (me.partners || []).join("\n");
   ["weeklyOn", "privateOn"].forEach(id => $(id).closest("label").classList.toggle("hidden", isAcc(me.plan)));
